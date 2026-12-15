@@ -75,16 +75,16 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 
 /* abertura: a logo vira a porta de entrada */
 .hx{position:relative;background:var(--night);color:#f5f5f7}
-.hx-pin{position:relative;height:calc(100svh - 96px);min-height:560px;overflow:hidden}
+.hx-pin{position:relative;height:100svh;min-height:560px;overflow:hidden}
 .hx-media{position:absolute;inset:0;overflow:hidden}
 .hx-par{position:absolute;inset:-3%;will-change:transform}
 .hx-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%}
 .hx-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,.82) 0%,rgba(10,10,11,.5) 38%,rgba(10,10,11,0) 66%),linear-gradient(0deg,rgba(10,10,11,.6),rgba(10,10,11,0) 38%)}
 .hx-gate{position:absolute;inset:0;display:none;pointer-events:none;background:var(--night)}
 .hx-win{position:absolute;inset:0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 180'%3E%3Cpath d='M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z'/%3E%3Cpath d='M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z'/%3E%3Cpath fill-rule='evenodd' d='M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z'/%3E%3C/svg%3E") no-repeat center 46%/min(74vw,1080px) auto;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 180'%3E%3Cpath d='M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z'/%3E%3Cpath d='M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z'/%3E%3Cpath fill-rule='evenodd' d='M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z'/%3E%3C/svg%3E") no-repeat center 46%/min(74vw,1080px) auto}
-.hx-win img{width:100%;height:100%;object-fit:cover;object-position:46% 52%}
+.hx-win img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 52%}
 .hx-tag{position:absolute;left:0;right:0;bottom:12%;display:flex;justify-content:center;gap:28px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:rgba(245,245,247,.6)}
-.hx-c{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none;padding-block:40px}
+.hx-c{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none;padding-block:80px 40px}
 .hx-c>*{pointer-events:auto}
 .hx-c1 h1{font-size:clamp(44px,5.4vw,86px);letter-spacing:-.045em;line-height:.98;max-width:13ch}
 .ln{display:block;overflow:hidden;padding-bottom:.07em}
@@ -100,10 +100,10 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 html.anim .hx-gate{display:block}
 @media(max-width:860px){
- .hx-pin{height:calc(100svh - 110px);min-height:520px}
+ .hx-pin{height:100svh;min-height:520px}
  .hx-img{object-position:26% 60%}
  .hx-shade{background:linear-gradient(180deg,rgba(10,10,11,.88) 0%,rgba(10,10,11,.7) 55%,rgba(10,10,11,.1) 80%),linear-gradient(0deg,rgba(10,10,11,.5),rgba(10,10,11,0) 30%)}
- .hx-c{justify-content:flex-start;padding-top:36px}
+ .hx-c{justify-content:flex-start;padding-top:88px}
  .hx-c1 h1{font-size:clamp(40px,11.5vw,58px)}
  .trust{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);margin-top:24px}
  .trust div{flex:none}
@@ -844,16 +844,17 @@ function heroFx(desk){
  gsap.set('#hxC1 .ln>span',{yPercent:110});
  gsap.set('#hxC1 .eyebrow,#hxC1 .lead,#hxC1 .cta,#hxC1 .trust>div',{y:24,autoAlpha:0});
  gsap.set('#hxShade',{opacity:0});
- const win=$('hxWin'),mw=Math.min(innerWidth*(desk?.74:.88),1080),mh=mw*180/520,W=win.offsetWidth,H=win.offsetHeight;
- gsap.set(win,{transformOrigin:`${W/2-.177*mw}px ${.46*(H-mh)+.5*mh}px`});
- gsap.from(win,{scale:.88,autoAlpha:0,duration:1.6,ease:'expo.out',delay:.1,force3D:false});
+ const win=$('hxWin'),wimg=win.querySelector('img'),mw=Math.min(innerWidth*(desk?.74:.88),1080),mh=mw*180/520,W=win.offsetWidth,H=win.offsetHeight;
+ const org=`${W/2-.177*mw}px ${.46*(H-mh)+.5*mh}px`;win.style.transformOrigin=wimg.style.transformOrigin=org;
+ // só a máscara cresce: a foto recebe a escala inversa e fica sempre na resolução real
+ const zoom={s:1,d:1.18},applyZoom=()=>{win.style.transform=`scale(${zoom.s})`;wimg.style.transform=`scale(${zoom.d/zoom.s})`};applyZoom();
+ gsap.from(win,{autoAlpha:0,duration:1.4,ease:'expo.out',delay:.1});
+ gsap.from(zoom,{s:.9,duration:1.6,ease:'expo.out',delay:.1,onUpdate:applyZoom});
  gsap.from('#hxTag span',{y:14,autoAlpha:0,duration:1.2,ease:'expo.out',stagger:.08,delay:.5});
- gsap.from('#hxPar',{scale:1.35,duration:2.6,ease:'expo.out'});
  const tl=gsap.timeline({scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=140%':'+=120%',pin:true,scrub:lenis?true:.4,anticipatePin:1}});
  tl.to('#hxTag,#hxScroll',{autoAlpha:0,duration:.12,ease:'none'},0)
    // a câmera atravessa o C da logo
-   .to('#hxWin',{scale:desk?34:30,duration:.6,ease:'power3.in',force3D:false},0)
-   .to('#hxPar',{scale:.94,duration:.6,ease:'power2.out'},0)
+   .to(zoom,{s:desk?34:30,d:1,duration:.6,ease:'power3.in',onUpdate:applyZoom},0)
    .to('#hxGate',{autoAlpha:0,duration:.1,ease:'none'},.5)
    .to('#hxShade',{opacity:1,duration:.25,ease:'none'},.5)
    .to('#hxC1 .ln>span',{yPercent:0,duration:.3,stagger:.05,ease:'power3.out'},.56)
