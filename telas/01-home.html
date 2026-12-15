@@ -442,7 +442,6 @@ dialog .db p+p{margin-top:10px}
    </ul>
    <div class="cta"><a class="pill light" href="#catalogo">Ver o catálogo</a><a class="more" id="hxWa" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
   </div></div>
-  <span class="hx-chip" id="hxChip"><i id="hxChipDot"></i><span id="hxName">iPhone 17 Pro · Laranja-cósmico</span></span>
   <div class="hx-scroll" id="hxScroll">Role<i></i></div>
  </div>
 </header>
@@ -865,7 +864,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 const HXC=[['Laranja-cósmico','#C8692E'],['Azul-profundo','#283a5e'],['Prata','#d8d8d6']];let hxCur=0;
 function hxColor(i){if(i===hxCur)return;hxCur=i;
  document.querySelectorAll('.hx-img').forEach((im,k)=>gsap.to(im,{opacity:k===i?1:0,duration:1.1,ease:'power2.inOut',overwrite:true}));
- $('hxName').textContent='iPhone 17 Pro · '+HXC[i][0];$('hxChipDot').style.background=HXC[i][1]}
+ }
 function heroFx(desk){
  document.documentElement.classList.add('anim');
  gsap.from('.hx-c1 .ln>span',{yPercent:110,duration:1.3,ease:'expo.out',stagger:.09,delay:.15});
@@ -878,10 +877,9 @@ function heroFx(desk){
    .to('#hxC1',{y:-60,opacity:0,duration:.35,ease:'power2.in'},0)
    .to('#hxMedia',{clipPath:card,duration:.55,ease:'power3.inOut'},.05)
    .to('#hxShade',{opacity:0,duration:.45,ease:'none'},.05)
-   .to('#hxPar',{scale:1.08,duration:.55,ease:'power2.inOut'},.05)
+   .to('.hx-img',desk?{xPercent:44,scale:1.05,duration:.55,ease:'power2.inOut'}:{yPercent:24,scale:1.1,duration:.55,ease:'power2.inOut'},.05)
    .fromTo('#hxC2',{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.3,ease:'power2.out'},.4)
    .from('.hx-pts li',{x:-24,opacity:0,duration:.25,stagger:.06,ease:'power2.out'},.48)
-   .fromTo('#hxChip',{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.2},.55)
    .to({},{duration:.3});
  if(desk&&matchMedia('(pointer:fine)').matches){
   const qx=gsap.quickTo('#hxPar','x',{duration:1.2,ease:'power3.out'}),qy=gsap.quickTo('#hxPar','y',{duration:1.2,ease:'power3.out'});
