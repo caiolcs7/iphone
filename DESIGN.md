@@ -1,25 +1,36 @@
-# Design — LCA Store
+# DESIGN.md — LCA Store
 
-World: **Boutique de relógios** (escolhido pelo dono em 2026-12-15; alternativa guardada: "Certificado de origem").
-Substitui por completo o visual da v1 (café escuro + iPhones vetoriais), tratado como anti-referência.
+Direção atual (v3, 15/12/2026): gramática de loja de tecnologia premium, aprendida medindo a loja da Apple. Nenhum código, imagem ou texto da Apple foi copiado; só princípios.
 
-## Mundo
-Uma relojoaria fina numa rua comercial: paredes em cashmere com painéis, vitrine de vidro com trilho de latão,
-luz de spot vinda de cima, bandeja de veludo verde-garrafa sob a peça, etiqueta de preço escrita com cuidado.
-O iPhone é a peça na vitrine — renderizado em 3D físico (titânio, vidro fosco, lentes com revestimento).
+## O que foi aprendido e aplicado
 
-## Paleta
-- Cashmere #ECE4D8 — parede, fundo dominante
-- Alabastro #F7F4EE — superfícies, etiquetas
-- Latão #B08D57 / Champanhe #C8A375 — filetes, trilhos, detalhes (nunca texto pequeno)
-- Grafite quente #23211E — texto e botões primários (não é preto puro)
-- Titânio #9A958C — texto secundário em fundos escuros, divisores
-- Veludo #173A30 — só a bandeja da vitrine e a seção do avaliador
+| Princípio observado | Medida | Como aplicamos |
+|---|---|---|
+| Fundo branco e cinza claro alternados | #fff / #f5f5f7 | Seções alternam branco e `--field` |
+| Fonte do sistema, peso 600, tracking negativo | h1 80px/600, -0.02em | Pilha SF → Helvetica Neue → Inter |
+| Trilho de modelos com miniaturas | ~70px | `.rail` com renders 3D próprios |
+| Cards grandes com fundo tingido pela cor do aparelho | raio ~28px | `tint(hex)` gera o gradiente de cada card |
+| Produto grande, cortado pela borda do card | — | Render 3D sangrando pela base |
+| Bolinhas de cor, nome, frase, "A partir de" | — | Mesmo esqueleto, com Pix + 12x |
+| Fluxo de compra "Modelo. / Acabamento. / Armazenamento." | — | Configurador com etapa extra "Bateria." nos seminovos |
+| Carrossel "Motivos para comprar" | — | "Por que comprar na LCA." |
+| Nav translúcida | saturate(180%) blur(20px) | Igual, com fallback para transparência reduzida |
 
-## Tipo
-- Display: Bodoni Moda (títulos, nome do modelo na etiqueta)
-- UI/corpo: Manrope; números de preço com tabular-nums
+## Tokens
 
-## Movimento
-Um momento autoral: a peça assenta na vitrine (expo.out) e a luz acende. Depois, só resposta a gesto
-(girar com o dedo, troca de cor interpolada no material). Sem bounce, sem fades em cada seção.
+- Tinta `#1d1d1f`, texto secundário `#6e6e73`, linhas `#d2d2d7`
+- Acento da marca (links): `#8a5a1c` (latão). Sem azul Apple, sem roxo, sem preto puro de fundo
+- Bateria: `#2f7a4f`
+- Botões: pílula escura `#1d1d1f`; `:active` scale .97 (resposta no toque)
+
+## Movimento (Emil + GSAP)
+
+- Arrastar o iPhone acompanha o dedo 1:1, com inércia e rubber-band na inclinação
+- Troca de cor anima o material, partindo do valor atual (interrompível)
+- Entrada com `expo.out`; giro amarrado ao scroll com ScrollTrigger `scrub`
+- `prefers-reduced-motion`: sem giro automático nem scrub
+
+## Pendências
+
+- Fotos reais do estoque substituem ou complementam os renders 3D (img2threejs precisa de foto de referência)
+- Nomes de cores e preços são de exemplo
