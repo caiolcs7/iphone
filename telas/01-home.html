@@ -73,24 +73,58 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .sheet .pill{margin-top:auto;min-height:56px;font-size:17px;border:0}
 @media(max-width:960px){nav a.l,nav .wrap>.pill{display:none}.burger{display:block}}
 
-/* hero */
-.hero{position:relative;background:var(--cream);overflow:hidden}
-.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;min-height:calc(100svh - 96px);gap:clamp(24px,4vw,56px);padding-block:40px}
-.hero h1{font-size:clamp(40px,5.4vw,76px);letter-spacing:-.035em;line-height:1.02}
-.ln{display:block;overflow:hidden;padding-bottom:.06em}
+/* abertura cinematográfica */
+.hx{position:relative;background:var(--night);color:#f5f5f7}
+.hx-pin{position:relative;height:calc(100svh - 96px);min-height:560px;overflow:hidden}
+.hx-media{position:absolute;inset:0;overflow:hidden;will-change:clip-path;clip-path:inset(0% 0% 0% 0% round 0px)}
+.hx-par{position:absolute;inset:-3%;will-change:transform}
+.hx-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%;opacity:0}
+.hx-img.on{opacity:1}
+.hx-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,.82) 0%,rgba(10,10,11,.5) 38%,rgba(10,10,11,0) 66%),linear-gradient(0deg,rgba(10,10,11,.6),rgba(10,10,11,0) 38%)}
+.hx-grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hx-c{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none;padding-block:40px}
+.hx-c>*{pointer-events:auto}
+.hx-c1 h1{font-size:clamp(44px,5.4vw,86px);letter-spacing:-.045em;line-height:.98;max-width:13ch}
+.hx-dim{position:absolute;inset:0;background:rgba(8,8,9,.62);opacity:0;pointer-events:none}
+.ln{display:block;overflow:hidden;padding-bottom:.07em}
 .ln>span{display:block}
-.hero p.lead{font-size:clamp(17px,1.5vw,20px);color:#45423e;max-width:34ch;margin-top:22px}
-.hero .cta{display:flex;gap:22px;align-items:center;margin-top:30px;flex-wrap:wrap}
-.trust{display:flex;gap:10px;margin-top:36px;flex-wrap:wrap}
-.trust div{display:flex;align-items:center;gap:9px;font-size:13px;color:#45423e;line-height:1.25;padding:9px 14px 9px 10px;border-radius:980px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.trust svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.5;flex:none}
-.trust b{color:var(--ink);font-weight:600}
-.hero .pic{position:relative;height:min(78svh,720px);border-radius:32px;overflow:hidden;box-shadow:0 50px 80px -50px rgba(60,40,10,.45)}
-.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:58% 60%;will-change:transform}
-.hero .tagp{position:absolute;left:18px;bottom:18px;display:flex;gap:10px;align-items:center;padding:8px 14px 8px 8px;border-radius:980px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:13px}
-.hero .tagp i{width:30px;height:30px;border-radius:50%;background:#C8692E;box-shadow:inset 0 0 0 2px #fff}
-.hero .tagp b{display:block;font-size:14px}
-@media(max-width:860px){.hero .in{grid-template-columns:1fr;min-height:0;padding-block:28px 32px}.hero .pic{height:min(62vw,440px);order:2;border-radius:24px}.hero h1{font-size:clamp(38px,10.5vw,52px)}.trust{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);margin-top:26px}.trust div{flex:none}}
+.hx-c1 .lead{font-size:clamp(17px,1.5vw,20px);color:rgba(245,245,247,.78);max-width:34ch;margin-top:22px}
+.hx .cta{display:flex;gap:22px;align-items:center;margin-top:30px;flex-wrap:wrap}
+.trust{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap}
+.trust div{display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(245,245,247,.82);line-height:1.25;padding:9px 14px 9px 10px;border-radius:980px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.trust svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
+.trust b{color:#fff;font-weight:600}
+.hx-c2{max-width:none}
+.hx-c2 .box{max-width:40%}
+.hx-c2 h2{font-size:clamp(40px,5vw,80px);letter-spacing:-.04em;line-height:1}
+.hx-c2 .cn{font-size:clamp(18px,1.6vw,22px);color:rgba(245,245,247,.7);margin-top:20px;min-height:1.5em}
+.hx-c2 .cn b{color:#fff;font-weight:600}
+.hx-dots{display:flex;gap:14px;margin-top:26px}
+.hx-dots button{--c:#888;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:var(--c);background-image:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 50%,rgba(0,0,0,.2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 0 transparent;transition:box-shadow .45s var(--ease),transform .45s var(--ease)}
+.hx-dots button[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px var(--night),0 0 0 5px #fff}
+.hx-dots button:active{transform:scale(.92)}
+.hx-c3{align-items:center;text-align:center}
+.hx-c3 .eyebrow{margin-bottom:16px}
+.hx-c3 h2{font-size:clamp(44px,7vw,112px);letter-spacing:-.05em;line-height:.95}
+.hx-c3 p{color:rgba(245,245,247,.75);font-size:clamp(16px,1.5vw,20px);margin-top:18px}
+.hx-c3 .cta{justify-content:center}
+.hx-scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,245,247,.6)}
+.hx-scroll i{width:1px;height:38px;background:linear-gradient(rgba(245,245,247,.7),transparent);animation:drip 1.8s var(--ease) infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+html:not(.anim) .hx-c2,html:not(.anim) .hx-c3{display:none}
+html.anim .hx-c2,html.anim .hx-c3{opacity:0;visibility:hidden}
+@media(max-width:860px){
+ .hx-pin{height:calc(100svh - 110px);min-height:520px}
+ .hx-img{object-position:26% 60%}
+ .hx-shade{background:linear-gradient(180deg,rgba(10,10,11,.88) 0%,rgba(10,10,11,.7) 55%,rgba(10,10,11,.1) 80%),linear-gradient(0deg,rgba(10,10,11,.5),rgba(10,10,11,0) 30%)}
+ .hx-c{justify-content:flex-start;padding-top:36px}
+ .hx-c1 h1{font-size:clamp(40px,11.5vw,58px)}
+ .trust{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);margin-top:24px}
+ .trust div{flex:none}
+ .hx-c2 .box{max-width:none}
+ .hx-c3{justify-content:center;padding-top:0}
+ .hx-scroll{display:none}
+}
 
 /* vitrine por modelo */
 .shelfw{padding-block:clamp(56px,7vw,96px) 0}
@@ -183,16 +217,17 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .tiles.cols button{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
 .tiles.cols button small{text-align:left}
 /* seletor de cor */
-.sw{display:flex;gap:16px;flex-wrap:wrap;padding:6px 2px}
-.sw button{--c:#ccc;position:relative;width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;background-color:var(--c);transition:transform .5s var(--ease);
- background-image:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),rgba(255,255,255,0) 42%),radial-gradient(circle at 70% 80%,rgba(0,0,0,.28),rgba(0,0,0,0) 55%);
- box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 6px 14px -6px rgba(0,0,0,.35)}
-.sw button::before{content:"";position:absolute;inset:-6px;border-radius:50%;box-shadow:0 0 0 2px var(--ink);opacity:0;transform:scale(.8);transition:opacity .35s,transform .5s var(--ease)}
+.swbox{display:inline-flex;align-items:center;gap:6px;padding:7px;border-radius:980px;background:var(--field);box-shadow:inset 0 0 0 1px #ebe7e1}
+.sw{display:flex;gap:6px}
+.sw button{--c:#ccc;position:relative;width:40px;height:40px;border-radius:50%;border:0;padding:0;cursor:pointer;background:transparent;transition:transform .35s var(--ease)}
+.sw button i{position:absolute;inset:5px;border-radius:50%;background:var(--c);background-image:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),linear-gradient(0deg,rgba(0,0,0,.18),rgba(0,0,0,0) 50%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12),inset 0 1px 1px rgba(255,255,255,.5),0 2px 6px -2px rgba(0,0,0,.35);transition:inset .4s var(--ease)}
+.sw button::before{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink);opacity:0;transform:scale(.7);transition:opacity .3s,transform .45s var(--ease)}
 .sw button[aria-pressed=true]::before{opacity:1;transform:scale(1)}
+.sw button[aria-pressed=true] i{inset:6px}
+.sw button:hover i{inset:4px}
+.sw button:active{transform:scale(.9)}
 .sw button::after{content:attr(data-name);position:absolute;left:50%;bottom:calc(100% + 12px);transform:translate(-50%,6px);white-space:nowrap;font-size:12px;font-weight:500;padding:5px 10px;border-radius:8px;background:var(--ink);color:#fff;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease)}
-.sw button:hover{transform:translateY(-3px) scale(1.06)}
 @media(hover:hover){.sw button:hover::after{opacity:1;transform:translate(-50%,0)}}
-.sw button:active{transform:scale(.92)}
 .cname{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:14px;min-height:24px}
 .cname b{font-weight:600}
 .cname span{color:var(--mute)}
@@ -379,20 +414,37 @@ dialog .db p+p{margin-top:10px}
  <a class="pill" id="sheetWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Falar no WhatsApp</a>
 </div>
 
-<header class="hero" id="topo">
- <div class="in wrap">
-  <div>
+<header class="hx dark" id="topo">
+ <div class="hx-pin">
+  <div class="hx-media" id="hxMedia"><div class="hx-par" id="hxPar">
+   <img class="hx-img on" src="img/ed-laranja.webp" alt="iPhone 17 Pro laranja-cósmico sobre feltro cinza" fetchpriority="high">
+   <img class="hx-img" src="img/ed-17p-azul.webp" alt="iPhone 17 Pro azul-profundo sobre feltro cinza">
+   <img class="hx-img" src="img/ed-17p-prata.webp" alt="iPhone 17 Pro prata sobre feltro cinza">
+  </div><div class="hx-shade" id="hxShade"></div><div class="hx-dim" id="hxDim"></div><div class="hx-grain"></div></div>
+  <div class="hx-c hx-c1 wrap" id="hxC1">
    <div class="eyebrow">LCA Store · Itaguaí, RJ</div>
    <h1><span class="ln"><span>Seu próximo iPhone,</span></span><span class="ln"><span>sem pagar preço</span></span><span class="ln"><span>de vitrine.</span></span></h1>
    <p class="lead">Lacrados e seminovos revisados, com garantia e nota fiscal. Você escolhe aqui e fecha com uma pessoa de verdade no WhatsApp.</p>
-   <div class="cta"><a class="pill" href="#catalogo">Ver o catálogo</a><a class="more" href="#quiz">Fazer o quiz</a></div>
+   <div class="cta"><a class="pill light" href="#catalogo">Ver o catálogo</a><a class="more" href="#quiz">Fazer o quiz</a></div>
    <div class="trust">
     <div><svg viewBox="0 0 32 32"><path d="M16 4 6 8v8c0 6 4.3 11 10 12.5C21.7 27 26 22 26 16V8z"/><path d="m11.5 16 3.2 3.2 6-6.4"/></svg><span><b>Garantia</b> até 1 ano</span></div>
     <div><svg viewBox="0 0 32 32"><path d="M4 10h15v12H4zM19 14h5l4 4v4h-9"/><circle cx="9" cy="23.5" r="2.5"/><circle cx="23" cy="23.5" r="2.5"/></svg><span><b>Entrega</b> no mesmo dia</span></div>
     <div><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="16" rx="3"/><path d="M4 13h24M9 19h6"/></svg><span><b>12x</b> sem juros</span></div>
    </div>
   </div>
-  <div class="pic"><img src="img/ed-laranja.webp" alt="iPhone 17 Pro laranja sobre feltro cinza" fetchpriority="high"><div class="tagp"><i></i><span><b>iPhone 17 Pro</b>Laranja-cósmico · lacrado</span></div></div>
+  <div class="hx-c hx-c2 wrap" id="hxC2"><div class="box">
+   <div class="eyebrow">iPhone 17 Pro · lacrado</div>
+   <h2>Três cores. Uma é a sua.</h2>
+   <p class="cn" id="hxName"><b>Laranja-cósmico</b></p>
+   <div class="hx-dots" id="hxDots"><button style="--c:#C8692E" aria-label="Laranja-cósmico" aria-pressed="true" data-i="0"></button><button style="--c:#283a5e" aria-label="Azul-profundo" aria-pressed="false" data-i="1"></button><button style="--c:#d8d8d6" aria-label="Prata" aria-pressed="false" data-i="2"></button></div>
+  </div></div>
+  <div class="hx-c hx-c3 wrap" id="hxC3">
+   <div class="eyebrow">Lacrado · garantia Apple · nota fiscal</div>
+   <h2>A partir de<br>R$ 9.499.</h2>
+   <p>ou 12x de R$ 874,92 sem juros · entrega hoje em Itaguaí</p>
+   <div class="cta"><a class="pill light" id="hxWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar o meu</a><a class="more" href="#catalogo">Ver todo o catálogo</a></div>
+  </div>
+  <div class="hx-scroll" id="hxScroll">Role<i></i></div>
  </div>
 </header>
 
@@ -440,7 +492,7 @@ dialog .db p+p{margin-top:10px}
    <h3 class="t" id="oName"></h3>
    <p class="lead" id="oLead"></p>
    <div class="step"><h4>Modelo. <span>Qual é o seu?</span></h4><div class="tiles" id="oModels"></div></div>
-   <div class="step"><h4>Acabamento. <span id="oColHint"></span></h4><div class="sw" id="oSw"></div><div class="cname" id="oColor"></div></div>
+   <div class="step"><h4>Acabamento. <span id="oColHint"></span></h4><div class="swbox"><div class="sw" id="oSw" role="radiogroup" aria-label="Cor"></div></div><div class="cname" id="oColor"></div></div>
    <div class="step" id="oGbWrap"><h4>Armazenamento. <span>Quanto espaço você precisa?</span></h4><div class="tiles cols" id="oGb"></div></div>
    <div class="step" id="oBatWrap"><h4>Bateria. <span>Medida pelo próprio iPhone.</span></h4><div class="batt"><div><b class="num" id="oBat"></b><small>saúde da bateria</small></div><div class="bar"><i id="oBatBar"></i></div></div></div>
    <div class="sum">
@@ -512,7 +564,7 @@ dialog .db p+p{margin-top:10px}
   <div class="fcols">
    <div><div class="flogo"><svg viewBox="0 0 520 180"><use href="#lca"/></svg><span>STORE</span></div><p class="fabout">Revenda de iPhones lacrados e seminovos revisados. Atendimento online e retirada com hora marcada em Itaguaí, RJ.</p><div class="pay"><span>Pix</span><span>Visa</span><span>Mastercard</span><span>Elo</span><span>Amex</span></div></div>
    <div><h4>Comprar</h4><ul><li><button data-filter="lacrado">Lacrados</button></li><li><button data-filter="seminovo">Seminovos</button></li><li><a href="#monte">Monte o seu</a></li><li><a href="#quiz">Quiz</a></li></ul></div>
-   <div><h4>Atendimento</h4><ul><li><a id="ftWa" href="#" target="_blank" rel="noopener">WhatsApp (21) 95555-0100</a></li><li><a href="#usado">Seu usado na troca</a></li><li><button data-doc="garantia">Garantia</button></li><li><button data-doc="trocas">Trocas e devoluções</button></li></ul></div>
+   <div><h4>Atendimento</h4><ul><li><a id="ftWa" href="#" target="_blank" rel="noopener">WhatsApp (21) 97154-0785</a></li><li><a href="#usado">Seu usado na troca</a></li><li><button data-doc="garantia">Garantia</button></li><li><button data-doc="trocas">Trocas e devoluções</button></li></ul></div>
    <div><h4>Institucional</h4><ul><li><button data-doc="sobre">Sobre a LCA</button></li><li><button data-doc="termos">Termos de uso</button></li><li><button data-doc="privacidade">Política de privacidade</button></li><li><button data-doc="cookies">Política de cookies</button></li></ul></div>
   </div>
   <div class="fbot"><span>© 2026 LCA Store · CNPJ 00.000.000/0001-00 · Seg a sáb, 9h às 19h</span><span>iPhone é marca registrada da Apple Inc. A LCA Store é uma revenda independente.</span><span>Protótipo de demonstração: avaliações e dados ilustrativos.</span></div>
@@ -526,7 +578,7 @@ dialog .db p+p{margin-top:10px}
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 (()=>{
-const WA='5521955550100';
+const WA='5521971540785';
 const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const brl2=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const wa=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
@@ -553,7 +605,7 @@ const cur=()=>P.find(p=>p.id===S.id);
 const bat=(p,ci=0)=>p.cores[ci][3];
 const tag=p=>p.c==='lacrado'?'Lacrado':'Seminovo';
 const msg=(p,ci,gi)=>{const[g,pix]=p.gb[gi];const b=bat(p,ci);return `Olá, LCA Store! Quero reservar o ${p.n} ${gbl(g).replace(' ','')} ${p.cores[ci][0]}, ${p.c}${b?`, bateria ${b}%`:''}, por ${brl(pix)} no Pix. Está disponível?`};
-['navwa','sheetWa','closeWa','ftWa','mbarWa'].forEach(i=>$(i).href=wa('Olá, LCA Store! Vim pelo site e queria tirar uma dúvida.'));
+['navwa','sheetWa','closeWa','ftWa','mbarWa','hxWa'].forEach(i=>$(i).href=wa('Olá, LCA Store! Vim pelo site e queria tirar uma dúvida.'));
 P.forEach(p=>p.cores.forEach(c=>{const i=new Image();i.src=img(c[2])}));
 
 /* menu do celular */
@@ -603,7 +655,7 @@ function opts(swap){
  $('oName').textContent=p.n;$('oLead').textContent=p.d;
  $('oModels').innerHTML=P.filter(x=>x.c===p.c).map(x=>`<button data-id="${x.id}" aria-pressed="${x.id===p.id}"><span>${x.n}</span><small>a partir de<br>${brl(x.gb[0][1])}</small></button>`).join('')+`<button data-swap="${p.c==='lacrado'?'seminovo':'lacrado'}"><span>Ver ${p.c==='lacrado'?'seminovos':'lacrados'}</span><small>›</small></button>`;
  $('oColHint').textContent=p.c==='lacrado'?'Escolha a cor.':(p.cores.length>1?'Escolha a unidade.':'Unidade disponível.');
- $('oSw').innerHTML=p.cores.map(([n,h],i)=>`<button style="--c:${h}" data-name="${n}" aria-label="${n}" aria-pressed="${i===S.ci}" data-i="${i}"></button>`).join('');
+ $('oSw').innerHTML=p.cores.map(([n,h],i)=>`<button role="radio" style="--c:${h}" data-name="${n}" aria-label="${n}" aria-pressed="${i===S.ci}" aria-checked="${i===S.ci}" data-i="${i}"><i></i></button>`).join('');
  $('oColor').innerHTML=`<b>${cor[0]}</b>${cor[3]?`<span>· bateria ${cor[3]}%</span>`:''}`;
  $('oGbWrap').style.display=p.gb.length>1?'':'none';
  $('oGb').innerHTML=p.gb.map(([g,px],i)=>`<button aria-pressed="${i===S.gi}" data-i="${i}">${gbl(g)}<small>${brl(px)}</small></button>`).join('');
@@ -612,20 +664,38 @@ function opts(swap){
  $('oPix').textContent=brl(pix);$('oPar').textContent=`ou 12x de ${brl2(par/12)}`;
  $('oWa').href=wa(msg(p,S.ci,S.gi));
  $('stCap').textContent=`${p.n} · ${cor[0]}`;$('stDot').style.background=cor[1];
- const im=$('stImg'),src=img(cor[2]);
- if(swap&&G()&&!im.src.endsWith(src)){
-  $('stage').querySelectorAll('img.nx').forEach(x=>x.remove());
-  const nx=document.createElement('img');nx.className='nx';nx.src=src;nx.alt=`${p.n} ${cor[0]}`;im.after(nx);
-  gsap.fromTo(nx,{opacity:0,scale:1.06,filter:'blur(10px)'},{opacity:1,scale:1,filter:'blur(0px)',duration:.8,ease:'expo.out',onComplete:()=>{im.src=src;im.alt=nx.alt;nx.remove()}});
- }else{im.src=src;im.alt=`${p.n} ${cor[0]}`}
+ showImg(img(cor[2]),`${p.n} ${cor[0]}`,swap);
+}
+let curSrc='',swapTok=0;
+function showImg(src,alt,anim){
+ const stage=$('stage'),im=$('stImg');
+ if(src===curSrc)return;curSrc=src;const tok=++swapTok;
+ stage.querySelectorAll('img.nx').forEach(x=>{window.gsap&&gsap.killTweensOf(x);x.remove()});
+ if(!anim||!G()){im.src=src;im.alt=alt;return}
+ const nx=new Image();nx.className='nx';nx.alt=alt;nx.src=src;
+ (nx.decode?nx.decode():Promise.resolve()).catch(()=>{}).then(()=>{
+  if(tok!==swapTok)return;
+  stage.insertBefore(nx,stage.querySelector('.cap'));
+  gsap.fromTo(nx,{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.7,ease:'expo.out',onComplete:()=>{
+   if(tok!==swapTok)return;im.src=src;im.alt=alt;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(tok===swapTok)nx.remove()})}});
+ });
+}
+function setColor(i){
+ const p=cur();S.ci=i;const cor=p.cores[i],b=bat(p,i);
+ $('oSw').querySelectorAll('button').forEach((x,k)=>x.setAttribute('aria-pressed',k===i));
+ $('oColor').innerHTML=`<b>${cor[0]}</b>${cor[3]?`<span>· bateria ${cor[3]}%</span>`:''}`;
+ if(b){$('oBat').textContent=b+'%';$('oBatBar').style.width=b+'%'}
+ $('oWa').href=wa(msg(p,S.ci,S.gi));
+ $('stCap').textContent=`${p.n} · ${cor[0]}`;$('stDot').style.background=cor[1];
+ showImg(img(cor[2]),`${p.n} ${cor[0]}`,true);
+ if(G())gsap.from('#oColor',{y:6,opacity:0,duration:.35,ease:'power3.out'});
 }
 function pick(id,ci=0){S.id=id;S.ci=ci;S.gi=0;opts(true)}
 function scrollToEl(t){lenis?lenis.scrollTo(t,{offset:-60,duration:1.3}):t.scrollIntoView({behavior:reduce?'auto':'smooth'})}
 const goBuild=id=>{pick(id);scrollToEl($('monte'))};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();goBuild(b.dataset.go)}});
 $('oModels').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.swap){pick(P.find(x=>x.c===b.dataset.swap).id);return}pick(b.dataset.id)});
-$('oSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.ci=+b.dataset.i;opts(true);
- const nb=$('oSw').children[S.ci];if(G()){gsap.fromTo(nb,{scale:.8},{scale:1,duration:.8,ease:'elastic.out(1,.45)'});gsap.from('#oColor',{y:8,opacity:0,duration:.4,ease:'power3.out'})}});
+$('oSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===S.ci)return;setColor(i)});
 $('oGb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.gi=+b.dataset.i;opts();if(G())gsap.from('#oPix',{y:8,opacity:0,duration:.4,ease:'power3.out'})});
 opts();
 
@@ -787,10 +857,48 @@ $('doc').addEventListener('click',e=>{if(e.target===$('doc'))$('doc').close()});
 const sp=$('stmt');sp.innerHTML=sp.textContent.split(' ').map(w=>`<span class="w${/bateria|garantia|nota/.test(w)?' hl':''}">${w}</span>`).join(' ');
 
 /* nav sobre seções escuras + barra do celular */
-const nav=$('nav'),mbar=$('mbar'),hero=document.querySelector('.hero'),closeS=document.querySelector('.close');
+const nav=$('nav'),mbar=$('mbar'),hero=document.querySelector('.hx'),closeS=document.querySelector('.close');
 function onScroll(){const y=nav.getBoundingClientRect().bottom;let dark=false;document.querySelectorAll('.dark').forEach(s=>{const r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>=y)dark=true});nav.classList.toggle('on-dark',dark);
  const hb=hero.getBoundingClientRect().bottom,ct=closeS.getBoundingClientRect().top;mbar.classList.toggle('show',hb<0&&ct>innerHeight*.6)}
 addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* abertura: sequência presa à rolagem */
+const HXC=[['Laranja-cósmico',0],['Azul-profundo',1],['Prata',2]];let hxCur=0;
+function hxColor(i){if(i===hxCur)return;hxCur=i;const imgs=document.querySelectorAll('.hx-img');
+ imgs.forEach((im,k)=>gsap.to(im,{opacity:k===i?1:0,duration:.9,ease:'power2.out',overwrite:true}));
+ gsap.fromTo('#hxPar',{scale:1.04},{scale:1,duration:1.2,ease:'expo.out'});
+ $('hxName').innerHTML=`<b>${HXC[i][0]}</b>`;gsap.from('#hxName b',{y:10,opacity:0,duration:.5,ease:'expo.out'});
+ $('hxDots').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
+let hxST=null;
+function heroFx(desk){
+ document.documentElement.classList.add('anim');
+ gsap.from('.hx-c1 .ln>span',{yPercent:110,duration:1.3,ease:'expo.out',stagger:.09,delay:.15});
+ gsap.from('.hx-c1 .eyebrow,.hx-c1 .lead,.hx-c1 .cta,.hx-c1 .trust>div,#hxScroll',{y:22,opacity:0,duration:1.1,ease:'expo.out',stagger:.06,delay:.45});
+ gsap.from('#hxPar',{scale:1.2,duration:2.4,ease:'expo.out'});
+ const card=desk?'inset(13% 5% 13% 46% round 32px)':'inset(46% 5% 6% 5% round 24px)';
+ const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=280%':'+=220%',pin:true,scrub:.9,anticipatePin:1,
+  onUpdate:self=>{const pr=self.progress;hxColor(pr<.5?0:pr<.66?1:2)}}});
+ hxST=tl.scrollTrigger;
+ tl.to('#hxScroll',{opacity:0,duration:.1},0)
+   .to('#hxC1',{yPercent:-12,opacity:0,filter:'blur(6px)',duration:.25},0)
+   .fromTo('#hxMedia',{clipPath:'inset(0% 0% 0% 0% round 0px)'},{clipPath:card,duration:.3,ease:'power2.inOut'},.05)
+   .to('#hxShade',{opacity:0,duration:.3},.05)
+   .fromTo('#hxPar',{scale:1},{scale:1.12,duration:.3},.05)
+   .fromTo('#hxC2',{autoAlpha:0,y:50},{autoAlpha:1,y:0,duration:.15},.3)
+   .to({},{duration:.32})
+   .to('#hxC2',{autoAlpha:0,y:-40,duration:.12},.77)
+   .to('#hxMedia',{clipPath:'inset(0% 0% 0% 0% round 0px)',duration:.18,ease:'power2.inOut'},.77)
+   .to('#hxShade',{opacity:1,duration:.18},.77)
+   .to('#hxDim',{opacity:1,duration:.14},.8)
+   .fromTo('#hxC3',{autoAlpha:0,y:50,scale:.96},{autoAlpha:1,y:0,scale:1,duration:.14},.86)
+   .to({},{duration:.04});
+ if(desk&&matchMedia('(pointer:fine)').matches){
+  const qx=gsap.quickTo('#hxPar','x',{duration:1.2,ease:'power3.out'}),qy=gsap.quickTo('#hxPar','y',{duration:1.2,ease:'power3.out'});
+  $('topo').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();qx(((e.clientX-r.left)/r.width-.5)*-26);qy(((e.clientY-r.top)/r.height-.5)*-18)});
+ }
+}
+$('hxDots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
+ if(hxST){const pos=[.47,.6,.73][i],y=hxST.start+(hxST.end-hxST.start)*pos;lenis?lenis.scrollTo(y,{duration:1}):scrollTo({top:y,behavior:'smooth'})}else if(window.gsap)hxColor(i)});
 
 /* movimento */
 if(window.gsap&&window.ScrollTrigger){
@@ -802,12 +910,7 @@ if(window.gsap&&window.ScrollTrigger){
  mm.add({motion:'(prefers-reduced-motion: no-preference)',desk:'(min-width: 861px)'},ctx=>{
   const {motion,desk}=ctx.conditions;
   if(!motion){gsap.set('.stmt .w',{opacity:1});return}
-  gsap.from('.hero .ln>span',{yPercent:110,duration:1.2,ease:'expo.out',stagger:.08,delay:.1});
-  gsap.from('.hero .eyebrow,.hero .lead,.hero .cta,.trust>div',{y:20,opacity:0,duration:1,ease:'expo.out',stagger:.06,delay:.35});
-  gsap.from('.hero .pic',{clipPath:'inset(10% 8% 10% 8% round 40px)',duration:1.6,ease:'expo.out'});
-  gsap.from('.hero .pic img',{scale:1.25,duration:2,ease:'expo.out'});
-  gsap.from('.hero .tagp',{y:20,opacity:0,duration:1,ease:'expo.out',delay:.9});
-  if(desk)gsap.to('.hero .pic img',{yPercent:8,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  heroFx(desk);
   gsap.to('.stmt .w',{opacity:1,ease:'none',stagger:.1,scrollTrigger:{trigger:'.stmt',start:'top 78%',end:'bottom 55%',scrub:.6}});
   gsap.fromTo('.why2 .pic img',{scale:1.2},{scale:1,ease:'none',scrollTrigger:{trigger:'.why2',start:'top bottom',end:'bottom top',scrub:true}});
   gsap.utils.toArray('.why2 .r').forEach(r=>{
