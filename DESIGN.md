@@ -30,7 +30,18 @@ Direção atual (v3, 15/12/2026): gramática de loja de tecnologia premium, apre
 - Entrada com `expo.out`; giro amarrado ao scroll com ScrollTrigger `scrub`
 - `prefers-reduced-motion`: sem giro automático nem scrub
 
+## v4: fotos reais e scroll
+
+- O 3D saiu. Agora são fotos reais do Wikimedia Commons (CC0 e CC BY-SA). Os créditos estão no rodapé
+- Os aparelhos foram recortados com rembg e tiveram a cor ajustada; as fotos de ambiente servem de fundo editorial
+- Rolagem suave com Lenis. GSAP ScrollTrigger cuida de:
+  - parallax no hero;
+  - frase que acende palavra por palavra;
+  - destaque do Air fixado na tela;
+  - câmera que abre por recorte;
+  - entrada dos elementos em lote
+
 ## Pendências
 
-- Fotos reais do estoque substituem ou complementam os renders 3D (img2threejs precisa de foto de referência)
+- Trocar pelas fotos do estoque da loja quando houver; faltam fotos livres do 17, 17e e 17 Pro
 - Nomes de cores e preços são de exemplo
