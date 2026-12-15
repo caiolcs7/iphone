@@ -95,24 +95,19 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .trust svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
 .trust b{color:#fff;font-weight:600}
 .hx-c2{max-width:none}
-.hx-c2 .box{max-width:40%}
-.hx-c2 h2{font-size:clamp(40px,5vw,80px);letter-spacing:-.04em;line-height:1}
-.hx-c2 .cn{font-size:clamp(18px,1.6vw,22px);color:rgba(245,245,247,.7);margin-top:20px;min-height:1.5em}
-.hx-c2 .cn b{color:#fff;font-weight:600}
-.hx-dots{display:flex;gap:14px;margin-top:26px}
-.hx-dots button{--c:#888;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;background:var(--c);background-image:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 50%,rgba(0,0,0,.2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 0 transparent;transition:box-shadow .45s var(--ease),transform .45s var(--ease)}
-.hx-dots button[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),0 0 0 3px var(--night),0 0 0 5px #fff}
-.hx-dots button:active{transform:scale(.92)}
-.hx-c3{align-items:center;text-align:center}
-.hx-c3 .eyebrow{margin-bottom:16px}
-.hx-c3 h2{font-size:clamp(44px,7vw,112px);letter-spacing:-.05em;line-height:.95}
-.hx-c3 p{color:rgba(245,245,247,.75);font-size:clamp(16px,1.5vw,20px);margin-top:18px}
-.hx-c3 .cta{justify-content:center}
+.hx-c2 .box{max-width:42%}
+.hx-c2 h2{font-size:clamp(36px,4.2vw,64px);letter-spacing:-.04em;line-height:1.02}
+.hx-pts{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px}
+.hx-pts li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;font-size:15px;color:rgba(245,245,247,.68)}
+.hx-pts li::before{content:"";grid-row:span 2;width:28px;height:28px;border-radius:50%;background:rgba(226,192,143,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2c08f' stroke-width='2.2'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
+.hx-pts b{color:#fff;font-weight:600;font-size:17px}
+.hx-chip{position:absolute;z-index:3;right:calc(5% + 18px);bottom:calc(13% + 18px);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:980px;background:rgba(255,255,255,.88);color:var(--ink);font-size:13px;font-weight:500;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;visibility:hidden}
+.hx-chip i{width:18px;height:18px;border-radius:50%;background:#C8692E;transition:background .6s}
 .hx-scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,245,247,.6)}
 .hx-scroll i{width:1px;height:38px;background:linear-gradient(rgba(245,245,247,.7),transparent);animation:drip 1.8s var(--ease) infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-html:not(.anim) .hx-c2,html:not(.anim) .hx-c3{display:none}
-html.anim .hx-c2,html.anim .hx-c3{opacity:0;visibility:hidden}
+html:not(.anim) .hx-c2{display:none}
+html.anim .hx-c2{opacity:0;visibility:hidden}
 @media(max-width:860px){
  .hx-pin{height:calc(100svh - 110px);min-height:520px}
  .hx-img{object-position:26% 60%}
@@ -122,7 +117,12 @@ html.anim .hx-c2,html.anim .hx-c3{opacity:0;visibility:hidden}
  .trust{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);margin-top:24px}
  .trust div{flex:none}
  .hx-c2 .box{max-width:none}
- .hx-c3{justify-content:center;padding-top:0}
+ .hx-chip{right:calc(5% + 12px);bottom:calc(6% + 12px)}
+ .hx-c2 h2{font-size:clamp(30px,8vw,40px)}
+ .hx-pts{gap:10px;margin-top:18px}
+ .hx-pts li span{display:none}
+ .hx-pts b{font-size:16px;align-self:center}
+ .hx-pts li::before{grid-row:auto}
  .hx-scroll{display:none}
 }
 
@@ -420,7 +420,7 @@ dialog .db p+p{margin-top:10px}
    <img class="hx-img on" src="img/ed-laranja.webp" alt="iPhone 17 Pro laranja-cósmico sobre feltro cinza" fetchpriority="high">
    <img class="hx-img" src="img/ed-17p-azul.webp" alt="iPhone 17 Pro azul-profundo sobre feltro cinza">
    <img class="hx-img" src="img/ed-17p-prata.webp" alt="iPhone 17 Pro prata sobre feltro cinza">
-  </div><div class="hx-shade" id="hxShade"></div><div class="hx-dim" id="hxDim"></div><div class="hx-grain"></div></div>
+  </div><div class="hx-shade" id="hxShade"></div><div class="hx-grain"></div></div>
   <div class="hx-c hx-c1 wrap" id="hxC1">
    <div class="eyebrow">LCA Store · Itaguaí, RJ</div>
    <h1><span class="ln"><span>Seu próximo iPhone,</span></span><span class="ln"><span>sem pagar preço</span></span><span class="ln"><span>de vitrine.</span></span></h1>
@@ -433,17 +433,16 @@ dialog .db p+p{margin-top:10px}
    </div>
   </div>
   <div class="hx-c hx-c2 wrap" id="hxC2"><div class="box">
-   <div class="eyebrow">iPhone 17 Pro · lacrado</div>
-   <h2>Três cores. Uma é a sua.</h2>
-   <p class="cn" id="hxName"><b>Laranja-cósmico</b></p>
-   <div class="hx-dots" id="hxDots"><button style="--c:#C8692E" aria-label="Laranja-cósmico" aria-pressed="true" data-i="0"></button><button style="--c:#283a5e" aria-label="Azul-profundo" aria-pressed="false" data-i="1"></button><button style="--c:#d8d8d6" aria-label="Prata" aria-pressed="false" data-i="2"></button></div>
+   <div class="eyebrow">Por que a LCA Store</div>
+   <h2>iPhone de procedência, do jeito certo.</h2>
+   <ul class="hx-pts">
+    <li><b>Revisado em 30 itens</b><span>Tela, câmeras, Face ID e bateria medida antes de ir para a vitrine.</span></li>
+    <li><b>Garantia e nota fiscal</b><span>1 ano no lacrado, 90 dias no seminovo. Sempre com nota.</span></li>
+    <li><b>Atendimento de gente</b><span>Você fala com uma pessoa no WhatsApp e recebe no mesmo dia em Itaguaí.</span></li>
+   </ul>
+   <div class="cta"><a class="pill light" href="#catalogo">Ver o catálogo</a><a class="more" id="hxWa" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
   </div></div>
-  <div class="hx-c hx-c3 wrap" id="hxC3">
-   <div class="eyebrow">Lacrado · garantia Apple · nota fiscal</div>
-   <h2>A partir de<br>R$ 9.499.</h2>
-   <p>ou 12x de R$ 874,92 sem juros · entrega hoje em Itaguaí</p>
-   <div class="cta"><a class="pill light" id="hxWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar o meu</a><a class="more" href="#catalogo">Ver todo o catálogo</a></div>
-  </div>
+  <span class="hx-chip" id="hxChip"><i id="hxChipDot"></i><span id="hxName">iPhone 17 Pro · Laranja-cósmico</span></span>
   <div class="hx-scroll" id="hxScroll">Role<i></i></div>
  </div>
 </header>
@@ -863,42 +862,32 @@ function onScroll(){const y=nav.getBoundingClientRect().bottom;let dark=false;do
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 /* abertura: sequência presa à rolagem */
-const HXC=[['Laranja-cósmico',0],['Azul-profundo',1],['Prata',2]];let hxCur=0;
-function hxColor(i){if(i===hxCur)return;hxCur=i;const imgs=document.querySelectorAll('.hx-img');
- imgs.forEach((im,k)=>gsap.to(im,{opacity:k===i?1:0,duration:.9,ease:'power2.out',overwrite:true}));
- gsap.fromTo('#hxPar',{scale:1.04},{scale:1,duration:1.2,ease:'expo.out'});
- $('hxName').innerHTML=`<b>${HXC[i][0]}</b>`;gsap.from('#hxName b',{y:10,opacity:0,duration:.5,ease:'expo.out'});
- $('hxDots').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
-let hxST=null;
+const HXC=[['Laranja-cósmico','#C8692E'],['Azul-profundo','#283a5e'],['Prata','#d8d8d6']];let hxCur=0;
+function hxColor(i){if(i===hxCur)return;hxCur=i;
+ document.querySelectorAll('.hx-img').forEach((im,k)=>gsap.to(im,{opacity:k===i?1:0,duration:1.1,ease:'power2.inOut',overwrite:true}));
+ $('hxName').textContent='iPhone 17 Pro · '+HXC[i][0];$('hxChipDot').style.background=HXC[i][1]}
 function heroFx(desk){
  document.documentElement.classList.add('anim');
  gsap.from('.hx-c1 .ln>span',{yPercent:110,duration:1.3,ease:'expo.out',stagger:.09,delay:.15});
  gsap.from('.hx-c1 .eyebrow,.hx-c1 .lead,.hx-c1 .cta,.hx-c1 .trust>div,#hxScroll',{y:22,opacity:0,duration:1.1,ease:'expo.out',stagger:.06,delay:.45});
- gsap.from('#hxPar',{scale:1.2,duration:2.4,ease:'expo.out'});
- const card=desk?'inset(13% 5% 13% 46% round 32px)':'inset(46% 5% 6% 5% round 24px)';
- const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=280%':'+=220%',pin:true,scrub:.9,anticipatePin:1,
-  onUpdate:self=>{const pr=self.progress;hxColor(pr<.5?0:pr<.66?1:2)}}});
- hxST=tl.scrollTrigger;
- tl.to('#hxScroll',{opacity:0,duration:.1},0)
-   .to('#hxC1',{yPercent:-12,opacity:0,filter:'blur(6px)',duration:.25},0)
-   .fromTo('#hxMedia',{clipPath:'inset(0% 0% 0% 0% round 0px)'},{clipPath:card,duration:.3,ease:'power2.inOut'},.05)
-   .to('#hxShade',{opacity:0,duration:.3},.05)
-   .fromTo('#hxPar',{scale:1},{scale:1.12,duration:.3},.05)
-   .fromTo('#hxC2',{autoAlpha:0,y:50},{autoAlpha:1,y:0,duration:.15},.3)
-   .to({},{duration:.32})
-   .to('#hxC2',{autoAlpha:0,y:-40,duration:.12},.77)
-   .to('#hxMedia',{clipPath:'inset(0% 0% 0% 0% round 0px)',duration:.18,ease:'power2.inOut'},.77)
-   .to('#hxShade',{opacity:1,duration:.18},.77)
-   .to('#hxDim',{opacity:1,duration:.14},.8)
-   .fromTo('#hxC3',{autoAlpha:0,y:50,scale:.96},{autoAlpha:1,y:0,scale:1,duration:.14},.86)
-   .to({},{duration:.04});
+ gsap.from('#hxPar',{scale:1.18,duration:2.4,ease:'expo.out'});
+ const card=desk?'inset(13% 5% 13% 50% round 32px)':'inset(50% 5% 6% 5% round 24px)';
+ const tl=gsap.timeline({scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=110%':'+=90%',pin:true,scrub:1.2,anticipatePin:1,
+  onUpdate:self=>{const pr=self.progress;hxColor(pr<.55?0:pr<.8?1:2)}}});
+ tl.to('#hxScroll',{opacity:0,duration:.1,ease:'none'},0)
+   .to('#hxC1',{y:-60,opacity:0,duration:.35,ease:'power2.in'},0)
+   .to('#hxMedia',{clipPath:card,duration:.55,ease:'power3.inOut'},.05)
+   .to('#hxShade',{opacity:0,duration:.45,ease:'none'},.05)
+   .to('#hxPar',{scale:1.08,duration:.55,ease:'power2.inOut'},.05)
+   .fromTo('#hxC2',{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.3,ease:'power2.out'},.4)
+   .from('.hx-pts li',{x:-24,opacity:0,duration:.25,stagger:.06,ease:'power2.out'},.48)
+   .fromTo('#hxChip',{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.2},.55)
+   .to({},{duration:.3});
  if(desk&&matchMedia('(pointer:fine)').matches){
   const qx=gsap.quickTo('#hxPar','x',{duration:1.2,ease:'power3.out'}),qy=gsap.quickTo('#hxPar','y',{duration:1.2,ease:'power3.out'});
   $('topo').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();qx(((e.clientX-r.left)/r.width-.5)*-26);qy(((e.clientY-r.top)/r.height-.5)*-18)});
  }
 }
-$('hxDots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
- if(hxST){const pos=[.47,.6,.73][i],y=hxST.start+(hxST.end-hxST.start)*pos;lenis?lenis.scrollTo(y,{duration:1}):scrollTo({top:y,behavior:'smooth'})}else if(window.gsap)hxColor(i)});
 
 /* movimento */
 if(window.gsap&&window.ScrollTrigger){
