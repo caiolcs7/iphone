@@ -42,3 +42,14 @@ animação rica, mas ser simples de usar no celular e no PC.
 Fundo grafite quente quase preto, tipografia display grande com contraste editorial, um acento
 de cor único (não roxo-gradiente de IA), grão sutil, movimentos com mola curta (Emil/Apple-like),
 ScrollTrigger só onde conta a história do produto. Respeitar prefers-reduced-motion.
+
+## Revisão 2026-12-15 (decisões do dono)
+- **Stack final: Next.js (App Router) + GSAP**, catálogo inicial em arquivo; CMS na fase seguinte
+  (Supabase já conectado é o candidato). Telas continuam nascendo como artefatos HTML para aprovação.
+- **Nome provisório:** LCA Store (inspirado em LCA Solutions).
+- **Paleta:** Alabastro #F7F4EE (fundo), Ébano Café #1E1714 (base escura, substitui Amora),
+  Champanhe #C8A375 (destaque), Titânio Natural #9A958C (secundária, substitui o verde),
+  Cashmere #ECE4D8 (superfícies). Terracota sai.
+- **Vidro líquido:** CSS backdrop-filter + filtro SVG de deslocamento (Chromium); fallback blur nos demais.
+  O MCP "rea" é de engenharia reversa de binários e não se aplica a efeito visual.
+- Depoimentos: só com marcação de exemplo; substituir por reais antes de publicar.
