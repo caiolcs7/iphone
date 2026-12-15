@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Protótipo da página inicial de uma loja de iPhones lacrados e seminovos, com fotos reais dos aparelhos e animações de scroll. O visitante escolhe modelo, cor e armazenamento, vê preço, parcela e saúde da bateria e reserva pelo WhatsApp com mensagem pronta. Tem coleção em carrossel, quiz de recomendação e avaliador do usado como entrada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="preload" as="image" href="img/ed-mesa.webp">
+<link rel="preload" as="image" href="img/ed-laranja.webp">
 <style>
 :root{--bg:#fff;--field:#f5f5f7;--ink:#1d1d1f;--mute:#6e6e73;--line:#d2d2d7;--acc:#8a5a1c;--ok:#2f7a4f;--night:#0d0d0f;
 --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Inter,Arial,sans-serif;--ease:cubic-bezier(.16,1,.3,1)}
@@ -48,19 +48,21 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 @media(max-width:760px){nav a.l{display:none}}
 
 /* HERO */
-.hero{position:relative;height:calc(100svh - 96px);min-height:560px;overflow:hidden;background:var(--night);color:#f5f5f7}
+.hero{position:relative;height:calc(100svh - 96px);min-height:560px;overflow:hidden;background:#e9e7e3;color:var(--ink)}
+@media(min-width:761px){.hero .ph{left:36%}.hero h1{max-width:9.5ch}}
+@media(max-width:760px){.hero .ph{top:60%}.hero h1{font-size:40px}}
 .hero .ph{position:absolute;inset:0;will-change:transform}
-.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:60% 60%}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,8,10,.86) 0%,rgba(8,8,10,.55) 42%,rgba(8,8,10,.05) 75%),linear-gradient(0deg,rgba(8,8,10,.55),transparent 40%);pointer-events:none}
+.hero .ph img{width:100%;height:100%;object-fit:cover;object-position:62% 60%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e9e7e3 36%,rgba(233,231,227,0) 54%);pointer-events:none}
 .hero .copy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:clamp(40px,8vh,96px)}
-.hero .kick{font-size:15px;color:#e2c08f;margin-bottom:14px}
-.hero h1{font-size:clamp(46px,7.2vw,104px);letter-spacing:-.03em;line-height:1}
+.hero .kick{font-size:15px;color:var(--acc);margin-bottom:14px}
+.hero h1{font-size:clamp(44px,5.6vw,88px);letter-spacing:-.03em;line-height:1}
 .ln{display:block;overflow:hidden;padding-bottom:.06em}
 .ln>span{display:block}
-.hero p{font-size:clamp(18px,1.7vw,22px);color:rgba(245,245,247,.78);max-width:36ch;margin-top:18px}
+.hero p{font-size:clamp(18px,1.7vw,22px);color:#3a3a3c;max-width:34ch;margin-top:18px}
 .hero .cta{display:flex;gap:24px;align-items:center;margin-top:30px;flex-wrap:wrap}
-.hero .scroll{position:absolute;z-index:2;right:max(22px,4vw);bottom:clamp(40px,8vh,96px);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,245,247,.55);writing-mode:vertical-rl}
-@media(max-width:760px){.hero::after{background:linear-gradient(0deg,rgba(8,8,10,.9) 10%,rgba(8,8,10,.35) 60%,rgba(8,8,10,.1))}.hero .ph img{object-position:66% 50%}.hero .scroll{display:none}}
+.hero .scroll{position:absolute;z-index:2;right:max(22px,4vw);bottom:clamp(40px,8vh,96px);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.75);writing-mode:vertical-rl}
+@media(max-width:760px){.hero::after{background:linear-gradient(180deg,#e9e7e3 60%,rgba(233,231,227,0) 72%)}.hero .copy{justify-content:flex-start;padding-top:44px}.hero .ph img{object-position:42% 50%}.hero .scroll{display:none}}
 
 /* rail */
 .railw{padding-block:40px 8px}
@@ -133,9 +135,9 @@ section.gray{background:var(--field)}
 /* camera */
 .cam{padding-block:clamp(40px,6vw,80px)}
 .cam .fr{position:relative;border-radius:28px;overflow:hidden;height:min(86svh,820px);background:#d9d6d0;clip-path:inset(0 0 0 0 round 28px)}
-.cam .fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 50%}
-.cam .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,0) 30%,rgba(10,10,12,.78))}
-.cam .tx{position:absolute;z-index:2;right:clamp(22px,5vw,72px);bottom:clamp(28px,6vw,72px);max-width:420px;color:#fff}
+.cam .fr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.cam .fr::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,10,4,.82),rgba(18,10,4,.35) 45%,rgba(0,0,0,0) 70%)}
+.cam .tx{position:absolute;z-index:2;left:clamp(22px,5vw,72px);bottom:clamp(28px,6vw,72px);max-width:420px;color:#fff}
 .cam .tx h2{font-size:clamp(34px,4vw,56px);letter-spacing:-.025em}
 .cam .tx p{color:rgba(255,255,255,.82);margin-top:12px}
 .cam .tx .pill{margin-top:22px}
@@ -230,6 +232,11 @@ input[type=range]{width:100%;accent-color:var(--ink);height:40px}
 .close p{color:rgba(245,245,247,.72);margin:16px auto 0;max-width:40ch;font-size:19px}
 .close .pill{margin-top:30px;min-height:52px;padding:0 28px}
 
+.uimg{height:200px;border-radius:18px;overflow:hidden;margin-bottom:24px;background:#111}
+.uimg img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.shot img.cover,.stage img.cover,.res .im img.cover{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:42% 70%;transform:none;filter:none}
+.card:hover .shot img.cover{transform:scale(1.04)}
+.rail .th img.cover{width:64px;height:86px;object-fit:cover;object-position:28% 70%;border-radius:10px}
 footer{background:var(--field);font-size:12px;color:var(--mute);padding-block:30px 110px}
 footer .wrap>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 footer details{margin-top:14px}
@@ -253,13 +260,13 @@ footer ul{margin:10px 0 0;padding-left:18px;line-height:1.7}
  </div>
 </nav>
 
-<header class="hero dark" id="topo">
- <div class="ph"><img src="img/ed-mesa.webp" alt="Dois iPhones em suportes sobre uma mesa clara de loja" fetchpriority="high"></div>
+<header class="hero" id="topo">
+ <div class="ph"><img src="img/ed-laranja.webp" alt="iPhone 17 Pro laranja deitado sobre feltro cinza" fetchpriority="high"></div>
  <div class="copy wrap">
   <div class="kick">Lacrados e seminovos</div>
   <h1><span class="ln"><span>O iPhone que você</span></span><span class="ln"><span>quer, com a bateria</span></span><span class="ln"><span>à vista.</span></span></h1>
   <p>Escolha, veja o preço na hora e feche com uma pessoa de verdade pelo WhatsApp.</p>
-  <div class="cta"><a class="pill light" href="#colecao">Ver a coleção</a><a class="more" href="#monte">Montar o meu</a></div>
+  <div class="cta"><a class="pill" href="#colecao">Ver a coleção</a><a class="more" href="#monte">Montar o meu</a></div>
  </div>
  <div class="scroll" aria-hidden="true">Role</div>
 </header>
@@ -290,8 +297,8 @@ footer ul{margin:10px 0 0;padding-left:18px;line-height:1.7}
 </section>
 
 <section class="cam wrap" aria-label="Câmera Pro">
- <div class="fr" id="camfr"><img src="img/ed-camera.webp" alt="Detalhe das três câmeras de um iPhone 16 Pro branco" loading="lazy">
-  <div class="tx"><h2>Câmera Pro, preço de seminovo.</h2><p>iPhone 16 Pro revisado, bateria em 91%. As mesmas três lentes, uns bons milhares a menos.</p><button class="pill light" data-go="16p">Ver o 16 Pro</button></div>
+ <div class="fr" id="camfr"><img src="img/ed-titanio.webp" alt="iPhone 15 Pro em titânio natural sobre mesa de madeira" loading="lazy">
+  <div class="tx"><h2>Titânio e câmera Pro, preço de seminovo.</h2><p>iPhone 15 Pro revisado, bateria em 88%. As mesmas três lentes, uns bons milhares a menos.</p><button class="pill light" data-go="15p">Ver o 15 Pro</button></div>
  </div>
 </section>
 
@@ -333,7 +340,7 @@ footer ul{margin:10px 0 0;padding-left:18px;line-height:1.7}
   <div class="sh"><h2>Ajuda para escolher.</h2></div>
   <div class="help">
    <div class="panel" id="quiz"><h3>Qual iPhone é o seu?</h3><p>Três perguntas e a gente indica o aparelho certo da coleção.</p><div id="q"></div></div>
-   <div class="panel" id="usado"><h3>Seu iPhone vale entrada.</h3><p>Veja uma estimativa agora. A avaliação final leva poucos minutos, com o aparelho em mãos.</p>
+   <div class="panel" id="usado"><div class="uimg"><img src="img/ed-usado.webp" alt="iPhone 11 Pro preto em luz baixa" loading="lazy"></div><h3>Seu iPhone vale entrada.</h3><p>Veja uma estimativa agora. A avaliação final leva poucos minutos, com o aparelho em mãos.</p>
     <div class="fl">
      <label>Seu modelo<select id="uM"></select></label>
      <label>Armazenamento<select id="uG"><option value="0">128 GB</option><option value="1">256 GB</option><option value="2">512 GB ou mais</option></select></label>
@@ -354,7 +361,7 @@ footer ul{margin:10px 0 0;padding-left:18px;line-height:1.7}
 </section>
 
 <section class="close dark">
- <div class="bg"><img src="img/ed-fila.webp" alt="" loading="lazy"></div>
+ <div class="bg"><img src="img/ed-noite.webp" alt="" loading="lazy"></div>
  <div class="wrap"><h2>Achou o seu?</h2><p>Manda uma mensagem. A gente confirma o estoque, tira o print da bateria e combina a entrega.</p><a class="pill light" id="closeWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Falar no WhatsApp</a></div>
 </section>
 
@@ -366,9 +373,11 @@ footer ul{margin:10px 0 0;padding-left:18px;line-height:1.7}
     <li>Fotos de vitrine do iPhone Air e do lançamento do iPhone 17 (Apple TRX, Malásia): domínio público (CC0), Wikimedia Commons.</li>
     <li>iPhone 18 Pro, 18 Pro Max e 13 mini: 茅野ふたば, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
     <li>iPhone 16 Pro preto: Farragutful, CC BY-SA 4.0.</li>
-    <li>iPhone 16 Pro branco e detalhe da câmera: メイド理世, <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 2.0</a>.</li>
+    <li>iPhone 16 Pro branco: メイド理世, <a href="https://creativecommons.org/licenses/by-sa/2.0/deed.pt-br" target="_blank" rel="noopener">CC BY-SA 2.0</a>.</li>
     <li>iPhone 15 e 15 Pro: ΙΡΗΟΝΕ 15, CC BY-SA 4.0.</li>
-    <li>Todas obtidas no <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>. Recortadas e com ajuste de cor pela LCA Store; as versões editadas seguem a mesma licença.</li>
+    <li>Fotos de estúdio (17 Pro laranja, 15 Pro em titânio, iPhone 11 Pro e cena noturna): <a href="https://www.pexels.com/license/" target="_blank" rel="noopener">Pexels</a>, uso gratuito inclusive comercial.</li>
+    <li>As fotos do iPhone 15 e 15 Pro tiveram a resolução ampliada com Real-ESRGAN.</li>
+    <li>As demais vieram do <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a>. Recortadas e com ajuste de cor pela LCA Store; as versões editadas seguem a mesma licença.</li>
    </ul>
   </details>
   <div><span>LCA Store · WhatsApp (11) 95555-0100 · número de exemplo</span><span>Seg a sáb, 9h às 19h</span></div>
@@ -389,12 +398,14 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const gbl=g=>g>=1024?'1 TB':g+' GB';
 const img=f=>`img/${f}.webp`;
+const cls=(p,c)=>c[3]==='cover'?'cover':p.slim?'slim':'';
 
 // cores: [nome, hex do swatch, arquivo da foto]. Nomes de cores provisórios.
 const P=[
  {id:'18pm',n:'iPhone 18 Pro Max',c:'lacrado',novo:1,d:'A maior tela e a bateria que mais dura.',u:['foto','bat'],gb:[[256,11799,12999],[512,13299,14699],[1024,14799,16399]],cores:[['Azul-profundo','#26324F','18pm-azul']]},
  {id:'18p',n:'iPhone 18 Pro',c:'lacrado',novo:1,d:'Câmeras Pro num tamanho que cabe na mão.',u:['foto'],gb:[[256,10299,11399],[512,11799,13099]],cores:[['Lilás','#9BA6D8','18p-lilas'],['Preto','#2B2D30','18p-preto']]},
  {id:'air',n:'iPhone Air',c:'lacrado',slim:1,d:'O iPhone mais fino até hoje.',u:['leve'],gb:[[256,7999,8899],[512,9499,10499]],cores:[['Preto-espacial','#2A2B2E','air-preto'],['Branco-nuvem','#EDECE8','air-branco'],['Dourado-claro','#E4D7BF','air-dourado'],['Azul-céu','#CCD9E6','air-azul']]},
+ {id:'17p',n:'iPhone 17 Pro',c:'seminovo',b:97,d:'Quase novo, por bem menos.',u:['foto','bat'],gb:[[256,7499,8299]],cores:[['Laranja-cósmico','#C8692E','ed-laranja','cover']]},
  {id:'16p',n:'iPhone 16 Pro',c:'seminovo',b:91,d:'Câmera Pro com ótimo custo.',u:['foto','eco'],gb:[[128,5399,5999]],cores:[['Titânio-preto','#3A3A3C','16p-preto'],['Titânio-branco','#E5E3DE','16p-branco']]},
  {id:'15p',n:'iPhone 15 Pro',c:'seminovo',b:88,d:'Titânio e três câmeras, preço de seminovo.',u:['foto','eco'],gb:[[128,4299,4799]],cores:[['Titânio-preto','#34363A','15p-preto'],['Titânio-natural','#A9A398','15p-natural']]},
  {id:'15',n:'iPhone 15',c:'seminovo',b:90,d:'USB-C e Dynamic Island, sem gastar muito.',u:['eco','equil'],gb:[[128,3199,3599]],cores:[['Rosa','#EBCFCB','15-rosa'],['Verde','#C9D8BE','15-verde']]},
@@ -413,7 +424,7 @@ function tint(hex){const[H,S,L]=hsl(hex);const s=Math.min(S,32);
 const order=P;
 
 /* rail */
-$('rail').innerHTML=order.map(p=>`<button data-go="${p.id}"><span class="th"><img src="${img(p.cores[0][2])}" alt="" loading="lazy"></span>${p.n.replace('iPhone ','')}${p.novo?'<small>Novo</small>':p.c==='seminovo'?'<small class="s">Seminovo</small>':''}</button>`).join('');
+$('rail').innerHTML=order.map(p=>`<button data-go="${p.id}"><span class="th"><img class="${cls(p,p.cores[0])}" src="${img(p.cores[0][2])}" alt="" loading="lazy"></span>${p.n.replace('iPhone ','')}${p.novo?'<small>Novo</small>':p.c==='seminovo'?'<small class="s">Seminovo</small>':''}</button>`).join('');
 
 /* configurador */
 function opts(swap){
@@ -433,9 +444,9 @@ function opts(swap){
  $('stCap').textContent=`${p.n} · ${cor[0]}`;
  const im=$('stImg'),src=img(cor[2]);
  if(swap&&window.gsap&&!reduce&&!im.src.endsWith(src)){
-  gsap.to(im,{y:40,opacity:0,duration:.25,ease:'power2.in',onComplete:()=>{im.src=src;im.className=p.slim?'slim':'';im.alt=`${p.n} ${cor[0]}`;
+  gsap.to(im,{y:40,opacity:0,duration:.25,ease:'power2.in',onComplete:()=>{im.src=src;im.className=cls(p,cor);im.alt=`${p.n} ${cor[0]}`;
    const go=()=>gsap.fromTo(im,{y:60,opacity:0},{y:0,opacity:1,duration:.8,ease:'expo.out'});im.complete?go():im.onload=go}});
- }else{im.src=src;im.className=p.slim?'slim':'';im.alt=`${p.n} ${cor[0]}`}
+ }else{im.src=src;im.className=cls(p,cor);im.alt=`${p.n} ${cor[0]}`}
 }
 function pick(id,ci=0){S.id=id;S.ci=ci;S.gi=0;opts(true)}
 const goBuild=id=>{pick(id);const t=$('monte');lenis?lenis.scrollTo(t,{offset:-52,duration:1.4}):t.scrollIntoView({behavior:reduce?'auto':'smooth'})};
@@ -450,7 +461,7 @@ let F='todos';
 function grid(){
  const r=order.filter(p=>F==='todos'||p.c===F);
  $('grid').innerHTML=r.map(p=>`<article class="card">
-  <div class="shot" style="background:${tint(p.cores[0][1])}" data-go="${p.id}" role="button" tabindex="0" aria-label="Montar ${p.n}"><img class="${p.slim?'slim':''}" src="${img(p.cores[0][2])}" alt="${p.n} em ${p.cores[0][0]}, foto real" loading="lazy">${p.b?`<span class="bt" title="Saúde da bateria"><i class="bico" style="--p:${p.b/100}"></i>${p.b}%</span>`:''}</div>
+  <div class="shot" style="background:${tint(p.cores[0][1])}" data-go="${p.id}" role="button" tabindex="0" aria-label="Montar ${p.n}"><img class="${cls(p,p.cores[0])}" src="${img(p.cores[0][2])}" alt="${p.n} em ${p.cores[0][0]}, foto real" loading="lazy">${p.b?`<span class="bt" title="Saúde da bateria"><i class="bico" style="--p:${p.b/100}"></i>${p.b}%</span>`:''}</div>
   <div class="dots">${p.cores.length>1?p.cores.map(([n,h])=>`<i style="background:${h}" title="${n}"></i>`).join(''):''}</div>
   <div class="tg">${p.novo?'Novo':p.c==='seminovo'?'Seminovo · '+gbl(p.gb[0][0]):'Lacrado'}</div>
   <h3>${p.n}</h3><p class="d">${p.d}</p>
@@ -474,7 +485,7 @@ function rec(){const[max,uso,cond]=A;return P.map((p,i)=>{const pr=p.gb[0][1];le
 function quiz(){
  const i=A.length,bar=`<div class="qs">${Q.map((_,k)=>`<i class="${k<i||i===Q.length?'on':''}"></i>`).join('')}</div>`;
  if(i===Q.length){const p=rec();
-  $('q').innerHTML=bar+`<div class="res"><div class="im" style="background:${tint(p.cores[0][1])}"><img src="${img(p.cores[0][2])}" alt=""></div><div><h4>${p.n}</h4><p>${p.c==='lacrado'?'Lacrado':'Seminovo, bateria '+p.b+'%'} · ${brl(p.gb[0][1])} no Pix</p><div class="ac"><a class="pill" href="${wa(msg(p,0,0)+' (indicação do quiz)')}" target="_blank" rel="noopener">Reservar</a><button class="more" data-go="${p.id}">Montar</button></div></div></div><button class="link" id="qre">Refazer o quiz</button>`;
+  $('q').innerHTML=bar+`<div class="res"><div class="im" style="background:${tint(p.cores[0][1])}"><img class="${cls(p,p.cores[0])}" src="${img(p.cores[0][2])}" alt=""></div><div><h4>${p.n}</h4><p>${p.c==='lacrado'?'Lacrado':'Seminovo, bateria '+p.b+'%'} · ${brl(p.gb[0][1])} no Pix</p><div class="ac"><a class="pill" href="${wa(msg(p,0,0)+' (indicação do quiz)')}" target="_blank" rel="noopener">Reservar</a><button class="more" data-go="${p.id}">Montar</button></div></div></div><button class="link" id="qre">Refazer o quiz</button>`;
   $('qre').onclick=()=>{A.length=0;quiz()};
   if(window.gsap&&!reduce)gsap.from('#q .res',{y:20,opacity:0,duration:.7,ease:'expo.out'});return}
  $('q').innerHTML=bar+`<div class="qq">${Q[i].t}</div><div class="tiles">${Q[i].o.map((o,k)=>`<button data-k="${k}"><span>${o[0]}</span><small>›</small></button>`).join('')}</div>${i?'<button class="link" id="qb">‹ Voltar</button>':''}`;
