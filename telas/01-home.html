@@ -81,7 +81,7 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .hx-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%}
 .hx-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,.82) 0%,rgba(10,10,11,.5) 38%,rgba(10,10,11,0) 66%),linear-gradient(0deg,rgba(10,10,11,.6),rgba(10,10,11,0) 38%)}
 .hx-gate{position:absolute;inset:0;display:none;pointer-events:none;background:var(--night)}
-.hx-win{position:absolute;inset:0;will-change:transform;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 180'%3E%3Cpath d='M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z'/%3E%3Cpath d='M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z'/%3E%3Cpath fill-rule='evenodd' d='M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z'/%3E%3C/svg%3E") no-repeat center 46%/min(74vw,1080px) auto;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 180'%3E%3Cpath d='M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z'/%3E%3Cpath d='M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z'/%3E%3Cpath fill-rule='evenodd' d='M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z'/%3E%3C/svg%3E") no-repeat center 46%/min(74vw,1080px) auto}
+.hx-win{position:absolute;inset:0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 180'%3E%3Cpath d='M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z'/%3E%3Cpath d='M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z'/%3E%3Cpath fill-rule='evenodd' d='M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z'/%3E%3C/svg%3E") no-repeat center 46%/min(74vw,1080px) auto;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 180'%3E%3Cpath d='M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z'/%3E%3Cpath d='M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z'/%3E%3Cpath fill-rule='evenodd' d='M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z'/%3E%3C/svg%3E") no-repeat center 46%/min(74vw,1080px) auto}
 .hx-win img{width:100%;height:100%;object-fit:cover;object-position:46% 52%}
 .hx-tag{position:absolute;left:0;right:0;bottom:12%;display:flex;justify-content:center;gap:28px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:rgba(245,245,247,.6)}
 .hx-c{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none;padding-block:40px}
@@ -846,13 +846,13 @@ function heroFx(desk){
  gsap.set('#hxShade',{opacity:0});
  const win=$('hxWin'),mw=Math.min(innerWidth*(desk?.74:.88),1080),mh=mw*180/520,W=win.offsetWidth,H=win.offsetHeight;
  gsap.set(win,{transformOrigin:`${W/2-.177*mw}px ${.46*(H-mh)+.5*mh}px`});
- gsap.from(win,{scale:.88,autoAlpha:0,duration:1.6,ease:'expo.out',delay:.1});
+ gsap.from(win,{scale:.88,autoAlpha:0,duration:1.6,ease:'expo.out',delay:.1,force3D:false});
  gsap.from('#hxTag span',{y:14,autoAlpha:0,duration:1.2,ease:'expo.out',stagger:.08,delay:.5});
  gsap.from('#hxPar',{scale:1.35,duration:2.6,ease:'expo.out'});
  const tl=gsap.timeline({scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=140%':'+=120%',pin:true,scrub:lenis?true:.4,anticipatePin:1}});
  tl.to('#hxTag,#hxScroll',{autoAlpha:0,duration:.12,ease:'none'},0)
    // a câmera atravessa o C da logo
-   .to('#hxWin',{scale:desk?34:30,duration:.6,ease:'power3.in'},0)
+   .to('#hxWin',{scale:desk?34:30,duration:.6,ease:'power3.in',force3D:false},0)
    .to('#hxPar',{scale:.94,duration:.6,ease:'power2.out'},0)
    .to('#hxGate',{autoAlpha:0,duration:.1,ease:'none'},.5)
    .to('#hxShade',{opacity:1,duration:.25,ease:'none'},.5)
