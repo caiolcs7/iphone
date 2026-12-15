@@ -76,12 +76,12 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 /* abertura cinematográfica */
 .hx{position:relative;background:var(--night);color:#f5f5f7}
 .hx-pin{position:relative;height:calc(100svh - 96px);min-height:560px;overflow:hidden}
-.hx-media{position:absolute;inset:0;overflow:hidden;will-change:clip-path;clip-path:inset(0% 0% 0% 0% round 0px)}
+.hx-media{position:absolute;inset:0;overflow:hidden;border-radius:0;transform-origin:50% 50%;will-change:transform;box-shadow:0 60px 120px -40px rgba(0,0,0,.7)}
+.hx-dim{position:absolute;inset:0;background:rgba(8,8,9,.6);opacity:0;pointer-events:none}
 .hx-par{position:absolute;inset:-3%;will-change:transform}
 .hx-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%;opacity:0}
 .hx-img.on{opacity:1}
 .hx-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,.82) 0%,rgba(10,10,11,.5) 38%,rgba(10,10,11,0) 66%),linear-gradient(0deg,rgba(10,10,11,.6),rgba(10,10,11,0) 38%)}
-.hx-grain{position:absolute;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .hx-c{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none;padding-block:40px}
 .hx-c>*{pointer-events:auto}
 .hx-c1 h1{font-size:clamp(44px,5.4vw,86px);letter-spacing:-.045em;line-height:.98;max-width:13ch}
@@ -91,11 +91,12 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .hx-c1 .lead{font-size:clamp(17px,1.5vw,20px);color:rgba(245,245,247,.78);max-width:34ch;margin-top:22px}
 .hx .cta{display:flex;gap:22px;align-items:center;margin-top:30px;flex-wrap:wrap}
 .trust{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap}
-.trust div{display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(245,245,247,.82);line-height:1.25;padding:9px 14px 9px 10px;border-radius:980px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.trust div{display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(245,245,247,.82);line-height:1.25;padding:9px 14px 9px 10px;border-radius:980px;background:rgba(20,20,22,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .trust svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
 .trust b{color:#fff;font-weight:600}
 .hx-c2{max-width:none}
 .hx-c2 .box{max-width:42%}
+@media(max-width:860px){.hx-c2{justify-content:center}}
 .hx-c2 h2{font-size:clamp(36px,4.2vw,64px);letter-spacing:-.04em;line-height:1.02}
 .hx-pts{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px}
 .hx-pts li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;font-size:15px;color:rgba(245,245,247,.68)}
@@ -117,7 +118,6 @@ html.anim .hx-c2{opacity:0;visibility:hidden}
  .trust{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);margin-top:24px}
  .trust div{flex:none}
  .hx-c2 .box{max-width:none}
- .hx-chip{right:calc(5% + 12px);bottom:calc(6% + 12px)}
  .hx-c2 h2{font-size:clamp(30px,8vw,40px)}
  .hx-pts{gap:10px;margin-top:18px}
  .hx-pts li span{display:none}
@@ -420,7 +420,7 @@ dialog .db p+p{margin-top:10px}
    <img class="hx-img on" src="img/ed-laranja.webp" alt="iPhone 17 Pro laranja-cósmico sobre feltro cinza" fetchpriority="high">
    <img class="hx-img" src="img/ed-17p-azul.webp" alt="iPhone 17 Pro azul-profundo sobre feltro cinza">
    <img class="hx-img" src="img/ed-17p-prata.webp" alt="iPhone 17 Pro prata sobre feltro cinza">
-  </div><div class="hx-shade" id="hxShade"></div><div class="hx-grain"></div></div>
+  </div><div class="hx-shade" id="hxShade"></div><div class="hx-dim" id="hxDim"></div></div>
   <div class="hx-c hx-c1 wrap" id="hxC1">
    <div class="eyebrow">LCA Store · Itaguaí, RJ</div>
    <h1><span class="ln"><span>Seu próximo iPhone,</span></span><span class="ln"><span>sem pagar preço</span></span><span class="ln"><span>de vitrine.</span></span></h1>
@@ -870,16 +870,20 @@ function heroFx(desk){
  gsap.from('.hx-c1 .ln>span',{yPercent:110,duration:1.3,ease:'expo.out',stagger:.09,delay:.15});
  gsap.from('.hx-c1 .eyebrow,.hx-c1 .lead,.hx-c1 .cta,.hx-c1 .trust>div,#hxScroll',{y:22,opacity:0,duration:1.1,ease:'expo.out',stagger:.06,delay:.45});
  gsap.from('#hxPar',{scale:1.18,duration:2.4,ease:'expo.out'});
- const card=desk?'inset(13% 5% 13% 50% round 32px)':'inset(50% 5% 6% 5% round 24px)';
- const tl=gsap.timeline({scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=110%':'+=90%',pin:true,scrub:1.2,anticipatePin:1,
+ const tl=gsap.timeline({scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=110%':'+=80%',pin:true,scrub:lenis?true:.5,anticipatePin:1,
   onUpdate:self=>{const pr=self.progress;hxColor(pr<.55?0:pr<.8?1:2)}}});
- tl.to('#hxScroll',{opacity:0,duration:.1,ease:'none'},0)
-   .to('#hxC1',{y:-60,opacity:0,duration:.35,ease:'power2.in'},0)
-   .to('#hxMedia',{clipPath:card,duration:.55,ease:'power3.inOut'},.05)
-   .to('#hxShade',{opacity:0,duration:.45,ease:'none'},.05)
-   .to('.hx-img',desk?{xPercent:44,scale:1.05,duration:.55,ease:'power2.inOut'}:{yPercent:24,scale:1.1,duration:.55,ease:'power2.inOut'},.05)
-   .fromTo('#hxC2',{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.3,ease:'power2.out'},.4)
-   .from('.hx-pts li',{x:-24,opacity:0,duration:.25,stagger:.06,ease:'power2.out'},.48)
+ tl.to('#hxScroll',{autoAlpha:0,duration:.1,ease:'none'},0)
+   .to('#hxC1',{y:-70,autoAlpha:0,duration:.32,ease:'power2.in'},0);
+ if(desk){
+  // a foto inteira encolhe para um card à direita: só escala e translação, sem recorte
+  tl.to('#hxMedia',{scale:.5,xPercent:25,borderRadius:64,duration:.6,ease:'power3.inOut'},.04)
+    .to('#hxShade',{opacity:0,duration:.45,ease:'none'},.04);
+ }else{
+  tl.to('#hxDim',{opacity:1,duration:.45,ease:'none'},.04)
+    .to('#hxPar',{scale:1.1,duration:.6,ease:'power2.inOut'},.04);
+ }
+ tl.fromTo('#hxC2',{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.3,ease:'power3.out'},.4)
+   .from('.hx-pts li',{x:-20,opacity:0,duration:.24,stagger:.06,ease:'power3.out'},.47)
    .to({},{duration:.3});
  if(desk&&matchMedia('(pointer:fine)').matches){
   const qx=gsap.quickTo('#hxPar','x',{duration:1.2,ease:'power3.out'}),qy=gsap.quickTo('#hxPar','y',{duration:1.2,ease:'power3.out'});
