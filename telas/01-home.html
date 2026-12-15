@@ -73,19 +73,20 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .sheet .pill{margin-top:auto;min-height:56px;font-size:17px;border:0}
 @media(max-width:960px){nav a.l,nav .wrap>.pill{display:none}.burger{display:block}}
 
-/* abertura cinematográfica */
+/* abertura: a logo vira a porta de entrada */
 .hx{position:relative;background:var(--night);color:#f5f5f7}
 .hx-pin{position:relative;height:calc(100svh - 96px);min-height:560px;overflow:hidden}
-.hx-media{position:absolute;inset:0;overflow:hidden;border-radius:0;transform-origin:50% 50%;will-change:transform;box-shadow:0 60px 120px -40px rgba(0,0,0,.7)}
-.hx-dim{position:absolute;inset:0;background:rgba(8,8,9,.6);opacity:0;pointer-events:none}
+.hx-media{position:absolute;inset:0;overflow:hidden}
 .hx-par{position:absolute;inset:-3%;will-change:transform}
-.hx-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%;opacity:0}
-.hx-img.on{opacity:1}
+.hx-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 58%}
 .hx-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,10,11,.82) 0%,rgba(10,10,11,.5) 38%,rgba(10,10,11,0) 66%),linear-gradient(0deg,rgba(10,10,11,.6),rgba(10,10,11,0) 38%)}
+.hx-gate{position:absolute;inset:0;display:none;pointer-events:none;background:var(--night)}
+.hx-win{position:absolute;inset:0;will-change:transform;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 180'%3E%3Cpath d='M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z'/%3E%3Cpath d='M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z'/%3E%3Cpath fill-rule='evenodd' d='M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z'/%3E%3C/svg%3E") no-repeat center 46%/min(74vw,1080px) auto;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 180'%3E%3Cpath d='M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z'/%3E%3Cpath d='M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z'/%3E%3Cpath fill-rule='evenodd' d='M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z'/%3E%3C/svg%3E") no-repeat center 46%/min(74vw,1080px) auto}
+.hx-win img{width:100%;height:100%;object-fit:cover;object-position:46% 52%}
+.hx-tag{position:absolute;left:0;right:0;bottom:12%;display:flex;justify-content:center;gap:28px;font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:rgba(245,245,247,.6)}
 .hx-c{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none;padding-block:40px}
 .hx-c>*{pointer-events:auto}
 .hx-c1 h1{font-size:clamp(44px,5.4vw,86px);letter-spacing:-.045em;line-height:.98;max-width:13ch}
-.hx-dim{position:absolute;inset:0;background:rgba(8,8,9,.62);opacity:0;pointer-events:none}
 .ln{display:block;overflow:hidden;padding-bottom:.07em}
 .ln>span{display:block}
 .hx-c1 .lead{font-size:clamp(17px,1.5vw,20px);color:rgba(245,245,247,.78);max-width:34ch;margin-top:22px}
@@ -94,21 +95,10 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .trust div{display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(245,245,247,.82);line-height:1.25;padding:9px 14px 9px 10px;border-radius:980px;background:rgba(20,20,22,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .trust svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
 .trust b{color:#fff;font-weight:600}
-.hx-c2{max-width:none}
-.hx-c2 .box{max-width:42%}
-@media(max-width:860px){.hx-c2{justify-content:center}}
-.hx-c2 h2{font-size:clamp(36px,4.2vw,64px);letter-spacing:-.04em;line-height:1.02}
-.hx-pts{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:14px}
-.hx-pts li{display:grid;grid-template-columns:28px 1fr;column-gap:12px;font-size:15px;color:rgba(245,245,247,.68)}
-.hx-pts li::before{content:"";grid-row:span 2;width:28px;height:28px;border-radius:50%;background:rgba(226,192,143,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e2c08f' stroke-width='2.2'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
-.hx-pts b{color:#fff;font-weight:600;font-size:17px}
-.hx-chip{position:absolute;z-index:3;right:calc(5% + 18px);bottom:calc(13% + 18px);display:flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:980px;background:rgba(255,255,255,.88);color:var(--ink);font-size:13px;font-weight:500;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;visibility:hidden}
-.hx-chip i{width:18px;height:18px;border-radius:50%;background:#C8692E;transition:background .6s}
 .hx-scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,245,247,.6)}
 .hx-scroll i{width:1px;height:38px;background:linear-gradient(rgba(245,245,247,.7),transparent);animation:drip 1.8s var(--ease) infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-html:not(.anim) .hx-c2{display:none}
-html.anim .hx-c2{opacity:0;visibility:hidden}
+html.anim .hx-gate{display:block}
 @media(max-width:860px){
  .hx-pin{height:calc(100svh - 110px);min-height:520px}
  .hx-img{object-position:26% 60%}
@@ -117,13 +107,8 @@ html.anim .hx-c2{opacity:0;visibility:hidden}
  .hx-c1 h1{font-size:clamp(40px,11.5vw,58px)}
  .trust{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);margin-top:24px}
  .trust div{flex:none}
- .hx-c2 .box{max-width:none}
- .hx-c2 h2{font-size:clamp(30px,8vw,40px)}
- .hx-pts{gap:10px;margin-top:18px}
- .hx-pts li span{display:none}
- .hx-pts b{font-size:16px;align-self:center}
- .hx-pts li::before{grid-row:auto}
- .hx-scroll{display:none}
+ .hx-win{-webkit-mask-size:88vw auto;mask-size:88vw auto}
+ .hx-tag{flex-direction:column;align-items:center;gap:8px;font-size:11px;bottom:14%}
 }
 
 /* vitrine por modelo */
@@ -418,9 +403,11 @@ dialog .db p+p{margin-top:10px}
  <div class="hx-pin">
   <div class="hx-media" id="hxMedia"><div class="hx-par" id="hxPar">
    <img class="hx-img on" src="img/ed-laranja.webp" alt="iPhone 17 Pro laranja-cósmico sobre feltro cinza" fetchpriority="high">
-   <img class="hx-img" src="img/ed-17p-azul.webp" alt="iPhone 17 Pro azul-profundo sobre feltro cinza">
-   <img class="hx-img" src="img/ed-17p-prata.webp" alt="iPhone 17 Pro prata sobre feltro cinza">
-  </div><div class="hx-shade" id="hxShade"></div><div class="hx-dim" id="hxDim"></div></div>
+  </div><div class="hx-shade" id="hxShade"></div></div>
+  <div class="hx-gate" id="hxGate" aria-hidden="true">
+   <div class="hx-win" id="hxWin"><img src="img/ed-laranja.webp" alt=""></div>
+   <div class="hx-tag" id="hxTag"><span>Itaguaí · RJ</span><span>iPhones lacrados e seminovos</span></div>
+  </div>
   <div class="hx-c hx-c1 wrap" id="hxC1">
    <div class="eyebrow">LCA Store · Itaguaí, RJ</div>
    <h1><span class="ln"><span>Seu próximo iPhone,</span></span><span class="ln"><span>sem pagar preço</span></span><span class="ln"><span>de vitrine.</span></span></h1>
@@ -432,16 +419,6 @@ dialog .db p+p{margin-top:10px}
     <div><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="16" rx="3"/><path d="M4 13h24M9 19h6"/></svg><span><b>12x</b> sem juros</span></div>
    </div>
   </div>
-  <div class="hx-c hx-c2 wrap" id="hxC2"><div class="box">
-   <div class="eyebrow">Por que a LCA Store</div>
-   <h2>iPhone de procedência, do jeito certo.</h2>
-   <ul class="hx-pts">
-    <li><b>Revisado em 30 itens</b><span>Tela, câmeras, Face ID e bateria medida antes de ir para a vitrine.</span></li>
-    <li><b>Garantia e nota fiscal</b><span>1 ano no lacrado, 90 dias no seminovo. Sempre com nota.</span></li>
-    <li><b>Atendimento de gente</b><span>Você fala com uma pessoa no WhatsApp e recebe no mesmo dia em Itaguaí.</span></li>
-   </ul>
-   <div class="cta"><a class="pill light" href="#catalogo">Ver o catálogo</a><a class="more" id="hxWa" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
-  </div></div>
   <div class="hx-scroll" id="hxScroll">Role<i></i></div>
  </div>
 </header>
@@ -603,7 +580,7 @@ const cur=()=>P.find(p=>p.id===S.id);
 const bat=(p,ci=0)=>p.cores[ci][3];
 const tag=p=>p.c==='lacrado'?'Lacrado':'Seminovo';
 const msg=(p,ci,gi)=>{const[g,pix]=p.gb[gi];const b=bat(p,ci);return `Olá, LCA Store! Quero reservar o ${p.n} ${gbl(g).replace(' ','')} ${p.cores[ci][0]}, ${p.c}${b?`, bateria ${b}%`:''}, por ${brl(pix)} no Pix. Está disponível?`};
-['navwa','sheetWa','closeWa','ftWa','mbarWa','hxWa'].forEach(i=>$(i).href=wa('Olá, LCA Store! Vim pelo site e queria tirar uma dúvida.'));
+['navwa','sheetWa','closeWa','ftWa','mbarWa'].forEach(i=>$(i).href=wa('Olá, LCA Store! Vim pelo site e queria tirar uma dúvida.'));
 P.forEach(p=>p.cores.forEach(c=>{const i=new Image();i.src=img(c[2])}));
 
 /* menu do celular */
@@ -861,30 +838,27 @@ function onScroll(){const y=nav.getBoundingClientRect().bottom;let dark=false;do
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
 /* abertura: sequência presa à rolagem */
-const HXC=[['Laranja-cósmico','#C8692E'],['Azul-profundo','#283a5e'],['Prata','#d8d8d6']];let hxCur=0;
-function hxColor(i){if(i===hxCur)return;hxCur=i;
- document.querySelectorAll('.hx-img').forEach((im,k)=>gsap.to(im,{opacity:k===i?1:0,duration:1.1,ease:'power2.inOut',overwrite:true}));
- }
 function heroFx(desk){
  document.documentElement.classList.add('anim');
- gsap.from('.hx-c1 .ln>span',{yPercent:110,duration:1.3,ease:'expo.out',stagger:.09,delay:.15});
- gsap.from('.hx-c1 .eyebrow,.hx-c1 .lead,.hx-c1 .cta,.hx-c1 .trust>div,#hxScroll',{y:22,opacity:0,duration:1.1,ease:'expo.out',stagger:.06,delay:.45});
- gsap.from('#hxPar',{scale:1.18,duration:2.4,ease:'expo.out'});
- const tl=gsap.timeline({scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=110%':'+=80%',pin:true,scrub:lenis?true:.5,anticipatePin:1,
-  onUpdate:self=>{const pr=self.progress;hxColor(pr<.55?0:pr<.8?1:2)}}});
- tl.to('#hxScroll',{autoAlpha:0,duration:.1,ease:'none'},0)
-   .to('#hxC1',{y:-70,autoAlpha:0,duration:.32,ease:'power2.in'},0);
- if(desk){
-  // a foto inteira encolhe para um card à direita: só escala e translação, sem recorte
-  tl.to('#hxMedia',{scale:.5,xPercent:25,borderRadius:64,duration:.6,ease:'power3.inOut'},.04)
-    .to('#hxShade',{opacity:0,duration:.45,ease:'none'},.04);
- }else{
-  tl.to('#hxDim',{opacity:1,duration:.45,ease:'none'},.04)
-    .to('#hxPar',{scale:1.1,duration:.6,ease:'power2.inOut'},.04);
- }
- tl.fromTo('#hxC2',{autoAlpha:0,y:40},{autoAlpha:1,y:0,duration:.3,ease:'power3.out'},.4)
-   .from('.hx-pts li',{x:-20,opacity:0,duration:.24,stagger:.06,ease:'power3.out'},.47)
-   .to({},{duration:.3});
+ // estado inicial: só a logo aberta sobre a foto; o título espera a travessia
+ gsap.set('#hxC1 .ln>span',{yPercent:110});
+ gsap.set('#hxC1 .eyebrow,#hxC1 .lead,#hxC1 .cta,#hxC1 .trust>div',{y:24,autoAlpha:0});
+ gsap.set('#hxShade',{opacity:0});
+ const win=$('hxWin'),mw=Math.min(innerWidth*(desk?.74:.88),1080),mh=mw*180/520,W=win.offsetWidth,H=win.offsetHeight;
+ gsap.set(win,{transformOrigin:`${W/2-.177*mw}px ${.46*(H-mh)+.5*mh}px`});
+ gsap.from(win,{scale:.88,autoAlpha:0,duration:1.6,ease:'expo.out',delay:.1});
+ gsap.from('#hxTag span',{y:14,autoAlpha:0,duration:1.2,ease:'expo.out',stagger:.08,delay:.5});
+ gsap.from('#hxPar',{scale:1.35,duration:2.6,ease:'expo.out'});
+ const tl=gsap.timeline({scrollTrigger:{trigger:'.hx',start:'top top',end:desk?'+=140%':'+=120%',pin:true,scrub:lenis?true:.4,anticipatePin:1}});
+ tl.to('#hxTag,#hxScroll',{autoAlpha:0,duration:.12,ease:'none'},0)
+   // a câmera atravessa o C da logo
+   .to('#hxWin',{scale:desk?34:30,duration:.6,ease:'power3.in'},0)
+   .to('#hxPar',{scale:.94,duration:.6,ease:'power2.out'},0)
+   .to('#hxGate',{autoAlpha:0,duration:.1,ease:'none'},.5)
+   .to('#hxShade',{opacity:1,duration:.25,ease:'none'},.5)
+   .to('#hxC1 .ln>span',{yPercent:0,duration:.3,stagger:.05,ease:'power3.out'},.56)
+   .to('#hxC1 .eyebrow,#hxC1 .lead,#hxC1 .cta,#hxC1 .trust>div',{y:0,autoAlpha:1,duration:.25,stagger:.03,ease:'power3.out'},.66)
+   .to({},{duration:.12});
  if(desk&&matchMedia('(pointer:fine)').matches){
   const qx=gsap.quickTo('#hxPar','x',{duration:1.2,ease:'power3.out'}),qy=gsap.quickTo('#hxPar','y',{duration:1.2,ease:'power3.out'});
   $('topo').addEventListener('pointermove',e=>{const r=e.currentTarget.getBoundingClientRect();qx(((e.clientX-r.left)/r.width-.5)*-26);qy(((e.clientY-r.top)/r.height-.5)*-18)});
