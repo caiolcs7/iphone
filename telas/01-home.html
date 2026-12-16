@@ -187,6 +187,7 @@ html.anim .hx-gate{display:block}
 .bgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,4vw,56px);align-items:start}
 .stage{position:sticky;top:84px;border-radius:var(--r);overflow:hidden;aspect-ratio:1/1.08;background:#e7e3de}
 .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage::after,.shot::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);pointer-events:none;z-index:1}
 .stage .cap{position:absolute;z-index:2;left:16px;bottom:16px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:7px 14px 7px 8px;border-radius:980px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .stage .cap i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);transition:background .4s}
 .opts h3.t{font-size:clamp(30px,3vw,40px);margin-top:12px}
@@ -250,8 +251,7 @@ html.anim .hx-gate{display:block}
 .mlist .pr{font-size:14px;font-weight:600;text-align:right}
 .mlist .pr small{display:block;font-weight:400}
 .specd{max-width:720px}
-.spech{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;margin-bottom:18px}
-.spech img{width:120px;height:120px;border-radius:16px;object-fit:cover}
+.spech{margin-bottom:18px}
 .spech p{color:var(--mute);margin-top:8px;font-size:15px}
 .spech b{display:block;margin-top:8px;font-size:20px}
 .spect{display:grid;grid-template-columns:150px 1fr;margin:0;border-top:1px solid #eee}
@@ -259,7 +259,7 @@ html.anim .hx-gate{display:block}
 .spect dt{color:var(--mute)}
 .spect dd{color:var(--ink)}
 .specd .pill{width:100%;margin-top:20px}
-@media(max-width:600px){.spect{grid-template-columns:1fr}.spect dt{padding-bottom:0;border-bottom:0}.spech{grid-template-columns:84px 1fr}.spech img{width:84px;height:84px}}
+@media(max-width:600px){.spect{grid-template-columns:1fr}.spect dt{padding-bottom:0;border-bottom:0}}
 
 /* quiz */
 .qz{position:relative;background:var(--night);color:#f5f5f7;border-radius:32px;overflow:hidden;min-height:560px;display:grid}
@@ -400,7 +400,30 @@ footer{background:var(--cream);font-size:14px;color:#5d5a55;padding-block:64px 4
 .fbot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;border-top:1px solid #d8d0c6;margin-top:44px;padding-top:20px;font-size:12px}
 @media(max-width:860px){.fcols{grid-template-columns:1fr 1fr;gap:28px}.fcols>div:first-child{grid-column:1/-1}}
 dialog{border:0;border-radius:24px;padding:0;max-width:640px;width:calc(100% - 32px);box-shadow:0 40px 100px -30px rgba(0,0,0,.5)}
-dialog::backdrop{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog::backdrop{background:rgba(10,10,12,.58)}
+dialog[open]{animation:dIn .34s cubic-bezier(.2,.8,.2,1)}dialog[open]::backdrop{animation:bIn .3s ease-out}
+@keyframes dIn{from{opacity:0;transform:translateY(14px) scale(.985)}}@keyframes bIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog[open],dialog[open]::backdrop{animation:none}}
+dialog.specd{max-width:680px}
+.sgal{margin-bottom:20px}
+.sv{position:relative;width:min(100%,calc(44vh*.98));margin:0 auto;aspect-ratio:1/1.02;border-radius:18px;overflow:hidden;background:#f5f5f7}
+.sv img,.shot img.xf{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+img.xf{opacity:0;transition:opacity .36s ease}img.xf.on{opacity:1}
+.sth{display:flex;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sth button{width:54px;height:55px;padding:0;border:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#f5f5f7;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:box-shadow .25s,transform .25s}
+.sth button{position:relative}.sth button img{position:static;width:100%;height:100%;object-fit:cover;display:block}
+.sth button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--ink)}
+.sth button:hover{transform:translateY(-1px)}
+@media(max-width:600px){.sv{width:min(100%,calc(38vh*.98))}.sth button{width:48px;height:49px}.sth.st button{width:42px;height:43px}}
+.sth.st{position:absolute;z-index:2;top:14px;right:14px;flex-direction:column;margin:0;gap:8px}
+.sth.st button{width:46px;height:47px;box-shadow:0 0 0 1px rgba(255,255,255,.7),0 6px 16px -6px rgba(0,0,0,.35)}
+.sth.st button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--ink)}
+.shot .gd{position:absolute;z-index:2;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:2px;opacity:0;transition:opacity .3s}
+.card:hover .shot .gd,.shot:focus-within .gd{opacity:1}
+@media(hover:none){.shot .gd{opacity:1}}
+.shot .gd button{width:22px;height:22px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.shot .gd button::before{content:"";width:6px;height:6px;border-radius:50%;background:rgba(128,128,128,.55);box-shadow:0 0 0 1px rgba(255,255,255,.6);transition:transform .25s,background .25s}
+.shot .gd button[aria-pressed=true]::before{background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);transform:scale(1.25)}
 dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #eee}
 dialog h3{font-size:22px}
 dialog .x{width:40px;height:40px;border-radius:50%;border:0;background:#f0f0f2;cursor:pointer;font-size:20px}
@@ -503,7 +526,7 @@ dialog .db p+p{margin-top:10px}
 <section class="band wrap" id="monte">
  <div class="sh"><div><div class="eyebrow">Monte o seu</div><h2 class="h2">Do jeito que você quer.</h2><p class="sub">Troque a cor e veja o aparelho mudar. O preço e a mensagem do WhatsApp se ajustam sozinhos.</p></div></div>
  <div class="bgrid">
-  <div class="stage" id="stage"><img id="stImg" src="img/c-17p-laranja.webp" alt=""><span class="cap"><i id="stDot"></i><span id="stCap"></span></span></div>
+  <div class="stage" id="stage"><img id="stImg" src="img/a-17p-laranja.webp" alt=""><span class="cap"><i id="stDot"></i><span id="stCap"></span></span><div class="sth st" id="stTh" aria-label="Mais fotos"></div></div>
   <div class="opts" aria-live="polite">
    <span class="tg" id="oBadge"></span>
    <div class="ttl"><h3 class="t" id="oName"></h3><button class="specbtn" id="oSpec">Ver especificações</button></div>
@@ -591,7 +614,7 @@ dialog .db p+p{margin-top:10px}
  </div>
 </footer>
 <dialog id="doc" data-lenis-prevent><div class="dh"><h3 id="docT"></h3><button class="x" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div><div class="db" id="docB"></div></dialog>
-<dialog id="spec" class="specd" data-lenis-prevent><div class="dh"><h3 id="specT"></h3><button class="x" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div><div class="db"><div class="spech"><img id="specImg" alt=""><div><span class="tg" id="specTag"></span><p id="specD"></p><b id="specP" class="num"></b></div></div><dl class="spect" id="specL"></dl><a class="pill" id="specWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar pelo WhatsApp</a></div></dialog>
+<dialog id="spec" class="specd" data-lenis-prevent><div class="dh"><h3 id="specT"></h3><button class="x" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div><div class="db"><div class="sgal"><div class="sv" id="specV"><img id="specImg" alt="" decoding="async"></div><div class="sth" id="specTh"></div></div><div class="spech"><span class="tg" id="specTag"></span><p id="specD"></p><b id="specP" class="num"></b></div><dl class="spect" id="specL"></dl><a class="pill" id="specWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar pelo WhatsApp</a></div></dialog>
 <div class="mbar" id="mbar"><span><b>Dúvida em algum modelo?</b>Resposta em minutos</span><a class="pill" id="mbarWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>WhatsApp</a></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -607,34 +630,34 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G=()=>window.gsap&&!reduce;
 const gbl=g=>g>=1024?'1 TB':g+' GB';
-const img=f=>`img/${f}.webp`;
+const img=f=>`img/a-${f}.webp`,tm=f=>`img/t-${f}.webp`;
 let lenis=null;
 
 /* catálogo. cores: [nome, hex, foto, bateria (seminovo)] */
 const P=[
- {id:'17p',ln:'17',sp:[["Tela", "6,3\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A19 Pro"], ["Câmeras traseiras", "48 MP Fusion, 48 MP ultra-angular, 48 MP teleobjetiva (zoom de até 8x com qualidade óptica)"], ["Câmera frontal", "18 MP Center Stage"], ["Vídeo", "4K a 120 qps com Dolby Vision"], ["Bateria", "até 31 h de reprodução de vídeo"], ["Material", "alumínio unibody, vidro Ceramic Shield 2"], ["Conector", "USB-C (USB 3)"], ["Resistência", "IP68"], ["Segurança", "Face ID"]],n:'iPhone 17 Pro',c:'lacrado',novo:1,a:{cam:5,bat:4,leve:2,perf:5},sz:'n',d:'Câmeras de 48 MP nas três lentes e o chip mais rápido.',gb:[[256,9499,10499],[512,10999,12199],[1024,12999,14399]],cores:[['Laranja-cósmico','#C8692E','c-17p-laranja'],['Azul-profundo','#283a5e','c-17p-azul'],['Prata','#d8d8d6','c-17p-prata']]},
- {id:'air',ln:'Air',sp:[["Tela", "6,5\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A19 Pro"], ["Câmera traseira", "48 MP Fusion"], ["Câmera frontal", "18 MP Center Stage"], ["Espessura", "5,6 mm"], ["Bateria", "até 27 h de reprodução de vídeo"], ["Material", "titânio, Ceramic Shield 2"], ["Conector", "USB-C"], ["SIM", "só eSIM"], ["Resistência", "IP68"]],n:'iPhone Air',c:'lacrado',novo:1,a:{cam:3,bat:3,leve:5,perf:4},sz:'g',d:'O iPhone mais fino até hoje. Leve no bolso, tela grande.',gb:[[256,7999,8899],[512,9499,10499]],cores:[['Preto-espacial','#2a2b2e','c-air-preto'],['Branco-nuvem','#efeeea','c-air-branco'],['Dourado-claro','#e6d6b8','c-air-dourado'],['Azul-céu','#c9d9e9','c-air-azul']]},
- {id:'16pm',ln:'16',sp:[["Tela", "6,9\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A18 Pro"], ["Câmeras traseiras", "48 MP Fusion, 48 MP ultra-angular, 12 MP teleobjetiva 5x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 120 qps com Dolby Vision"], ["Bateria", "até 33 h de reprodução de vídeo"], ["Material", "titânio"], ["Conector", "USB-C (USB 3)"], ["Resistência", "IP68"], ["Extra", "Controle da Câmera, Botão de Ação"]],n:'iPhone 16 Pro Max',c:'seminovo',a:{cam:5,bat:5,leve:1,perf:5},sz:'g',d:'Tela de 6,9" e a bateria mais longa da linha 16.',gb:[[256,6299,6999]],cores:[["Titânio natural", "#9a958c", "c-16pm", 95]]},
- {id:'16p',ln:'16',sp:[["Tela", "6,3\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A18 Pro"], ["Câmeras traseiras", "48 MP Fusion, 48 MP ultra-angular, 12 MP teleobjetiva 5x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 120 qps com Dolby Vision"], ["Bateria", "até 27 h de reprodução de vídeo"], ["Material", "titânio"], ["Conector", "USB-C (USB 3)"], ["Resistência", "IP68"], ["Extra", "Controle da Câmera, Botão de Ação"]],n:'iPhone 16 Pro',c:'seminovo',a:{cam:5,bat:4,leve:3,perf:5},sz:'n',d:'Controle da Câmera e zoom óptico de 5x num tamanho confortável.',gb:[[128,5399,5999]],cores:[["Titânio branco", "#e5e3de", "c-16p", 93]]},
- {id:'16',ln:'16',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A18"], ["Câmeras traseiras", "48 MP Fusion, 12 MP ultra-angular"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 22 h de reprodução de vídeo"], ["Material", "alumínio"], ["Conector", "USB-C"], ["Resistência", "IP68"], ["Extra", "Controle da Câmera, Botão de Ação, Dynamic Island"]],n:'iPhone 16',c:'seminovo',a:{cam:3,bat:4,leve:3,perf:4},sz:'n',d:'Câmera de 48 MP, Controle da Câmera e chip A18.',gb:[[128,4199,4699]],cores:[["Ultramarino", "#5c70d4", "c-16", 97]]},
- {id:'16e',ln:'16',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A18"], ["Câmera traseira", "48 MP Fusion"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 26 h de reprodução de vídeo"], ["Material", "alumínio"], ["Conector", "USB-C"], ["Resistência", "IP68"], ["Extra", "Botão de Ação, Face ID"]],n:'iPhone 16e',c:'seminovo',a:{cam:3,bat:4,leve:4,perf:4},sz:'n',d:'Chip A18 e bateria que vai longe, pelo menor preço da linha 16.',gb:[[128,3299,3699]],cores:[["Preto", "#2a2a2c", "c-16e", 99]]},
- {id:'15p',ln:'15',sp:[["Tela", "6,1\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A17 Pro"], ["Câmeras traseiras", "48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, ProRes"], ["Bateria", "até 23 h de reprodução de vídeo"], ["Material", "titânio"], ["Conector", "USB-C (USB 3)"], ["Resistência", "IP68"], ["Extra", "Botão de Ação, Dynamic Island"]],n:'iPhone 15 Pro',c:'seminovo',a:{cam:4,bat:3,leve:3,perf:4},sz:'n',d:'Titânio, câmera Pro e USB-C por preço de seminovo.',gb:[[256,5199,5799]],cores:[['Titânio natural','#a9a398','c-15p-natural',92],['Titânio azul','#5b6a7a','c-15p-azul',89]]},
- {id:'14pm',ln:'14',sp:[["Tela", "6,7\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A16 Bionic"], ["Câmeras traseiras", "48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, ProRes"], ["Bateria", "até 29 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "Dynamic Island"]],n:'iPhone 14 Pro Max',c:'seminovo',a:{cam:4,bat:5,leve:1,perf:3},sz:'g',d:'Tela de 6,7" e bateria que segura o dia inteiro.',gb:[[256,4499,4999]],cores:[['Preto-espacial','#2b2b2d','c-14pm-preto',87]]},
- {id:'14p',ln:'14',sp:[["Tela", "6,1\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A16 Bionic"], ["Câmeras traseiras", "48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, ProRes"], ["Bateria", "até 23 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "Dynamic Island"]],n:'iPhone 14 Pro',c:'seminovo',a:{cam:4,bat:3,leve:3,perf:3},sz:'n',d:'Dynamic Island e câmera de 48 MP.',gb:[[128,3899,4349]],cores:[['Roxo-profundo','#4b3f5c','c-14p-roxo',90]]},
- {id:'13p',ln:'13',sp:[["Tela", "6,1\" Super Retina XDR OLED, ProMotion 120 Hz"], ["Chip", "A15 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, modo Cinema"], ["Bateria", "até 22 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Segurança", "Face ID"]],n:'iPhone 13 Pro',c:'seminovo',a:{cam:3,bat:3,leve:3,perf:3},sz:'n',d:'Três câmeras e tela de 120 Hz. Ainda na caixa.',gb:[[128,3199,3599]],cores:[['Verde-alpino','#55644f','c-13p-verde',96]]},
- {id:'13',ln:'13',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A15 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, modo Cinema"], ["Bateria", "até 19 h de reprodução de vídeo"], ["Material", "alumínio"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Segurança", "Face ID"]],n:'iPhone 13',c:'seminovo',a:{cam:2,bat:3,leve:4,perf:2},sz:'n',d:'O básico bem feito, com câmera dupla e Face ID.',gb:[[128,2399,2699]],cores:[['Azul','#2f6c8f','c-13-azul',88]]},
- {id:'12pm',ln:'12',sp:[["Tela", "6,7\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A14 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2,5x, scanner LiDAR"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 20 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "MagSafe, 5G"]],n:'iPhone 12 Pro Max',c:'seminovo',a:{cam:3,bat:4,leve:1,perf:2},sz:'g',d:'Tela de 6,7", LiDAR e MagSafe por preço de entrada.',gb:[[128,2299,2599]],cores:[["Azul-pacífico", "#2f4f6f", "c-12pm", 86]]},
- {id:'12p',ln:'12',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A14 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2x, scanner LiDAR"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 17 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "MagSafe, 5G"]],n:'iPhone 12 Pro',c:'seminovo',a:{cam:3,bat:3,leve:3,perf:2},sz:'n',d:'Três câmeras, LiDAR e acabamento em aço inoxidável.',gb:[[128,1999,2299]],cores:[["Dourado", "#e6d3b3", "c-12p", 85]]},
- {id:'12',ln:'12',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A14 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 17 h de reprodução de vídeo"], ["Material", "alumínio"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "MagSafe, 5G"]],n:'iPhone 12',c:'seminovo',a:{cam:2,bat:3,leve:4,perf:2},sz:'n',d:'Tela OLED, 5G e MagSafe pelo menor preço.',gb:[[64,1399,1599]],cores:[["Azul", "#1f4fb0", "c-12", 87]]},
- {id:'11p',ln:'11',sp:[["Tela", "5,8\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A13 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps"], ["Bateria", "até 18 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Segurança", "Face ID"]],n:'iPhone 11 Pro',c:'seminovo',a:{cam:2,bat:2,leve:4,perf:2},sz:'c',d:'Compacto, três câmeras, o mais em conta da loja.',gb:[[64,1499,1699]],cores:[['Cinza-espacial','#3a3a3c','c-11p-preto',84]]}
+ {id:'17p',ln:'17',sp:[["Tela", "6,3\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A19 Pro"], ["Câmeras traseiras", "48 MP Fusion, 48 MP ultra-angular, 48 MP teleobjetiva (zoom de até 8x com qualidade óptica)"], ["Câmera frontal", "18 MP Center Stage"], ["Vídeo", "4K a 120 qps com Dolby Vision"], ["Bateria", "até 31 h de reprodução de vídeo"], ["Material", "alumínio unibody, vidro Ceramic Shield 2"], ["Conector", "USB-C (USB 3)"], ["Resistência", "IP68"], ["Segurança", "Face ID"]],n:'iPhone 17 Pro',c:'lacrado',novo:1,a:{cam:5,bat:4,leve:2,perf:5},sz:'n',d:'Câmeras de 48 MP nas três lentes e o chip mais rápido.',gb:[[256,9499,10499],[512,10999,12199],[1024,12999,14399]],cores:[['Laranja-cósmico','#C8692E','17p-laranja'],['Azul-profundo','#283a5e','17p-cores'],['Prata','#d8d8d6','17p-prata']],g:['17p-laranja','17p-camera','17p-cores']},
+ {id:'air',ln:'Air',sp:[["Tela", "6,5\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A19 Pro"], ["Câmera traseira", "48 MP Fusion"], ["Câmera frontal", "18 MP Center Stage"], ["Espessura", "5,6 mm"], ["Bateria", "até 27 h de reprodução de vídeo"], ["Material", "titânio, Ceramic Shield 2"], ["Conector", "USB-C"], ["SIM", "só eSIM"], ["Resistência", "IP68"]],n:'iPhone Air',c:'lacrado',novo:1,a:{cam:3,bat:3,leve:5,perf:4},sz:'g',d:'O iPhone mais fino até hoje. Leve no bolso, tela grande.',gb:[[256,7999,8899],[512,9499,10499]],cores:[['Azul-céu','#c9d9e9','air-azul'],['Dourado-claro','#e6d6b8','air-dourado'],['Branco-nuvem','#efeeea','air-branco'],['Preto-espacial','#2a2b2e','air-preto']],g:['air-cores','air-azul','air-perfil']},
+ {id:'16pm',ln:'16',sp:[["Tela", "6,9\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A18 Pro"], ["Câmeras traseiras", "48 MP Fusion, 48 MP ultra-angular, 12 MP teleobjetiva 5x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 120 qps com Dolby Vision"], ["Bateria", "até 33 h de reprodução de vídeo"], ["Material", "titânio"], ["Conector", "USB-C (USB 3)"], ["Resistência", "IP68"], ["Extra", "Controle da Câmera, Botão de Ação"]],n:'iPhone 16 Pro Max',c:'seminovo',a:{cam:5,bat:5,leve:1,perf:5},sz:'g',d:'Tela de 6,9" e a bateria mais longa da linha 16.',gb:[[256,6299,6999]],cores:[["Titânio-deserto","#b59c86","16pm-deserto",95]],g:['16pm-deserto','16p-camera','16p-cores']},
+ {id:'16p',ln:'16',sp:[["Tela", "6,3\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A18 Pro"], ["Câmeras traseiras", "48 MP Fusion, 48 MP ultra-angular, 12 MP teleobjetiva 5x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 120 qps com Dolby Vision"], ["Bateria", "até 27 h de reprodução de vídeo"], ["Material", "titânio"], ["Conector", "USB-C (USB 3)"], ["Resistência", "IP68"], ["Extra", "Controle da Câmera, Botão de Ação"]],n:'iPhone 16 Pro',c:'seminovo',a:{cam:5,bat:4,leve:3,perf:5},sz:'n',d:'Controle da Câmera e zoom óptico de 5x num tamanho confortável.',gb:[[128,5399,5999]],cores:[["Titânio natural","#9a958c","16p-cores",93]],g:['16p-cores','16p-camera','16pm-deserto']},
+ {id:'16',ln:'16',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A18"], ["Câmeras traseiras", "48 MP Fusion, 12 MP ultra-angular"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 22 h de reprodução de vídeo"], ["Material", "alumínio"], ["Conector", "USB-C"], ["Resistência", "IP68"], ["Extra", "Controle da Câmera, Botão de Ação, Dynamic Island"]],n:'iPhone 16',c:'seminovo',a:{cam:3,bat:4,leve:3,perf:4},sz:'n',d:'Câmera de 48 MP, Controle da Câmera e chip A18.',gb:[[128,4199,4699]],cores:[["Ultramarino","#5c70d4","16-azul",97]],g:['16-azul','16-cores','16-lateral']},
+ {id:'16e',ln:'16',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A18"], ["Câmera traseira", "48 MP Fusion"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 26 h de reprodução de vídeo"], ["Material", "alumínio"], ["Conector", "USB-C"], ["Resistência", "IP68"], ["Extra", "Botão de Ação, Face ID"]],n:'iPhone 16e',c:'seminovo',a:{cam:3,bat:4,leve:4,perf:4},sz:'n',d:'Chip A18 e bateria que vai longe, pelo menor preço da linha 16.',gb:[[128,3299,3699]],cores:[["Branco","#f2f2f0","16e-branco",99]],g:['16e-branco','16e-frente','16e-cores']},
+ {id:'15p',ln:'15',sp:[["Tela", "6,1\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A17 Pro"], ["Câmeras traseiras", "48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, ProRes"], ["Bateria", "até 23 h de reprodução de vídeo"], ["Material", "titânio"], ["Conector", "USB-C (USB 3)"], ["Resistência", "IP68"], ["Extra", "Botão de Ação, Dynamic Island"]],n:'iPhone 15 Pro',c:'seminovo',a:{cam:4,bat:3,leve:3,perf:4},sz:'n',d:'Titânio, câmera Pro e USB-C por preço de seminovo.',gb:[[256,5199,5799]],cores:[['Titânio natural','#a9a398','15p-natural',92],['Titânio azul','#5b6a7a','15p-azul',89]],g:['15p-natural','15p-cores','15p-design','15p-camera']},
+ {id:'14pm',ln:'14',sp:[["Tela", "6,7\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A16 Bionic"], ["Câmeras traseiras", "48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, ProRes"], ["Bateria", "até 29 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "Dynamic Island"]],n:'iPhone 14 Pro Max',c:'seminovo',a:{cam:4,bat:5,leve:1,perf:3},sz:'g',d:'Tela de 6,7" e bateria que segura o dia inteiro.',gb:[[256,4499,4999]],cores:[['Preto-espacial','#2b2b2d','14-preto',87]],g:['14-preto','14-hero','14-camera']},
+ {id:'14p',ln:'14',sp:[["Tela", "6,1\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa"], ["Chip", "A16 Bionic"], ["Câmeras traseiras", "48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, ProRes"], ["Bateria", "até 23 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "Dynamic Island"]],n:'iPhone 14 Pro',c:'seminovo',a:{cam:4,bat:3,leve:3,perf:3},sz:'n',d:'Dynamic Island e câmera de 48 MP.',gb:[[128,3899,4349]],cores:[['Roxo-profundo','#4b3f5c','14-roxo',90]],g:['14-roxo','14-camera','14-hero']},
+ {id:'13p',ln:'13',sp:[["Tela", "6,1\" Super Retina XDR OLED, ProMotion 120 Hz"], ["Chip", "A15 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, modo Cinema"], ["Bateria", "até 22 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Segurança", "Face ID"]],n:'iPhone 13 Pro',c:'seminovo',a:{cam:3,bat:3,leve:3,perf:3},sz:'n',d:'Três câmeras e tela de 120 Hz. Ainda na caixa.',gb:[[128,3199,3599]],cores:[['Azul-sierra','#9bb5ce','13p-azul',96]],g:['13p-azul','13p-cores','13p-camera']},
+ {id:'13',ln:'13',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A15 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps, modo Cinema"], ["Bateria", "até 19 h de reprodução de vídeo"], ["Material", "alumínio"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Segurança", "Face ID"]],n:'iPhone 13',c:'seminovo',a:{cam:2,bat:3,leve:4,perf:2},sz:'n',d:'O básico bem feito, com câmera dupla e Face ID.',gb:[[128,2399,2699]],cores:[['Rosa','#f5d9d5','13-rosa',88]],g:['13-rosa','13-cores','13-design']},
+ {id:'12pm',ln:'12',sp:[["Tela", "6,7\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A14 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2,5x, scanner LiDAR"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 20 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "MagSafe, 5G"]],n:'iPhone 12 Pro Max',c:'seminovo',a:{cam:3,bat:4,leve:1,perf:2},sz:'g',d:'Tela de 6,7", LiDAR e MagSafe por preço de entrada.',gb:[[128,2299,2599]],cores:[["Azul-pacífico","#2f4f6f","12p-azul",86]],g:['12p-azul','12p-perfil','12p-dourado']},
+ {id:'12p',ln:'12',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A14 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2x, scanner LiDAR"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 17 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "MagSafe, 5G"]],n:'iPhone 12 Pro',c:'seminovo',a:{cam:3,bat:3,leve:3,perf:2},sz:'n',d:'Três câmeras, LiDAR e acabamento em aço inoxidável.',gb:[[128,1999,2299]],cores:[["Dourado","#e6d3b3","12p-dourado",85]],g:['12p-dourado','12p-azul','12p-perfil']},
+ {id:'12',ln:'12',sp:[["Tela", "6,1\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A14 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps com Dolby Vision"], ["Bateria", "até 17 h de reprodução de vídeo"], ["Material", "alumínio"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Extra", "MagSafe, 5G"]],n:'iPhone 12',c:'seminovo',a:{cam:2,bat:3,leve:4,perf:2},sz:'n',d:'Tela OLED, 5G e MagSafe pelo menor preço.',gb:[[64,1399,1599]],cores:[["Azul","#1f4fb0","12-azul",87]],g:['12-azul','12-duo','12-design','12-camera']},
+ {id:'11p',ln:'11',sp:[["Tela", "5,8\" Super Retina XDR OLED, 60 Hz"], ["Chip", "A13 Bionic"], ["Câmeras traseiras", "12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2x"], ["Câmera frontal", "12 MP"], ["Vídeo", "4K a 60 qps"], ["Bateria", "até 18 h de reprodução de vídeo"], ["Material", "aço inoxidável"], ["Conector", "Lightning"], ["Resistência", "IP68"], ["Segurança", "Face ID"]],n:'iPhone 11 Pro',c:'seminovo',a:{cam:2,bat:2,leve:4,perf:2},sz:'c',d:'Compacto, três câmeras, o mais em conta da loja.',gb:[[64,1499,1699]],cores:[['Verde-meia-noite','#4e5851','11p-verde',84]],g:['11p-verde','11p-cores','11p-traseira']}
 ];
 const S={id:'17p',ci:0,gi:0};
+let dlgOpen=0;
 const cur=()=>P.find(p=>p.id===S.id);
 const bat=(p,ci=0)=>p.cores[ci][3];
 const tag=p=>p.c==='lacrado'?'Lacrado':'Seminovo';
 const msg=(p,ci,gi)=>{const[g,pix]=p.gb[gi];const b=bat(p,ci);return `Olá, LCA Store! Quero reservar o ${p.n} ${gbl(g).replace(' ','')} ${p.cores[ci][0]}, ${p.c}${b?`, bateria ${b}%`:''}, por ${brl(pix)} no Pix. Está disponível?`};
 ['navwa','sheetWa','closeWa','ftWa','mbarWa'].forEach(i=>$(i).href=wa('Olá, LCA Store! Vim pelo site e queria tirar uma dúvida.'));
-P.forEach(p=>p.cores.forEach(c=>{const i=new Image();i.src=img(c[2])}));
 
 /* menu do celular */
 const burger=$('burger'),sheet=$('sheet');
@@ -647,7 +670,7 @@ sheet.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 /* vitrine por modelo */
 let SF='todos';
 function shelf(){
- $('shelf').innerHTML=P.filter(p=>SF==='todos'||p.c===SF).map(p=>`<button data-go="${p.id}"><div class="th"><img src="${img(p.cores[0][2])}" alt="" loading="lazy"></div><span class="tg${p.c==='seminovo'?' s':''}">${p.novo?'Novo · ':''}${tag(p)}</span><b>${p.n}</b><span class="pr">a partir de ${brl(p.gb[0][1])}</span></button>`).join('');
+ $('shelf').innerHTML=P.filter(p=>SF==='todos'||p.c===SF).map(p=>`<button data-go="${p.id}"><div class="th"><img src="${tm(p.g[0])}" alt="" loading="lazy" decoding="async"></div><span class="tg${p.c==='seminovo'?' s':''}">${p.novo?'Novo · ':''}${tag(p)}</span><b>${p.n}</b><span class="pr">a partir de ${brl(p.gb[0][1])}</span></button>`).join('');
  $('shelf').scrollLeft=0;
  if(G())gsap.from('#shelf button',{y:20,opacity:0,duration:.6,ease:'expo.out',stagger:.035,clearProps:'transform,opacity'});
 }
@@ -662,7 +685,7 @@ function colLines(){const ls=[...new Set(P.filter(p=>F==='todos'||p.c===F).map(p
 function grid(){
  colLines();
  $('grid').innerHTML=P.filter(p=>(F==='todos'||p.c===F)&&(FL==='todas'||p.ln===FL)).map(p=>`<article class="card">
-  <div class="shot" data-go="${p.id}" role="button" tabindex="0" aria-label="Montar ${p.n}"><img src="${img(p.cores[0][2])}" alt="${p.n} ${p.cores[0][0]}" loading="lazy"><span class="tg${p.novo?' n':''}">${p.novo?'Novo · ':''}${tag(p)}</span></div>
+  <div class="shot" data-go="${p.id}" role="button" tabindex="0" aria-label="Montar ${p.n}"><img src="${img(p.g[0])}" alt="${p.n}" loading="lazy" decoding="async">${p.g.length>1?`<div class="gd" role="group" aria-label="Fotos do ${p.n}">${p.g.map((k,i)=>`<button data-gi="${i}" aria-label="Foto ${i+1} de ${p.g.length}" aria-pressed="${i===0}"></button>`).join('')}</div>`:''}<span class="tg${p.novo?' n':''}">${p.novo?'Novo · ':''}${tag(p)}</span></div>
   <div class="bd"><div class="dots">${p.cores.map(([n,h])=>`<i style="background:${h}" title="${n}"></i>`).join('')}</div>
   <h3>${p.n}</h3><p class="d">${p.d}</p>
   <p class="pr num"><b>${brl(p.gb[0][1])}</b><span>no Pix ou 12x de ${brl2(p.gb[0][2]/12)}</span></p>
@@ -673,7 +696,22 @@ function grid(){
 }
 segBind('colSeg',v=>{F=v;grid()});
 $('colLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FL=b.dataset.l;grid()});
-$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(b){e.stopPropagation();showSpec(b.dataset.spec)}});
+$('grid').addEventListener('click',e=>{const d=e.target.closest('.gd button');if(d){e.preventDefault();e.stopPropagation();cardPhoto(d.closest('.shot'),+d.dataset.gi);return}
+ const b=e.target.closest('[data-spec]');if(b){e.stopPropagation();showSpec(b.dataset.spec)}});
+/* galeria do card: pontos no toque, deslizar o mouse troca a foto */
+function xfade(box,base,src){if(base.dataset.src===src)return;base.dataset.src=src;
+ box.querySelectorAll('img.xf').forEach(x=>x.remove());
+ const nx=new Image();nx.className='xf';nx.alt='';nx.decoding='async';nx.src=src;
+ (nx.decode?nx.decode():Promise.resolve()).catch(()=>{}).then(()=>{if(base.dataset.src!==src)return;base.after(nx);
+  requestAnimationFrame(()=>{nx.classList.add('on');setTimeout(()=>{if(base.dataset.src===src){base.src=src;nx.remove()}},380)})})}
+function cardPhoto(shot,i){const p=P.find(x=>x.id===shot.dataset.go);if(!p||!p.g[i])return;
+ shot.querySelectorAll('.gd button').forEach((x,k)=>x.setAttribute('aria-pressed',k===i));
+ xfade(shot,shot.querySelector('img'),img(p.g[i]))}
+$('grid').addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const sh=e.target.closest('.shot');if(!sh)return;
+ const p=P.find(x=>x.id===sh.dataset.go);if(!p||p.g.length<2)return;const r=sh.getBoundingClientRect();
+ const i=Math.min(p.g.length-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*p.g.length)));
+ if(sh._gi!==i){sh._gi=i;cardPhoto(sh,i)}});
+$('grid').addEventListener('pointerout',e=>{const sh=e.target.closest('.shot');if(!sh||sh.contains(e.relatedTarget))return;if(sh._gi){sh._gi=0;cardPhoto(sh,0)}});
 function arrows(){document.querySelectorAll('.arrows').forEach(a=>{const t=$(a.dataset.for),[p,n]=a.querySelectorAll('button');p.disabled=t.scrollLeft<8;n.disabled=t.scrollLeft+t.clientWidth>=t.scrollWidth-8})}
 document.querySelectorAll('.arrows').forEach(a=>{const t=$(a.dataset.for);t.addEventListener('scroll',arrows,{passive:true});a.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=t.firstElementChild;t.scrollBy({left:+b.dataset.d*(c.offsetWidth+20),behavior:reduce?'auto':'smooth'})})});
 addEventListener('resize',arrows);
@@ -688,7 +726,7 @@ function renderModels(){
  const ls=linesOf(OC);if(OL!=='todas'&&!ls.includes(OL))OL='todas';
  $('oCond').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===OC));
  $('oLines').innerHTML=ls.length>1?['todas',...ls].map(l=>`<button data-l="${l}" aria-pressed="${l===OL}">${l==='todas'?'Todas':(l==='Air'?'Air':'iPhone '+l)}</button>`).join(''):'';
- $('oModels').innerHTML=P.filter(x=>x.c===OC&&(OL==='todas'||x.ln===OL)).map(x=>`<button data-id="${x.id}" aria-pressed="${x.id===S.id}"><img src="${img(x.cores[0][2])}" alt=""><span><b>${x.n}</b><small>${x.c==='lacrado'?'Lacrado':'Seminovo'}${bat(x)?' · bateria '+bat(x)+'%':''}</small></span><span class="pr num"><small>a partir de</small>${brl(x.gb[0][1])}</span></button>`).join('');
+ $('oModels').innerHTML=P.filter(x=>x.c===OC&&(OL==='todas'||x.ln===OL)).map(x=>`<button data-id="${x.id}" aria-pressed="${x.id===S.id}"><img src="${tm(x.g[0])}" alt="" decoding="async"><span><b>${x.n}</b><small>${x.c==='lacrado'?'Lacrado':'Seminovo'}${bat(x)?' · bateria '+bat(x)+'%':''}</small></span><span class="pr num"><small>a partir de</small>${brl(x.gb[0][1])}</span></button>`).join('');
 }
 function opts(swap){
  const p=cur(),[g,pix,par]=p.gb[S.gi],cor=p.cores[S.ci],b=bat(p,S.ci);
@@ -706,8 +744,11 @@ function opts(swap){
  $('oPix').textContent=brl(pix);$('oPar').textContent=`ou 12x de ${brl2(par/12)}`;
  $('oWa').href=wa(msg(p,S.ci,S.gi));
  $('stCap').textContent=`${p.n} · ${cor[0]}`;$('stDot').style.background=cor[1];
- showImg(img(cor[2]),`${p.n} ${cor[0]}`,swap);
+ showImg(img(cor[2]),`${p.n} ${cor[0]}`,swap);stThumbs(cor[2]);
 }
+function stThumbs(on){const p=cur(),ks=[...new Set([p.cores[S.ci][2],...p.g])];
+ $('stTh').innerHTML=ks.length>1?ks.map(k=>`<button data-k="${k}" aria-pressed="${k===on}" aria-label="Ver foto"><img src="${tm(k)}" alt="" decoding="async"></button>`).join(''):''}
+$('stTh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('stTh').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));showImg(img(b.dataset.k),cur().n,true)});
 let curSrc='',swapTok=0;
 function showImg(src,alt,anim){
  const stage=$('stage'),im=$('stImg');
@@ -729,7 +770,7 @@ function setColor(i){
  if(b){$('oBat').textContent=b+'%';$('oBatBar').style.width=b+'%'}
  $('oWa').href=wa(msg(p,S.ci,S.gi));
  $('stCap').textContent=`${p.n} · ${cor[0]}`;$('stDot').style.background=cor[1];
- showImg(img(cor[2]),`${p.n} ${cor[0]}`,true);
+ showImg(img(cor[2]),`${p.n} ${cor[0]}`,true);stThumbs(cor[2]);
  if(G())gsap.from('#oColor',{y:6,opacity:0,duration:.35,ease:'power3.out'});
 }
 function pick(id,ci=0){S.id=id;S.ci=ci;S.gi=0;opts(true)}
@@ -740,13 +781,17 @@ $('oModels').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('oCond').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c===OC)return;OC=b.dataset.c;OL='todas';pick(P.find(x=>x.c===OC).id)});
 $('oLines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;OL=b.dataset.l;renderModels();
  const first=P.find(x=>x.c===OC&&(OL==='todas'||x.ln===OL));if(first&&cur().ln!==OL&&OL!=='todas')pick(first.id);if(G())gsap.from('#oModels button',{y:10,opacity:0,duration:.4,stagger:.04,ease:'power3.out'})});
-function showSpec(id){const p=P.find(x=>x.id===id);$('specT').textContent=p.n;$('specImg').src=img(p.cores[0][2]);
+function showSpec(id){const p=P.find(x=>x.id===id);$('specT').textContent=p.n;
+ const si=$('specImg');si.dataset.src=img(p.g[0]);si.src=img(p.g[0]);si.alt=p.n;$('specV').querySelectorAll('img.xf').forEach(x=>x.remove());
+ $('specTh').innerHTML=p.g.length>1?p.g.map((k,i)=>`<button data-k="${k}" aria-label="Foto ${i+1} de ${p.g.length}" aria-pressed="${i===0}"><img src="${tm(k)}" alt="" decoding="async"></button>`).join(''):'';
+ $('spec').querySelector('.db').scrollTop=0;
  $('specTag').textContent=(p.novo?'Novo · ':'')+(p.c==='lacrado'?'Lacrado':'Seminovo');$('specTag').className='tg'+(p.c==='seminovo'?' s':'');
  $('specD').textContent=p.d;$('specP').textContent='a partir de '+brl(p.gb[0][1])+' no Pix';
  $('specL').innerHTML=p.sp.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+`<dt>Armazenamento</dt><dd>${p.gb.map(g=>gbl(g[0])).join(', ')}</dd><dt>Cores</dt><dd>${p.cores.map(c=>c[0]+(c[3]?' (bateria '+c[3]+'%)':'')).join(', ')}</dd>`;
  $('specWa').href=wa(msg(p,0,0));$('spec').showModal()}
 $('oSpec').addEventListener('click',()=>showSpec(S.id));
 $('spec').addEventListener('click',e=>{if(e.target===$('spec'))$('spec').close()});
+$('specTh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('specTh').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));xfade($('specV'),$('specImg'),img(b.dataset.k))});
 $('oSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i===S.ci)return;setColor(i)});
 $('oGb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.gi=+b.dataset.i;opts();if(G())gsap.from('#oPix',{y:8,opacity:0,duration:.4,ease:'power3.out'})});
 opts();
@@ -800,7 +845,7 @@ function qscore(p){
 function qrender(){
  const box=$('qs');
  if(qi<0){
-  box.innerHTML=`<div class="qintro"><div><h3>Descubra seu iPhone em 30 segundos.</h3><p class="qh">Responda cinco perguntas e veja qual aparelho do catálogo combina com o seu jeito de usar.</p><ul><li>Sem cadastro</li><li>Resultado na hora</li><li>Pode refazer quantas vezes quiser</li></ul><button class="pill light qnext" id="qgo">Começar o quiz</button></div><div class="stack"><img src="img/c-15p-azul.webp" alt=""><img src="img/c-17p-laranja.webp" alt=""><img src="img/c-14p-roxo.webp" alt=""></div></div>`;
+  box.innerHTML=`<div class="qintro"><div><h3>Descubra seu iPhone em 30 segundos.</h3><p class="qh">Responda cinco perguntas e veja qual aparelho do catálogo combina com o seu jeito de usar.</p><ul><li>Sem cadastro</li><li>Resultado na hora</li><li>Pode refazer quantas vezes quiser</li></ul><button class="pill light qnext" id="qgo">Começar o quiz</button></div><div class="stack"><img src="img/a-15p-natural.webp" alt=""><img src="img/a-17p-laranja.webp" alt=""><img src="img/a-14-roxo.webp" alt=""></div></div>`;
   $('qgo').onclick=()=>{qi=0;qanim()};return}
  if(qi>=QQ.length){qresult(box);return}
  const q=QQ[qi],sel=QA[q.k];
@@ -830,12 +875,12 @@ function qresult(box){
   const pct=x=>Math.round(68+30*((x.s-mn)/Math.max(1,mx-mn)));
   const p=top.p;
   box.innerHTML=`<div class="qtop"><button class="qback" id="qre">↺ Refazer</button><div class="qbar"><i style="width:100%"></i></div><span>Resultado</span></div>
-  <div class="qres"><div class="big"><img src="${img(p.cores[0][2])}" alt="${p.n}"></div><div>
+  <div class="qres"><div class="big"><img src="${img(p.g[0])}" alt="${p.n}"></div><div>
    <div class="m"><b class="num" id="qpct">0</b>% de match</div><h4>Seu iPhone é o ${p.n}.</h4>
    <div class="why">${top.why.slice(0,4).map(w=>`<em>${w}</em>`).join('')}</div>
    <p class="price"><b>${brl(p.gb[0][1])}</b> no Pix ou 12x de ${brl2(p.gb[0][2]/12)} · ${tag(p).toLowerCase()}</p>
    <div class="ac"><a class="pill light" href="${wa(msg(p,0,0)+' (resultado do quiz)')}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Quero esse</a><button class="more" data-go="${p.id}">Ver detalhes</button></div>
-   <div class="alts">${r.slice(1,3).map(x=>`<button data-go="${x.p.id}"><img src="${img(x.p.cores[0][2])}" alt=""><span><b>${x.p.n}</b><span>${pct(x)}% de match</span></span></button>`).join('')}</div>
+   <div class="alts">${r.slice(1,3).map(x=>`<button data-go="${x.p.id}"><img src="${tm(x.p.g[0])}" alt=""><span><b>${x.p.n}</b><span>${pct(x)}% de match</span></span></button>`).join('')}</div>
   </div></div>`;
   $('qre').onclick=()=>{for(const k in QA)delete QA[k];qi=0;qanim(-1)};
   const t={v:0},el=$('qpct');
@@ -885,16 +930,23 @@ $('mq2').innerHTML=[...rb,...rb,...rb].map((r,i)=>rcard(r,i+3)).join('');
 // rolagem contínua: nunca para, no hover só desacelera
 function marquee(el,dir){
  if(reduce){el.parentElement.style.overflowX='auto';return}
- let third=el.scrollWidth/3,x=dir>0?0:-third,speed=36,target=36,last=performance.now();
+ let third=el.scrollWidth/3,x=dir>0?0:-third,speed=36,target=36,last=0,vis=false,raf=0;
  addEventListener('resize',()=>{third=el.scrollWidth/3});
  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')target=9});el.addEventListener('pointerleave',()=>target=36);
- (function tick(t){const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;speed+=(target-speed)*.08;x-=dir*speed*dt;
-  if(x<=-third*2)x+=third;if(x>=0)x-=third;el.style.transform=`translate3d(${x}px,0,0)`;requestAnimationFrame(tick)})(last);
+ function tick(t){raf=0;if(!vis||dlgOpen||document.hidden){return}
+  const dt=last?Math.min(.05,Math.max(0,(t-last)/1000)):0;last=t;speed+=(target-speed)*.08;x-=dir*speed*dt;
+  if(x<=-third*2)x+=third;if(x>=0)x-=third;el.style.transform=`translate3d(${x}px,0,0)`;raf=requestAnimationFrame(tick)}
+ const go=()=>{if(!raf&&vis&&!dlgOpen&&!document.hidden){last=0;raf=requestAnimationFrame(tick)}};
+ new IntersectionObserver(([en])=>{vis=en.isIntersecting;go()},{rootMargin:'100px'}).observe(el.parentElement);
+ setInterval(go,500);document.addEventListener('visibilitychange',go);
 }
 marquee($('mq1'),1);marquee($('mq2'),-1);
 
 /* fichas: pausa a rolagem da página enquanto abertas */
-['doc','spec'].forEach(id=>{const d=$(id);new MutationObserver(()=>{const o=d.open;document.documentElement.style.overflow=o?'hidden':'';if(lenis)o?lenis.stop():lenis.start()}).observe(d,{attributes:true,attributeFilter:['open']})});
+/* Sem mexer no overflow do <html>: tirar a barra de rolagem muda a largura da página,
+   dispara resize e o ScrollTrigger recalcula todos os pins (era isso que travava). */
+['doc','spec'].forEach(id=>{const d=$(id);new MutationObserver(()=>{const o=d.open;dlgOpen=Math.max(0,dlgOpen+(o?1:-1));
+ if(lenis)o?lenis.stop():lenis.start();else document.body.style.overflow=o?'hidden':''}).observe(d,{attributes:true,attributeFilter:['open']})});
 
 /* páginas institucionais */
 const DOC={
@@ -903,7 +955,7 @@ const DOC={
  privacidade:['Política de privacidade','<h4>Dados que coletamos</h4><p>Nome, telefone e endereço de entrega, informados por você no atendimento.</p><h4>Para que usamos</h4><p>Para concluir a venda, emitir nota fiscal, entregar o produto e prestar suporte de garantia.</p><h4>Compartilhamento</h4><p>Só com transportadoras e meios de pagamento, quando necessário para a compra.</p><h4>Seus direitos (LGPD)</h4><p>Você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento pelo WhatsApp.</p>'],
  cookies:['Política de cookies','<p>Usamos cookies essenciais para o site funcionar e cookies de medição para entender quais páginas são mais visitadas. Você pode desativá-los nas configurações do navegador.</p>'],
  garantia:['Garantia','<h4>Lacrados</h4><p>1 ano de garantia Apple a partir da data da nota fiscal.</p><h4>Seminovos</h4><p>90 dias de garantia da loja para defeitos de funcionamento. Não cobre quedas, contato com líquidos ou mau uso.</p><h4>Como acionar</h4><p>Chame no WhatsApp com o número da nota. Respondemos no mesmo dia útil.</p>'],
- creditos:['Créditos das imagens','<p>Fotos dos aparelhos do Pexels (licença Pexels) e do Wikimedia Commons (domínio público e licenças Creative Commons). As que exigem crédito estão abaixo.</p><ul style=\'padding-left:18px;line-height:1.7\'><li>iPhone 12 Pro: foto de ajay_suresh, licença CC BY, editada (recorte e fundo). <a href=\'https://www.flickr.com/photos/83136374@N05/50535314721\' target=\'_blank\' rel=\'noopener\'>fonte</a></li><li>iPhone 12 Pro Max: foto de KKPCW, licença CC CC BY-SA, editada (recorte e fundo). <a href=\'https://commons.wikimedia.org/w/index.php?curid=96216823\' target=\'_blank\' rel=\'noopener\'>fonte</a></li><li>iPhone 12: foto de KKPCW, licença CC CC BY-SA, editada (recorte e fundo). <a href=\'https://commons.wikimedia.org/w/index.php?curid=96216850\' target=\'_blank\' rel=\'noopener\'>fonte</a></li><li>iPhone 16e: foto de 茅野ふたば, licença CC CC BY-SA, editada (recorte e fundo). <a href=\'https://commons.wikimedia.org/w/index.php?curid=160929895\' target=\'_blank\' rel=\'noopener\'>fonte</a></li><li>iPhone 16: foto de メイド理世, licença CC CC BY-SA, editada (recorte e fundo). <a href=\'https://commons.wikimedia.org/w/index.php?curid=153471070\' target=\'_blank\' rel=\'noopener\'>fonte</a></li><li>iPhone 16 Pro: foto de メイド理世, licença CC CC BY-SA, editada (recorte e fundo). <a href=\'https://commons.wikimedia.org/w/index.php?curid=153471086\' target=\'_blank\' rel=\'noopener\'>fonte</a></li><li>iPhone 16 Pro Max: foto de メイド理世, licença CC CC BY-SA, editada (recorte e fundo). <a href=\'https://commons.wikimedia.org/w/index.php?curid=153471082\' target=\'_blank\' rel=\'noopener\'>fonte</a></li></ul>'],
+ creditos:['Créditos das imagens','<p>As fotos dos aparelhos são imagens oficiais da Apple Inc., publicadas no <a href=\'https://www.apple.com/newsroom/\' target=\'_blank\' rel=\'noopener\'>Apple Newsroom</a>. Foram apenas reenquadradas para o catálogo.</p><p>As fotos de ambiente (abertura, seminovos e avaliador) são do Pexels, com licença de uso livre.</p><p>Apple, iPhone e os nomes dos modelos são marcas da Apple Inc. A LCA Store é uma loja independente e não tem vínculo com a Apple.</p>'],
  trocas:['Trocas e devoluções','<p>Compras feitas à distância podem ser devolvidas em até 7 dias corridos após o recebimento, conforme o Código de Defesa do Consumidor.</p><p>O aparelho deve voltar nas mesmas condições, com acessórios e nota fiscal. O reembolso é feito pelo mesmo meio de pagamento.</p>']
 };
 document.querySelectorAll('[data-doc]').forEach(b=>b.addEventListener('click',()=>{const[t,h]=DOC[b.dataset.doc];$('docT').textContent=t;$('docB').innerHTML=h;$('doc').showModal()}));
@@ -969,7 +1021,7 @@ function iconFx(){
 
 /* movimento */
 if(window.gsap&&window.ScrollTrigger){
- gsap.registerPlugin(ScrollTrigger);
+ gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
  const touch=matchMedia('(pointer: coarse)').matches;
  if(!reduce&&!touch&&window.Lenis){lenis=new Lenis({duration:1.1,smoothWheel:true});lenis.on('scroll',ScrollTrigger.update);lenis.on('scroll',onScroll);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
  shelf();grid();
