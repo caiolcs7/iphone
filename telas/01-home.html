@@ -290,10 +290,10 @@ html.anim .hx-gate{display:block}
 .qintro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:32px;align-items:center;flex:1}
 .qintro h3{margin-top:0}
 .qintro .stack{position:relative;height:340px}
-.qintro .stack img{position:absolute;width:50%;aspect-ratio:3/4;height:auto;object-fit:cover;border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
-.qintro .stack img:nth-child(1){left:2%;top:12%;transform:rotate(-8deg)}
+.qintro .stack img{position:absolute;width:50%;aspect-ratio:3/4;height:auto;object-fit:cover;border-radius:22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7);outline:1px solid transparent;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.qintro .stack img:nth-child(1){left:2%;top:12%;transform:rotate(-8deg) translateZ(0)}
 .qintro .stack img:nth-child(2){left:25%;top:0;z-index:2}
-.qintro .stack img:nth-child(3){right:2%;top:14%;transform:rotate(8deg)}
+.qintro .stack img:nth-child(3){right:2%;top:14%;transform:rotate(8deg) translateZ(0)}
 .qintro ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px;color:rgba(245,245,247,.75);font-size:15px}
 .qintro li::before{content:"✓";color:var(--gold);margin-right:10px}
 .qload{flex:1;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;min-height:380px}
