@@ -499,7 +499,7 @@ dialog .db p+p{margin-top:10px}
 .ai-h small i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#30c45a;margin-right:6px;vertical-align:1px}
 .ai-h .x{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.06);cursor:pointer;font-size:18px;color:var(--ink)}
 .ai-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-.ai-m{max-width:86%;padding:10px 14px;border-radius:20px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;animation:aiIn .35s cubic-bezier(.2,.8,.2,1)}
+.ai-m{flex-shrink:0;max-width:86%;padding:10px 14px;border-radius:20px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;animation:aiIn .35s cubic-bezier(.2,.8,.2,1)}
 .ai-m.u{align-self:flex-end;background:#0a84ff;color:#fff;border-bottom-right-radius:6px}
 .ai-m.a{align-self:flex-start;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);border-bottom-left-radius:6px}
 .ai-m.a.err{background:#fff4f2;color:#8a2b17}
@@ -508,10 +508,18 @@ dialog .db p+p{margin-top:10px}
 .ai-m.typing i:nth-child(2){animation-delay:.15s}.ai-m.typing i:nth-child(3){animation-delay:.3s}
 @keyframes aiDot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
 @keyframes aiIn{from{opacity:0;transform:translateY(8px)}}
-.ai-acts{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;animation:aiIn .35s cubic-bezier(.2,.8,.2,1)}
+.ai-acts{flex-shrink:0;align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;animation:aiIn .35s cubic-bezier(.2,.8,.2,1)}
 .ai-acts a,.ai-acts button{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:0;cursor:pointer;text-decoration:none}
 .ai-acts a{background:#1f9d55;color:#fff}.ai-acts a svg{width:15px;height:15px;fill:currentColor}
 .ai-acts button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.ai-cmp{align-self:stretch;flex-shrink:0;margin:2px 0;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);overflow:hidden;animation:aiIn .4s cubic-bezier(.2,.8,.2,1)}
+.ai-cmp table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.ai-cmp th,.ai-cmp td{padding:7px 8px;text-align:left;vertical-align:top;border-top:1px solid rgba(0,0,0,.06);line-height:1.3}
+.ai-cmp tr:first-child th,.ai-cmp tr:first-child td{border-top:0}
+.ai-cmp tr:first-child th{font-size:13px;padding-top:10px;text-align:center}
+.ai-cmp tr:first-child img{display:block;width:44px;height:45px;object-fit:cover;border-radius:10px;margin:0 auto 6px}
+.ai-cmp th[scope=row]{width:27%;color:var(--mute);font-weight:500;font-size:12px}
+.ai-cmp tr:nth-child(even){background:#faf9f7}
 .ai-sug{display:flex;gap:6px;flex-wrap:wrap;padding:4px 14px 10px}
 .ai-sug button{font-size:13px;padding:8px 12px;border-radius:999px;border:0;cursor:pointer;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);transition:background .2s}
 .ai-sug button:hover{background:#f0efed}
@@ -1100,21 +1108,33 @@ marquee($('mq1'),1);marquee($('mq2'),-1);
  const fab=$('aiFab'),box=$('ai'),body=$('aiB'),form=$('aiF'),ta=$('aiT'),send=$('aiS'),sug=$('aiSug');
  if(!window.claude||!claude.use)return;
  let sample=null,turns=[],busy=null,KB='';
- const SUGS=['Qual iPhone tem a melhor câmera?','iPhone 15 Pro ou iPhone 16?','Como funciona a garantia do seminovo?','Vocês aceitam meu usado na troca?','Qual o mais barato com bateria boa?'];
+ const SUGS=['Me ajuda a escolher','iPhone 15 Pro vs 16','Qual tem a melhor câmera?','Aceitam meu usado?'];
  const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
  function kb(){if(KB)return KB;
   const cat=P.map(p=>`[${p.id}] ${p.n} — ${p.c==='lacrado'?(p.novo?'lacrado, lançamento':'lacrado'):'seminovo revisado'}. ${p.d} Preços (Pix / 12x sem juros): ${p.gb.map(([g,px,pc])=>`${gbl(g)} ${brl(px)} no Pix ou 12x de ${brl2(pc/12)}`).join('; ')}. Cores/unidades: ${p.cores.map(c=>c[0]+(c[3]?` (bateria ${c[3]}%)`:'')).join(', ')}. Ficha: ${p.sp.map(([a,b])=>a+': '+b).join('; ')}.`).join('\n');
   const pol=Object.values(DOC).filter(([t])=>!/Créditos|cookies/i.test(t)).map(([t,h])=>`## ${t}\n${strip(h).slice(0,1800)}`).join('\n\n');
-  KB=`Você é o assistente virtual da LCA Store, loja de iPhones em Itaguaí, RJ (lacrados com garantia Apple e seminovos revisados com 90 dias de garantia da loja, nota fiscal, Pix ou 12x sem juros, entrega no mesmo dia na região, aceita o iPhone usado do cliente como parte do pagamento). WhatsApp da loja: (21) 97154-0785.
+  KB=`Você é o assistente virtual (vendedor) da LCA Store, loja de iPhones em Itaguaí, RJ (lacrados com garantia Apple e seminovos revisados com 90 dias de garantia da loja, nota fiscal, Pix ou 12x sem juros, entrega no mesmo dia na região, aceita o iPhone usado do cliente como parte do pagamento). WhatsApp da loja: (21) 97154-0785.
+
+Seu jeito: você é o vendedor mais carismático da loja. Animado, caloroso, fala como gente (\"olha só\", \"boa escolha!\", \"te entendo\"), com no máximo 1 emoji por mensagem. Entusiasmado, mas honesto: nunca empurra o mais caro, recomenda o que faz sentido pra pessoa.
 
 Regras:
-- Responda em português do Brasil, com tom simpático e direto, como um vendedor experiente que não empurra produto. No máximo uns 90 palavras, salvo se pedirem detalhes.
-- Texto simples: sem markdown, sem asteriscos, sem títulos. Listas curtas com "• " quando ajudar.
+- Respostas CURTAS: 1 a 3 frases (até uns 45 palavras). Vá direto ao ponto. Nada de textão, nada de listas longas.
+- Texto simples: sem markdown, sem asteriscos, sem títulos.
+- Quando faltar informação pra indicar o modelo certo, faça UMA pergunta curta sobre o que a pessoa precisa (uso principal, câmera, bateria, tamanho, orçamento, lacrado ou seminovo) e ofereça opções de resposta rápida.
+- Comparação (\"X vs Y\", \"X ou Y\", \"qual a diferença entre...\"): escreva só o veredito em 1-2 frases (quem ganha em quê e pra quem cada um vale mais) e peça o quadro com a linha @@comparar. O quadro com os números aparece sozinho na tela, então NÃO repita ficha técnica no texto.
 - Preço, cor, bateria e disponibilidade: use SOMENTE o catálogo abaixo. Nunca invente preço, desconto, estoque ou prazo. Se não estiver no catálogo, diga que a equipe confirma no WhatsApp.
-- Para comparar modelos e câmeras use a ficha do catálogo e seu conhecimento geral sobre iPhone; seja honesto sobre diferenças reais.
-- Fale só de iPhone, acessórios Apple ligados a iPhone e da LCA Store. Para outros assuntos, diga com gentileza que só ajuda com isso.
-- Não peça nem guarde dados pessoais (CPF, endereço, cartão). Para fechar compra, avaliar usado ou reservar, indique o WhatsApp.
-- Quando recomendar ou falar principalmente de modelos do catálogo, termine com uma linha final exatamente no formato  @@modelos: id1,id2  (até 2 ids do catálogo, entre colchetes acima). Se não houver modelo específico, não escreva essa linha.
+- Para comparar câmeras e desempenho, use a ficha do catálogo e seu conhecimento geral sobre iPhone, com honestidade.
+- Fale só de iPhone, acessórios ligados a iPhone e da LCA Store. Outros assuntos: recuse com simpatia e puxe de volta pros iPhones.
+- Não peça nem guarde dados pessoais (CPF, endereço, cartão). Para fechar, reservar ou avaliar usado, chame pro WhatsApp com entusiasmo.
+
+Linhas de comando (no FIM da resposta, cada uma na sua linha, só quando fizer sentido; a pessoa não vê essas linhas):
+@@comparar: id1,id2      -> quadro lado a lado de 2 modelos do catálogo (use os ids entre colchetes).
+@@modelos: id1,id2       -> botões de reservar para até 2 modelos que você recomendou.
+@@opcoes: A | B | C | D  -> até 4 respostas rápidas curtas (máx. 4 palavras cada) para a pergunta que você fez.
+Exemplo de resposta a "iPhone 15 Pro ou 16?":
+O 16 tem chip mais novo e bateria que dura mais, mas o 15 Pro leva vantagem na câmera com zoom de 3x e no titânio. Pra fotos eu iria de 15 Pro! Você fotografa muito?
+@@comparar: 15p,16
+@@opcoes: Fotografo muito | Mais redes sociais | Quero bateria | Quero economizar
 
 Catálogo atual:
 ${cat}
@@ -1129,9 +1149,19 @@ ${pol}`;return KB}
    const a=document.createElement('a');a.href=wa(msg(p,0,0));a.target='_blank';a.rel='noopener';a.innerHTML='<svg><use href="#wa"/></svg>';a.append('Reservar '+p.n);w.append(a);
    const b=document.createElement('button');b.type='button';b.textContent='Ver no configurador';b.onclick=()=>{open(false);goBuild(id)};w.append(b)});
   body.append(w);scroll()}
+ function compare(ids){ids=ids.filter(id=>P.some(p=>p.id===id)).slice(0,2);if(ids.length<2)return;
+  const ps=ids.map(id=>P.find(p=>p.id===id)),sp=(p,k)=>{const r=p.sp.find(([a])=>a.toLowerCase().startsWith(k));return r?r[1]:'—'};
+  const short=t=>t.replace(/Super Retina XDR OLED,?\s*/,'').replace(/ de reprodução de vídeo/,'').replace(/^até /,'até ');
+  const rows=[['Condição',p=>p.c==='lacrado'?'Lacrado':'Seminovo'],['A partir de',p=>brl(p.gb[0][1])+' Pix'],['Tela',p=>short(sp(p,'tela'))],['Chip',p=>sp(p,'chip')],['Câmeras',p=>sp(p,'câmera')],['Bateria',p=>short(sp(p,'bateria'))],['Saúde bateria',p=>p.cores[0][3]?p.cores[0][3]+'%':'nova']];
+  const w=document.createElement('div');w.className='ai-cmp';const t=document.createElement('table');
+  const hr=t.insertRow();hr.insertCell().textContent='';ps.forEach(p=>{const c=document.createElement('th');const im=new Image();im.src=tm(p.g[0]);im.alt='';c.append(im,document.createTextNode(p.n));hr.append(c)});
+  rows.forEach(([k,fn])=>{const r=t.insertRow();const h=document.createElement('th');h.scope='row';h.textContent=k;r.append(h);ps.forEach(p=>{r.insertCell().textContent=fn(p)})});
+  w.append(t);body.append(w);scroll()}
+ function quick(opts){opts=opts.map(o=>o.trim()).filter(Boolean).slice(0,4);if(!opts.length)return;sug.innerHTML='';
+  opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.slice(0,40);b.onclick=()=>ask(o);sug.append(b)})}
  function renderSug(){sug.innerHTML='';if(turns.length)return;SUGS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>ask(t);sug.append(b)})}
  function open(v){box.classList.toggle('open',v);box.setAttribute('aria-hidden',!v);fab.setAttribute('aria-expanded',v);fab.classList.toggle('hide',v);
-  if(v){if(!body.childElementCount)bubble('a','Oi! Sou o assistente da LCA Store. Posso comparar modelos, explicar câmeras, bateria e garantia, ou ajudar a escolher seu próximo iPhone. O que você procura?');renderSug();setTimeout(()=>ta.focus({preventScroll:true}),250)}
+  if(v){if(!body.childElementCount)bubble('a','Oi! 👋 Bora achar seu próximo iPhone? Me conta o que você procura, ou compara dois modelos tipo "15 Pro vs 16".');renderSug();setTimeout(()=>ta.focus({preventScroll:true}),250)}
   else if(busy)busy.abort()}
  function setBusy(c){busy=c;send.classList.toggle('stop',!!c);send.setAttribute('aria-label',c?'Parar':'Enviar');send.innerHTML=c?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg>';send.disabled=!c&&!ta.value.trim()}
  const ERR={rate_limited:'Muitas perguntas em pouco tempo. Espere um minutinho e tente de novo.',not_granted:'Para usar o assistente, é preciso permitir o uso do Claude nesta página.',sampling_disabled:'O assistente não está disponível na sua conta.',session_expired:'Sua sessão expirou. Entre de novo para usar o assistente.',refused:'Não consigo ajudar com isso. Posso falar sobre iPhones e a loja.'};
@@ -1139,12 +1169,14 @@ ${pol}`;return KB}
   bubble('u',q);ta.value='';ta.style.height='';sug.innerHTML='';turns.push({role:'user',content:q});
   const t=document.createElement('div');t.className='ai-m a typing';t.innerHTML='<i></i><i></i><i></i>';body.append(t);scroll();
   const ctl=new AbortController();setBusy(ctl);let m=null;
-  const clean=x=>x.replace(/\n?@@modelos:[^\n]*\s*$/,'').replace(/\*\*/g,'').trim();
+  const clean=x=>x.split('@@')[0].replace(/\*\*/g,'').trim();
   try{const recent=turns.slice(-12);
-   const {text}=await sample([{role:'user',content:kb()},{role:'assistant',content:'Entendido. Vou seguir essas regras e usar só o catálogo para preços.'},...recent],{cache:false,modelTier:'quick',signal:ctl.signal,
-    onText:({text})=>{if(!m){t.remove();m=bubble('a','')}m.textContent=clean(text.split('@@')[0]);scroll()}});
+   const {text}=await sample([{role:'user',content:kb()},{role:'assistant',content:'Fechado! Vou ser animado, curto e direto, usar só o catálogo pra preços e usar as linhas @@ quando fizer sentido.'},...recent],{cache:false,modelTier:'quick',signal:ctl.signal,
+    onText:({text})=>{const v=clean(text);if(!v)return;if(!m){t.remove();m=bubble('a','')}m.textContent=v;scroll()}});
    if(!m){t.remove();m=bubble('a','')}m.textContent=clean(text);turns.push({role:'assistant',content:clean(text)});
+   const cm=text.match(/@@comparar:\s*([a-z0-9, ]+)/i);if(cm)compare(cm[1].split(',').map(x=>x.trim()));
    const mm=text.match(/@@modelos:\s*([a-z0-9, ]+)/i);if(mm)actions(mm[1].split(',').map(x=>x.trim()));
+   const om=text.match(/@@opcoes:\s*([^\n]+)/i);if(om)quick(om[1].split('|'));
   }catch(e){t.remove();
    if(e&&e.code==='cancelled'){if(m&&e.text)m.textContent=clean(e.text);}
    else{if(m&&e.text&&e.code!=='refused')m.textContent=clean(e.text);const b=bubble('a err',ERR[e&&e.code]||'Não consegui responder agora. Tente de novo ou fale com a gente no WhatsApp.');
