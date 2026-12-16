@@ -479,6 +479,56 @@ dialog .db p+p{margin-top:10px}
 @media(max-width:760px){.mbar{display:flex}footer{padding-bottom:110px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stmt .w{opacity:1}}
 @media(prefers-reduced-transparency:reduce){nav{background:#faf9f7;backdrop-filter:none}nav.on-dark{background:#121212}}
+
+/* ===== Chat com IA ===== */
+.ai-fab{position:fixed;right:24px;bottom:24px;z-index:70;display:none;align-items:center;gap:10px;padding:12px 18px 12px 14px;border:0;border-radius:999px;cursor:pointer;font:600 14px/1 var(--font,inherit);color:#fff;
+ background:linear-gradient(180deg,rgba(40,40,44,.78),rgba(18,18,20,.82));-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 1.5px 2px 1px -1px rgba(255,255,255,.7),0 14px 34px -10px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.ai-fab.on{display:flex}.ai-fab:hover{transform:translateY(-2px)}.ai-fab:active{transform:scale(.97)}
+.ai-fab .spark{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 210deg,#ff9f43,#ff6b9a,#7b8cff,#4fd1c5,#ff9f43);box-shadow:0 0 14px rgba(255,140,90,.55)}
+.ai-fab .spark svg{width:13px;height:13px;fill:#fff}
+.ai-fab.hide{opacity:0;pointer-events:none;transform:translateY(10px)}
+.ai{position:fixed;right:24px;bottom:24px;z-index:80;width:min(400px,calc(100vw - 32px));height:min(640px,calc(100svh - 120px));display:flex;flex-direction:column;border-radius:26px;overflow:hidden;
+ background:rgba(250,249,247,.94);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 0 0 1px rgba(0,0,0,.06),0 40px 90px -30px rgba(0,0,0,.45);
+ transform-origin:bottom right;opacity:0;transform:translateY(14px) scale(.96);pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1);color:var(--ink)}
+.ai.open{opacity:1;transform:none;pointer-events:auto}
+.ai-h{display:flex;align-items:center;gap:12px;padding:16px 16px 14px 18px;border-bottom:1px solid rgba(0,0,0,.06)}
+.ai-h .av{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;background:#111}
+.ai-h .av svg{width:22px;height:auto}
+.ai-h b{display:block;font-size:15px}.ai-h small{display:block;font-size:12px;color:var(--mute)}
+.ai-h small i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#30c45a;margin-right:6px;vertical-align:1px}
+.ai-h .x{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.06);cursor:pointer;font-size:18px;color:var(--ink)}
+.ai-b{flex:1;overflow:auto;overscroll-behavior:contain;padding:16px 14px 8px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.ai-m{max-width:86%;padding:10px 14px;border-radius:20px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;animation:aiIn .35s cubic-bezier(.2,.8,.2,1)}
+.ai-m.u{align-self:flex-end;background:#0a84ff;color:#fff;border-bottom-right-radius:6px}
+.ai-m.a{align-self:flex-start;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);border-bottom-left-radius:6px}
+.ai-m.a.err{background:#fff4f2;color:#8a2b17}
+.ai-m.typing{display:flex;gap:4px;align-items:center;padding:14px 16px}
+.ai-m.typing i{width:7px;height:7px;border-radius:50%;background:#b8b8bd;animation:aiDot 1.2s infinite}
+.ai-m.typing i:nth-child(2){animation-delay:.15s}.ai-m.typing i:nth-child(3){animation-delay:.3s}
+@keyframes aiDot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+@keyframes aiIn{from{opacity:0;transform:translateY(8px)}}
+.ai-acts{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;animation:aiIn .35s cubic-bezier(.2,.8,.2,1)}
+.ai-acts a,.ai-acts button{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:0;cursor:pointer;text-decoration:none}
+.ai-acts a{background:#1f9d55;color:#fff}.ai-acts a svg{width:15px;height:15px;fill:currentColor}
+.ai-acts button{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.ai-sug{display:flex;gap:6px;flex-wrap:wrap;padding:4px 14px 10px}
+.ai-sug button{font-size:13px;padding:8px 12px;border-radius:999px;border:0;cursor:pointer;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);transition:background .2s}
+.ai-sug button:hover{background:#f0efed}
+.ai-f{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 12px;border-top:1px solid rgba(0,0,0,.06)}
+.ai-f textarea{flex:1;resize:none;max-height:110px;min-height:42px;padding:11px 14px;border-radius:21px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);font:15px/1.35 inherit;font-family:inherit;background:#fff;color:var(--ink);outline:none}
+.ai-f textarea:focus{box-shadow:inset 0 0 0 2px #0a84ff}
+.ai-f button{width:42px;height:42px;flex:none;border-radius:50%;border:0;cursor:pointer;background:#0a84ff;color:#fff;display:grid;place-items:center}
+.ai-f button:disabled{background:#c7c7cc;cursor:default}
+.ai-f button svg{width:18px;height:18px;fill:currentColor}
+.ai-f button.stop{background:#1c1c1e}
+.ai-note{font-size:11px;color:var(--mute);text-align:center;padding:0 16px 10px}
+@media(max-width:860px){
+ .ai-fab{right:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:52px;height:52px;padding:0;justify-content:center;font-size:0;gap:0}
+ .ai-fab .spark{width:30px;height:30px}.ai-fab .spark svg{width:16px;height:16px}
+ .ai{right:0;bottom:0;width:100vw;height:min(86svh,720px);border-radius:24px 24px 0 0;transform-origin:bottom center}
+}
+@media(prefers-reduced-motion:reduce){.ai,.ai-fab,.ai-m,.ai-acts{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -652,6 +702,14 @@ dialog .db p+p{margin-top:10px}
   <div class="fbot"><span>© 2026 LCA Store · CNPJ 00.000.000/0001-00 · Seg a sáb, 9h às 19h</span><span>iPhone é marca registrada da Apple Inc. A LCA Store é uma revenda independente.</span><span>Protótipo de demonstração: avaliações e dados ilustrativos.</span></div>
  </div>
 </footer>
+<button class="ai-fab" id="aiFab" aria-label="Abrir assistente com IA" aria-controls="ai" aria-expanded="false"><span class="spark"><svg viewBox="0 0 24 24"><path d="M12 2l2.2 6.3L20.5 10.5l-6.3 2.2L12 19l-2.2-6.3L3.5 10.5l6.3-2.2z"/></svg></span>Tire dúvidas com IA</button>
+<section class="ai" id="ai" role="dialog" aria-label="Assistente LCA" aria-hidden="true" data-lenis-prevent>
+ <header class="ai-h"><span class="av"><svg viewBox="0 0 520 180"><use href="#lca" fill="#fff"/></svg></span><div><b>Assistente LCA</b><small><i></i>IA · responde na hora</small></div><button class="x" id="aiX" aria-label="Fechar">×</button></header>
+ <div class="ai-b" id="aiB" aria-live="polite"></div>
+ <div class="ai-sug" id="aiSug"></div>
+ <form class="ai-f" id="aiF"><textarea id="aiT" rows="1" placeholder="Pergunte sobre modelos, câmeras, garantia..." aria-label="Sua pergunta" maxlength="600"></textarea><button id="aiS" type="submit" aria-label="Enviar" disabled><svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg></button></form>
+ <div class="ai-note">Assistente com IA: pode errar. Preço e estoque confirmados no WhatsApp.</div>
+</section>
 <dialog id="doc" data-lenis-prevent><div class="dh"><h3 id="docT"></h3><button class="x" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div><div class="db" id="docB"></div></dialog>
 <dialog id="spec" class="specd" data-lenis-prevent><div class="dh"><h3 id="specT"></h3><button class="x" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div><div class="db"><div class="sgal"><div class="sv" id="specV"><img id="specImg" alt="" decoding="async"></div><div class="sth" id="specTh"></div><div class="scol"><div class="dots" id="specSw" role="group" aria-label="Cores"></div><span id="specCor"></span></div></div><div class="spech"><span class="tg" id="specTag"></span><p id="specD"></p><b id="specP" class="num"></b></div><dl class="spect" id="specL"></dl><a class="pill" id="specWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar pelo WhatsApp</a></div></dialog>
 <div class="mbar" id="mbar"><span><b>Dúvida em algum modelo?</b>Resposta em minutos</span><a class="pill" id="mbarWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>WhatsApp</a></div>
@@ -1036,6 +1094,70 @@ marquee($('mq1'),1);marquee($('mq2'),-1);
 ['doc','spec'].forEach(id=>{const d=$(id);new MutationObserver(()=>{const o=d.open;dlgOpen=Math.max(0,dlgOpen+(o?1:-1));
  if(lenis)o?lenis.stop():lenis.start();else document.body.style.overflow=o?'hidden':''}).observe(d,{attributes:true,attributeFilter:['open']})});
 
+
+/* ===== Chat com IA (capacidade "sample": usa o Claude de quem está vendo) ===== */
+(function(){
+ const fab=$('aiFab'),box=$('ai'),body=$('aiB'),form=$('aiF'),ta=$('aiT'),send=$('aiS'),sug=$('aiSug');
+ if(!window.claude||!claude.use)return;
+ let sample=null,turns=[],busy=null,KB='';
+ const SUGS=['Qual iPhone tem a melhor câmera?','iPhone 15 Pro ou iPhone 16?','Como funciona a garantia do seminovo?','Vocês aceitam meu usado na troca?','Qual o mais barato com bateria boa?'];
+ const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+ function kb(){if(KB)return KB;
+  const cat=P.map(p=>`[${p.id}] ${p.n} — ${p.c==='lacrado'?(p.novo?'lacrado, lançamento':'lacrado'):'seminovo revisado'}. ${p.d} Preços (Pix / 12x sem juros): ${p.gb.map(([g,px,pc])=>`${gbl(g)} ${brl(px)} no Pix ou 12x de ${brl2(pc/12)}`).join('; ')}. Cores/unidades: ${p.cores.map(c=>c[0]+(c[3]?` (bateria ${c[3]}%)`:'')).join(', ')}. Ficha: ${p.sp.map(([a,b])=>a+': '+b).join('; ')}.`).join('\n');
+  const pol=Object.values(DOC).filter(([t])=>!/Créditos|cookies/i.test(t)).map(([t,h])=>`## ${t}\n${strip(h).slice(0,1800)}`).join('\n\n');
+  KB=`Você é o assistente virtual da LCA Store, loja de iPhones em Itaguaí, RJ (lacrados com garantia Apple e seminovos revisados com 90 dias de garantia da loja, nota fiscal, Pix ou 12x sem juros, entrega no mesmo dia na região, aceita o iPhone usado do cliente como parte do pagamento). WhatsApp da loja: (21) 97154-0785.
+
+Regras:
+- Responda em português do Brasil, com tom simpático e direto, como um vendedor experiente que não empurra produto. No máximo uns 90 palavras, salvo se pedirem detalhes.
+- Texto simples: sem markdown, sem asteriscos, sem títulos. Listas curtas com "• " quando ajudar.
+- Preço, cor, bateria e disponibilidade: use SOMENTE o catálogo abaixo. Nunca invente preço, desconto, estoque ou prazo. Se não estiver no catálogo, diga que a equipe confirma no WhatsApp.
+- Para comparar modelos e câmeras use a ficha do catálogo e seu conhecimento geral sobre iPhone; seja honesto sobre diferenças reais.
+- Fale só de iPhone, acessórios Apple ligados a iPhone e da LCA Store. Para outros assuntos, diga com gentileza que só ajuda com isso.
+- Não peça nem guarde dados pessoais (CPF, endereço, cartão). Para fechar compra, avaliar usado ou reservar, indique o WhatsApp.
+- Quando recomendar ou falar principalmente de modelos do catálogo, termine com uma linha final exatamente no formato  @@modelos: id1,id2  (até 2 ids do catálogo, entre colchetes acima). Se não houver modelo específico, não escreva essa linha.
+
+Catálogo atual:
+${cat}
+
+Políticas da loja:
+${pol}`;return KB}
+ function scroll(){body.scrollTop=body.scrollHeight}
+ function bubble(cls,text){const m=document.createElement('div');m.className='ai-m '+cls;m.textContent=text;body.append(m);scroll();return m}
+ function actions(ids){ids=ids.filter(id=>P.some(p=>p.id===id)).slice(0,2);if(!ids.length)return;
+  const w=document.createElement('div');w.className='ai-acts';
+  ids.forEach(id=>{const p=P.find(x=>x.id===id);
+   const a=document.createElement('a');a.href=wa(msg(p,0,0));a.target='_blank';a.rel='noopener';a.innerHTML='<svg><use href="#wa"/></svg>';a.append('Reservar '+p.n);w.append(a);
+   const b=document.createElement('button');b.type='button';b.textContent='Ver no configurador';b.onclick=()=>{open(false);goBuild(id)};w.append(b)});
+  body.append(w);scroll()}
+ function renderSug(){sug.innerHTML='';if(turns.length)return;SUGS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>ask(t);sug.append(b)})}
+ function open(v){box.classList.toggle('open',v);box.setAttribute('aria-hidden',!v);fab.setAttribute('aria-expanded',v);fab.classList.toggle('hide',v);
+  if(v){if(!body.childElementCount)bubble('a','Oi! Sou o assistente da LCA Store. Posso comparar modelos, explicar câmeras, bateria e garantia, ou ajudar a escolher seu próximo iPhone. O que você procura?');renderSug();setTimeout(()=>ta.focus({preventScroll:true}),250)}
+  else if(busy)busy.abort()}
+ function setBusy(c){busy=c;send.classList.toggle('stop',!!c);send.setAttribute('aria-label',c?'Parar':'Enviar');send.innerHTML=c?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg>';send.disabled=!c&&!ta.value.trim()}
+ const ERR={rate_limited:'Muitas perguntas em pouco tempo. Espere um minutinho e tente de novo.',not_granted:'Para usar o assistente, é preciso permitir o uso do Claude nesta página.',sampling_disabled:'O assistente não está disponível na sua conta.',session_expired:'Sua sessão expirou. Entre de novo para usar o assistente.',refused:'Não consigo ajudar com isso. Posso falar sobre iPhones e a loja.'};
+ async function ask(q){q=q.trim();if(!q||busy)return;
+  bubble('u',q);ta.value='';ta.style.height='';sug.innerHTML='';turns.push({role:'user',content:q});
+  const t=document.createElement('div');t.className='ai-m a typing';t.innerHTML='<i></i><i></i><i></i>';body.append(t);scroll();
+  const ctl=new AbortController();setBusy(ctl);let m=null;
+  const clean=x=>x.replace(/\n?@@modelos:[^\n]*\s*$/,'').replace(/\*\*/g,'').trim();
+  try{const recent=turns.slice(-12);
+   const {text}=await sample([{role:'user',content:kb()},{role:'assistant',content:'Entendido. Vou seguir essas regras e usar só o catálogo para preços.'},...recent],{cache:false,modelTier:'quick',signal:ctl.signal,
+    onText:({text})=>{if(!m){t.remove();m=bubble('a','')}m.textContent=clean(text.split('@@')[0]);scroll()}});
+   if(!m){t.remove();m=bubble('a','')}m.textContent=clean(text);turns.push({role:'assistant',content:clean(text)});
+   const mm=text.match(/@@modelos:\s*([a-z0-9, ]+)/i);if(mm)actions(mm[1].split(',').map(x=>x.trim()));
+  }catch(e){t.remove();
+   if(e&&e.code==='cancelled'){if(m&&e.text)m.textContent=clean(e.text);}
+   else{if(m&&e.text&&e.code!=='refused')m.textContent=clean(e.text);const b=bubble('a err',ERR[e&&e.code]||'Não consegui responder agora. Tente de novo ou fale com a gente no WhatsApp.');
+    if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled'].includes(e.code)){fab.classList.remove('on')}}
+   turns.pop()}
+  finally{setBusy(null)}}
+ fab.onclick=()=>open(true);$('aiX').onclick=()=>open(false);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('open'))open(false)});
+ form.addEventListener('submit',e=>{e.preventDefault();if(busy){busy.abort();return}ask(ta.value)});
+ ta.addEventListener('input',()=>{send.disabled=!busy&&!ta.value.trim();ta.style.height='';ta.style.height=Math.min(110,ta.scrollHeight)+'px'});
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
+ claude.use('sample').then(s=>{if(!s)return;sample=s;fab.classList.add('on')}).catch(()=>{});
+})();
 /* páginas institucionais */
 const DOC={
  sobre:['Sobre a LCA','<p>A LCA Store vende iPhones lacrados e seminovos revisados, com atendimento feito por pessoas e entrega rápida em Itaguaí e região.</p><p>Cada seminovo passa por revisão de funcionamento antes de ir para a vitrine, e a saúde da bateria aparece no anúncio.</p>'],
