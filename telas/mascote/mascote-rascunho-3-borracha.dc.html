@@ -25,6 +25,13 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 .m-armR.wave{animation:mWave 1.7s ease-in-out}
 .m-armL.party,.m-armR.party{animation:none}
 
+.m-arm{transform-box:view-box;transform-origin:0 0;transition:transform .62s cubic-bezier(.34,1.32,.52,1)}
+.m-wrist{transform-box:view-box;transform-origin:0 0;transition:transform .5s cubic-bezier(.34,1.5,.5,1) .09s}
+.m-hs{transition:opacity .08s linear .2s}
+.wag{transform-box:view-box;transform-origin:0 0;animation:mWag .5s ease-in-out .45s infinite alternate}
+@keyframes mWag{from{transform:rotate(-16deg)}to{transform:rotate(18deg)}}
+.m-arms{animation:mArmsBreath 4.2s ease-in-out infinite}
+@keyframes mArmsBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
 .m-brows{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .m-brows.up{transform:translateY(-7px)}
 .m-pupil{transition:transform .12s ease-out}
@@ -41,7 +48,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 @keyframes mSwingR{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
 @keyframes mWave{0%,100%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-16deg)}60%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
 @keyframes mPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
-@media (prefers-reduced-motion: reduce){.m-pop,.m-tilt,.m-char,.m-shadow,.m-eyes,.m-armL,.m-armR,.m-bubble{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.m-pop,.m-tilt,.m-char,.m-shadow,.m-eyes,.m-armL,.m-armR,.m-bubble,.wag,.m-arms{animation:none !important}.m-arm,.m-wrist{transition-duration:.01s !important}}
 </style>
 </helmet>
 <div style="width: 1040px; height: 680px; box-sizing: border-box; display: flex; background: #f1e8da; color: #33201c">
@@ -103,65 +110,6 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 <path d="M211 455 Q213 462 213 470" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".6"></path>
 </g>
 </g></g>
-<g><animateTransform attributeName="transform" type="translate" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="0.0 0.0;0.0 1.5;0.0 0.0;0.0 -1.5;0.0 0.0"></animateTransform><g class="m-armL {{armLClass}}">
-<sc-if value="{{lRest}}" hint-placeholder-val="{{ false }}">
-<path d="M148 204 C130 222 124 252 128 280" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(128 282) rotate(188) scale(1.05 1.05)"><g class="m-pop"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
-<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
-<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
-<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
-<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
-</g></g></g>
-</sc-if>
-<sc-if value="{{lOlha}}" hint-placeholder-val="{{ false }}">
-<path d="M148 204 C124 214 108 224 90 224" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(90 224) rotate(-95) scale(-1.15 1.15)"><g class="m-pop"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
-<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
-<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
-<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
-<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
-</g></g></g>
-</sc-if>
-</g>
-<g class="m-armR {{armRClass}}">
-<sc-if value="{{rRest}}" hint-placeholder-val="{{ false }}">
-<path d="M312 204 C330 222 336 252 332 280" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(332 282) rotate(172) scale(-1.05 1.05)"><g class="m-pop"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
-<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
-<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
-<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
-<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
-</g></g></g>
-</sc-if>
-<sc-if value="{{rJoia}}" hint-placeholder-val="{{ false }}">
-<path d="M312 204 C344 216 366 208 366 186" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(366 190) rotate(4) scale(1.15 1.15)"><g class="m-pop"><g stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-16 -6 C-19 -16 -18 -30 -10 -33 L11 -33 C19 -31 19 -12 15 -4 Z" fill="#fff8ec"></path>
-<path d="M-1 -26 Q8 -27 15 -24 M-1 -18 Q8 -19 16 -16 M-1 -10 Q8 -11 15 -8" fill="none" stroke-width="2.4"></path>
-<path d="M-10 -30 C-14 -44 -10 -58 -2 -58 C5 -58 6 -48 3 -32" fill="#fff8ec"></path>
-<path d="M-15 -6 L15 -6 L16 6 Q0 10 -16 6 Z" fill="#fff8ec"></path><path d="M-15 0 Q0 3 15 0" fill="none" stroke-width="2.2"></path>
-</g></g></g>
-</sc-if>
-<sc-if value="{{rDois}}" hint-placeholder-val="{{ false }}">
-<path d="M312 204 C344 204 364 182 364 154" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(364 158) rotate(8) scale(1.15 1.15)"><g class="m-pop"><g stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-11 -28 C-17 -42 -19 -56 -13 -60 C-7 -63 -4 -54 -2 -30 Z" fill="#fff8ec"></path>
-<path d="M1 -30 C2 -48 4 -62 11 -61 C17 -60 15 -46 10 -29 Z" fill="#fff8ec"></path>
-<path d="M-16 -6 C-18 -16 -17 -27 -10 -31 L12 -31 C18 -27 18 -11 14 -4 Z" fill="#fff8ec"></path>
-<path d="M9 -25 C16 -28 19 -20 14 -16 M10 -16 C16 -18 18 -11 13 -8" fill="none" stroke-width="2.4"></path>
-<path d="M-16 -13 C-8 -10 -1 -14 4 -19" fill="none" stroke-width="2.6"></path>
-<path d="M-15 -6 L15 -6 L16 6 Q0 10 -16 6 Z" fill="#fff8ec"></path><path d="M-15 0 Q0 3 15 0" fill="none" stroke-width="2.2"></path>
-</g></g></g>
-</sc-if>
-<sc-if value="{{rOi}}" hint-placeholder-val="{{ false }}">
-<path d="M312 200 C338 194 356 166 360 134" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(360 134) rotate(4) scale(1.15 1.15)"><g class="m-pop"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
-<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
-<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
-<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
-<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
-</g></g></g>
-</sc-if>
-</g>
-</g>
 <path fill="#9b2a20" stroke="#33201c" stroke-width="4.5" stroke-linejoin="round" d="M189 68 L295 68 Q327 68 327 100 C327 162.5 327 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C157 243.5 157 162.5 157 100 Q157 68 189 68 Z"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M189 68 L295 68 Q327 68 327 100 C327 162.5 327 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C157 243.5 157 162.5 157 100 Q157 68 189 68 Z;M189 71 L295 71 Q327 71 327 103 C329 164.4 329 244.6 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C155 244.6 155 164.4 157 103 Q157 71 189 71 Z;M189 68 L295 68 Q327 68 327 100 C327 162.5 327 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C157 243.5 157 162.5 157 100 Q157 68 189 68 Z;M189 65 L295 65 Q327 65 327 97 C326 160.6 326 242.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C158 242.5 158 160.6 157 97 Q157 65 189 65 Z;M189 68 L295 68 Q327 68 327 100 C327 162.5 327 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C157 243.5 157 162.5 157 100 Q157 68 189 68 Z"></animate></path>
 <path fill="{{corpo}}" stroke="#33201c" stroke-width="4.5" stroke-linejoin="round" d="M177 60 L283 60 Q315 60 315 92 C315 154.5 315 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C145 235.5 145 154.5 145 92 Q145 60 177 60 Z"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M177 60 L283 60 Q315 60 315 92 C315 154.5 315 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C145 235.5 145 154.5 145 92 Q145 60 177 60 Z;M177 63 L283 63 Q315 63 315 95 C317 156.4 317 236.6 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C143 236.6 143 156.4 145 95 Q145 63 177 63 Z;M177 60 L283 60 Q315 60 315 92 C315 154.5 315 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C145 235.5 145 154.5 145 92 Q145 60 177 60 Z;M177 57 L283 57 Q315 57 315 89 C314 152.6 314 234.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C146 234.5 146 152.6 145 89 Q145 57 177 57 Z;M177 60 L283 60 Q315 60 315 92 C315 154.5 315 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C145 235.5 145 154.5 145 92 Q145 60 177 60 Z"></animate></path>
 <path fill="#cfe2e6" stroke="#33201c" stroke-width="3.5" stroke-linejoin="round" d="M179.0 75 L281.0 75 Q301.0 75 301.0 95 C301.0 159.0 301.0 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.0 231.0 159.0 159.0 159.0 95 Q159.0 75 179.0 75 Z"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M179.0 75 L281.0 75 Q301.0 75 301.0 95 C301.0 159.0 301.0 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.0 231.0 159.0 159.0 159.0 95 Q159.0 75 179.0 75 Z;M179.0 78 L281.0 78 Q301.0 78 301.0 98 C302.6 160.9 302.6 232.1 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C157.4 232.1 157.4 160.9 159.0 98 Q159.0 78 179.0 78 Z;M179.0 75 L281.0 75 Q301.0 75 301.0 95 C301.0 159.0 301.0 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.0 231.0 159.0 159.0 159.0 95 Q159.0 75 179.0 75 Z;M179.0 72 L281.0 72 Q301.0 72 301.0 92 C300.2 157.1 300.2 230.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.8 230.0 159.8 157.1 159.0 92 Q159.0 72 179.0 72 Z;M179.0 75 L281.0 75 Q301.0 75 301.0 95 C301.0 159.0 301.0 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.0 231.0 159.0 159.0 159.0 95 Q159.0 75 179.0 75 Z"></animate></path>
@@ -190,6 +138,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 </g>
 <path d="M159 100 Q156 76 178 72" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".35"></path>
 </g>
+<g class="m-arms"><g transform="translate(314 198)"><g class="m-arm" style="transform: {{rArm}}"><path d="M0 0 C10 26 16 54 12 84" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(12 86)"><g class="m-wrist" style="transform: {{rWrist}}"><g class="{{rWag}}"><g transform="rotate(180) scale(1.05)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><g class="m-hs" style="opacity: {{rOpen}}"><g transform="translate(0 -34)"><path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path><path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path><path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path></g><path d="M-16 -5 L16 -5 L17 7 Q0 11 -17 7 Z" fill="#fff8ec"></path><path d="M-16 1 Q0 4 16 1" fill="none" stroke-width="2.2"></path></g><g class="m-hs" style="opacity: {{rFist}}"><path d="M-11 -29 C-14 -42 -12 -55 -4 -56 C3 -56 4 -46 2 -30 Z" fill="#fff8ec"></path><path d="M-16 -4 C-19 -14 -19 -27 -12 -32 C-5 -35 8 -35 14 -31 C20 -26 20 -11 16 -4 Z" fill="#fff8ec"></path><path d="M3 -26 Q9 -27 14 -24 M4 -17 Q9 -18 14 -15 M5 -9 Q9 -10 13 -7" fill="none" stroke-width="2.4"></path><path d="M-16 -5 L16 -5 L17 7 Q0 11 -17 7 Z" fill="#fff8ec"></path><path d="M-16 1 Q0 4 16 1" fill="none" stroke-width="2.2"></path></g><g class="m-hs" style="opacity: {{rPeace}}"><path d="M-10 -28 C-15 -42 -16 -55 -10 -57 C-4 -59 -2 -49 -1 -30 Z" fill="#fff8ec"></path><path d="M2 -30 C3 -46 6 -59 12 -57 C18 -55 15 -43 11 -28 Z" fill="#fff8ec"></path><path d="M-16 -4 C-19 -14 -18 -26 -11 -31 L13 -31 C19 -26 19 -12 15 -4 Z" fill="#fff8ec"></path><path d="M4 -24 Q10 -25 14 -22 M5 -15 Q10 -16 14 -13 M-14 -13 C-8 -10 -2 -12 2 -17" fill="none" stroke-width="2.4"></path><path d="M-16 -5 L16 -5 L17 7 Q0 11 -17 7 Z" fill="#fff8ec"></path><path d="M-16 1 Q0 4 16 1" fill="none" stroke-width="2.2"></path></g><g class="m-hs" style="opacity: {{rPoint}}"><path d="M-5 -30 C-7 -46 -6 -60 0 -61 C6 -61 6 -48 5 -30 Z" fill="#fff8ec"></path><path d="M-16 -4 C-19 -14 -18 -26 -11 -31 L13 -31 C19 -26 19 -12 15 -4 Z" fill="#fff8ec"></path><path d="M4 -24 Q10 -25 14 -22 M5 -15 Q10 -16 14 -13 M-14 -13 C-8 -10 -2 -12 2 -17" fill="none" stroke-width="2.4"></path><path d="M-16 -5 L16 -5 L17 7 Q0 11 -17 7 Z" fill="#fff8ec"></path><path d="M-16 1 Q0 4 16 1" fill="none" stroke-width="2.2"></path></g></g></g></g></g></g></g><g transform="translate(460 0) scale(-1 1)"><g transform="translate(314 198)"><g class="m-arm" style="transform: {{lArm}}"><path d="M0 0 C10 26 16 54 12 84" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(12 86)"><g class="m-wrist" style="transform: {{lWrist}}"><g class="{{lWag}}"><g transform="rotate(180) scale(1.05)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><g class="m-hs" style="opacity: {{lOpen}}"><g transform="translate(0 -34)"><path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path><path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path><path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path></g><path d="M-16 -5 L16 -5 L17 7 Q0 11 -17 7 Z" fill="#fff8ec"></path><path d="M-16 1 Q0 4 16 1" fill="none" stroke-width="2.2"></path></g><g class="m-hs" style="opacity: {{lFist}}"><path d="M-11 -29 C-14 -42 -12 -55 -4 -56 C3 -56 4 -46 2 -30 Z" fill="#fff8ec"></path><path d="M-16 -4 C-19 -14 -19 -27 -12 -32 C-5 -35 8 -35 14 -31 C20 -26 20 -11 16 -4 Z" fill="#fff8ec"></path><path d="M3 -26 Q9 -27 14 -24 M4 -17 Q9 -18 14 -15 M5 -9 Q9 -10 13 -7" fill="none" stroke-width="2.4"></path><path d="M-16 -5 L16 -5 L17 7 Q0 11 -17 7 Z" fill="#fff8ec"></path><path d="M-16 1 Q0 4 16 1" fill="none" stroke-width="2.2"></path></g><g class="m-hs" style="opacity: {{lPeace}}"><path d="M-10 -28 C-15 -42 -16 -55 -10 -57 C-4 -59 -2 -49 -1 -30 Z" fill="#fff8ec"></path><path d="M2 -30 C3 -46 6 -59 12 -57 C18 -55 15 -43 11 -28 Z" fill="#fff8ec"></path><path d="M-16 -4 C-19 -14 -18 -26 -11 -31 L13 -31 C19 -26 19 -12 15 -4 Z" fill="#fff8ec"></path><path d="M4 -24 Q10 -25 14 -22 M5 -15 Q10 -16 14 -13 M-14 -13 C-8 -10 -2 -12 2 -17" fill="none" stroke-width="2.4"></path><path d="M-16 -5 L16 -5 L17 7 Q0 11 -17 7 Z" fill="#fff8ec"></path><path d="M-16 1 Q0 4 16 1" fill="none" stroke-width="2.2"></path></g><g class="m-hs" style="opacity: {{lPoint}}"><path d="M-5 -30 C-7 -46 -6 -60 0 -61 C6 -61 6 -48 5 -30 Z" fill="#fff8ec"></path><path d="M-16 -4 C-19 -14 -18 -26 -11 -31 L13 -31 C19 -26 19 -12 15 -4 Z" fill="#fff8ec"></path><path d="M4 -24 Q10 -25 14 -22 M5 -15 Q10 -16 14 -13 M-14 -13 C-8 -10 -2 -12 2 -17" fill="none" stroke-width="2.4"></path><path d="M-16 -5 L16 -5 L17 7 Q0 11 -17 7 Z" fill="#fff8ec"></path><path d="M-16 1 Q0 4 16 1" fill="none" stroke-width="2.2"></path></g></g></g></g></g></g></g></g></g>
 </g>
 </svg>
 <svg width="20" height="25" viewBox="0 0 20 25" preserveAspectRatio="none" style="position: absolute; left: 306px; top: 466px; width: 20px; height: 25px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M6 6 C7.1 4.4 8.1 2.7 9 1 C11.7 1 14.6 -1.4 17 1 C19.7 3.7 20 11.3 20 15 C20 16.9 20.6 19.4 19 21 C17.8 22.2 11.5 24.8 10 25 C8.7 25.2 7.2 25.5 6 25 C4.7 24.5 0 17.6 0 16 C0 12.3 6.3 8.4 9 7" vector-effect="non-scaling-stroke"></path></svg></button>
@@ -206,7 +155,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
 <div style="font-size: 13px; font-weight: 600; color: #1d1d1f">Comportamento planejado no site</div>
-<div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Parado: respira, pisca e de tempos em tempos faz joinha, sinal de 2, acena ou aponta.</div>
+<div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Parado: respira e pisca; de vez em quando escolhe um gesto ao acaso: tchau, joinha, dois joinhas, sinal de 2, dedo pra cima ou apresenta com a mão.</div>
 <div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Mouse por perto: olhos seguem o cursor e as sobrancelhas sobem.</div>
 <div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Clique: acena, diz "oi" e abre o chat com a IA.</div>
 <div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Cliente vendo um iPhone: pula animado com uma dica.</div>
@@ -222,12 +171,21 @@ class Component extends DCLogic {
     this.timer = null; this.cyc = null; this.k = 0;
   }
   componentDidMount() {
-    const seq = [['joia','rest'],['rest','olha'],['dois','rest'],['oi','rest'],['joia','olha'],['dois','rest']];
-    const tick = () => {
-      if (this.state.r === 'rest' && this.state.l === 'rest') { const [r, l] = seq[this.k++ % seq.length]; this.setState({ r, l }); this.cyc = setTimeout(tick, 2600); }
-      else { this.setState({ r: 'rest', l: 'rest' }); this.cyc = setTimeout(tick, 3400); }
+    const G = this.G = {
+      tchau: [['tchau'], ['rest'], 2900], tchauEsq: [['rest'], ['tchau'], 2900],
+      joia: [['joia'], ['rest'], 2200], doisJoias: [['joia'], ['joia'], 2300],
+      dois: [['dois'], ['rest'], 2200], olha: [['olha'], ['rest'], 2300],
+      olhaJoia: [['joia'], ['olha'], 2400], ideia: [['ideia'], ['rest'], 2100]
     };
-    this.cyc = setTimeout(tick, 1800);
+    const keys = Object.keys(G);
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const next = () => {
+      let k; do { k = keys[Math.floor(Math.random() * keys.length)]; } while (k === this.last);
+      this.last = k; const [r, l, ms] = G[k];
+      this.setState({ r: r[0], l: l[0] });
+      this.cyc = setTimeout(() => { this.setState({ r: 'rest', l: 'rest' }); this.cyc = setTimeout(next, rnd(2200, 5600)); }, ms + rnd(-300, 500));
+    };
+    this.cyc = setTimeout(next, 1600);
   }
   componentWillUnmount() { clearTimeout(this.timer); clearTimeout(this.cyc); }
   play(act, ms) {
@@ -239,20 +197,25 @@ class Component extends DCLogic {
       });
     });
   }
+  armVals(side, pose) {
+    const P = {"rest": [-18, 0, "Open"], "tchau": [-152, -22, "Open"], "joia": [-104, -74, "Fist"], "dois": [-138, -38, "Peace"], "olha": [-82, -12, "Open"], "ideia": [-132, -44, "Point"]};
+    const [a, w, h] = P[pose] || P.rest;
+    const o = { [side + 'Arm']: 'rotate(' + a + 'deg)', [side + 'Wrist']: 'rotate(' + w + 'deg)', [side + 'Wag']: pose === 'tchau' ? 'wag' : '' };
+    ['Open', 'Fist', 'Peace', 'Point'].forEach(n => { o[side + n] = n === h ? 1 : 0; });
+    return o;
+  }
   renderVals() {
     const { act, hover, px, py } = this.state;
     const happy = act !== 'idle' || hover;
     const bubbles = { wave: 'Oi! Bora achar seu próximo iPhone?', jump: 'Esse aqui tá com tudo!', party: 'Fechou! Te espero no WhatsApp.' };
-    const forced = { wave: ['oi', 'rest'], jump: ['dois', 'rest'], party: ['joia', 'olha'] }[act];
+    const forced = { wave: ['tchau', 'rest'], jump: ['dois', 'rest'], party: ['joia', 'joia'] }[act];
     const r = forced ? forced[0] : this.state.r, l = forced ? forced[1] : this.state.l;
     return {
-      rRest: r === 'rest', rJoia: r === 'joia', rDois: r === 'dois', rOi: r === 'oi', lRest: l === 'rest', lOlha: l === 'olha',
+      ...this.armVals("r", r), ...this.armVals("l", l),
       corpo: this.props.corpo ?? '#d8402f',
       tenis: this.props.tenis ?? '#d8402f',
       charClass: act === 'jump' ? 'jump' : act === 'party' ? 'party' : '',
       shadowClass: act === 'jump' ? 'jump' : '',
-      armRClass: r === 'oi' ? 'wave' : '',
-      armLClass: '',
       browsClass: happy ? 'up' : '',
       bigSmile: happy,
       smallSmile: !happy,
