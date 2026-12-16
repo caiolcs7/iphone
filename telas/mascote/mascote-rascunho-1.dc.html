@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mascote LCA: rascunho 1</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.m-char{transform-box:view-box;transform-origin:204px 548px;animation:mBob 2.6s ease-in-out infinite}
+.m-char.jump{animation:mJump .95s cubic-bezier(.3,.7,.4,1)}
+.m-char.party{animation:mParty 1.2s ease-in-out}
+.m-shadow{transform-box:fill-box;transform-origin:center;animation:mSh 2.6s ease-in-out infinite}
+.m-shadow.jump{animation:mShJ .95s cubic-bezier(.3,.7,.4,1)}
+.m-eyes{transform-box:fill-box;transform-origin:center;animation:mBlink 4.2s infinite}
+.m-armL{transform-box:view-box;transform-origin:122px 216px;animation:mSwingL 2.6s ease-in-out infinite}
+.m-armR{transform-box:view-box;transform-origin:288px 216px;animation:mSwingR 2.6s ease-in-out infinite}
+.m-armR.wave{animation:mWave 1.7s ease-in-out}
+.m-armL.party,.m-armR.party{animation:none}
+.m-armL.party{transform:rotate(130deg)}.m-armR.party{transform:rotate(-130deg)}
+.m-brows{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.m-brows.up{transform:translateY(-7px)}
+.m-pupil{transition:transform .12s ease-out}
+.m-bubble{animation:mPop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes mBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes mSh{0%,100%{transform:scale(1);opacity:.22}50%{transform:scale(.93);opacity:.17}}
+@keyframes mJump{0%{transform:none}14%{transform:translateY(4px) scale(1.06,.92)}45%{transform:translateY(-78px) scale(.96,1.05)}72%{transform:translateY(0) scale(1.05,.94)}86%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes mShJ{0%{transform:scale(1)}45%{transform:scale(.55);opacity:.08}72%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes mParty{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateY(-10px)}40%{transform:rotate(6deg)}60%{transform:rotate(-6deg) translateY(-10px)}80%{transform:rotate(4deg)}}
+@keyframes mBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes mSwingL{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
+@keyframes mSwingR{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@keyframes mWave{0%{transform:rotate(0)}18%{transform:rotate(-145deg)}32%{transform:rotate(-118deg)}46%{transform:rotate(-145deg)}60%{transform:rotate(-118deg)}74%{transform:rotate(-145deg)}100%{transform:rotate(0)}}
+@keyframes mPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
+@media (prefers-reduced-motion: reduce){.m-char,.m-shadow,.m-eyes,.m-armL,.m-armR,.m-bubble{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 1040px; height: 680px; box-sizing: border-box; display: flex; background: #f4f3f1; color: #1d1d1f">
+<div onPointerMove="{{move}}" onPointerEnter="{{enter}}" onPointerLeave="{{leave}}" style="position: relative; width: 600px; height: 680px; display: flex; align-items: center; justify-content: center; background: radial-gradient(60% 55% at 50% 45%, #ffffff 0%, #ecebe8 100%)">
+<sc-if value="{{showBubble}}" hint-placeholder-val="{{ false }}">
+<div class="m-bubble" style="position: absolute; top: 54px; left: 330px; max-width: 220px; padding: 12px 16px; border-radius: 18px; border-bottom-left-radius: 6px; background: #1d1d1f; color: #ffffff; font-size: 15px; font-weight: 600; line-height: 1.35; box-shadow: 0 12px 30px -12px rgba(0,0,0,.45)">{{bubble}}</div>
+</sc-if>
+<button type="button" aria-label="Mascote da LCA: clique para ele reagir" onClick="{{poke}}" style="padding: 0; border: 0; background: none; cursor: pointer; width: 400px; height: 570px">
+<svg viewBox="0 0 410 570" width="400" height="570" role="img" aria-label="Mascote: iPhone vermelho com rosto, braços, pernas, meião e tênis de basquete">
+<defs>
+<linearGradient id="mShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".32"></stop><stop offset=".45" stop-color="#ffffff" stop-opacity="0"></stop><stop offset="1" stop-color="#000000" stop-opacity=".22"></stop></linearGradient>
+</defs>
+<ellipse class="m-shadow {{shadowClass}}" cx="204" cy="552" rx="96" ry="11" fill="#000000" opacity=".22"></ellipse>
+<g class="m-char {{charClass}}">
+<g>
+<path d="M180 336 Q176 400 177 486" fill="none" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"></path>
+<path d="M177 436 L177 488" stroke="#1a1a1a" stroke-width="17" stroke-linecap="round"></path>
+<path d="M177 436 L177 488" stroke="#fafafa" stroke-width="11" stroke-linecap="round"></path>
+<path d="M171 446 L183 446 M171 454 L183 454" stroke="{{tenis}}" stroke-width="3"></path>
+<g stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round">
+<rect x="130" y="526" width="74" height="15" rx="7.5" fill="#ffffff"></rect>
+<path d="M134 527 C134 510 148 500 164 498 L168 478 L196 478 L201 527 Z" fill="{{tenis}}"></path>
+<path d="M134 527 C136 515 146 509 158 508 L164 527 Z" fill="#ffffff"></path>
+<path d="M167 478 L197 478 L198 491 L166 491 Z" fill="#1a1a1a"></path>
+<path d="M158 520 Q178 511 198 515 L199 523 Q178 519 160 527 Z" fill="#1a1a1a" stroke="none"></path>
+<path d="M174 500 L190 497 M174 508 L191 505" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"></path>
+</g>
+</g>
+<g transform="translate(408 0) scale(-1 1)">
+<path d="M180 336 Q176 400 177 486" fill="none" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"></path>
+<path d="M177 436 L177 488" stroke="#1a1a1a" stroke-width="17" stroke-linecap="round"></path>
+<path d="M177 436 L177 488" stroke="#fafafa" stroke-width="11" stroke-linecap="round"></path>
+<path d="M171 446 L183 446 M171 454 L183 454" stroke="{{tenis}}" stroke-width="3"></path>
+<g stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round">
+<rect x="130" y="526" width="74" height="15" rx="7.5" fill="#ffffff"></rect>
+<path d="M134 527 C134 510 148 500 164 498 L168 478 L196 478 L201 527 Z" fill="{{tenis}}"></path>
+<path d="M134 527 C136 515 146 509 158 508 L164 527 Z" fill="#ffffff"></path>
+<path d="M167 478 L197 478 L198 491 L166 491 Z" fill="#1a1a1a"></path>
+<path d="M158 520 Q178 511 198 515 L199 523 Q178 519 160 527 Z" fill="#1a1a1a" stroke="none"></path>
+<path d="M174 500 L190 497 M174 508 L191 505" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"></path>
+</g>
+</g>
+<g class="m-armL {{armLClass}}">
+<path d="M124 216 C98 226 90 258 101 290" fill="none" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"></path>
+<ellipse cx="101" cy="293" rx="8" ry="5" fill="#ffffff" stroke="#1a1a1a" stroke-width="3"></ellipse>
+<circle cx="101" cy="304" r="13" fill="#ffffff" stroke="#1a1a1a" stroke-width="3"></circle>
+<path d="M91 300 Q86 296 88 291" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"></path>
+</g>
+<g class="m-armR {{armRClass}}">
+<path d="M286 216 C312 226 320 258 309 290" fill="none" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"></path>
+<ellipse cx="309" cy="293" rx="8" ry="5" fill="#ffffff" stroke="#1a1a1a" stroke-width="3"></ellipse>
+<circle cx="309" cy="304" r="13" fill="#ffffff" stroke="#1a1a1a" stroke-width="3"></circle>
+<path d="M319 300 Q324 296 322 291" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-linecap="round"></path>
+</g>
+<rect x="117" y="118" width="6" height="28" rx="3" fill="#1a1a1a" opacity=".55"></rect>
+<rect x="117" y="154" width="6" height="40" rx="3" fill="#1a1a1a" opacity=".55"></rect>
+<rect x="287" y="140" width="6" height="52" rx="3" fill="#1a1a1a" opacity=".55"></rect>
+<rect x="120" y="58" width="170" height="282" rx="38" fill="{{corpo}}" stroke="#1a1a1a" stroke-width="4"></rect>
+<rect x="124" y="62" width="162" height="274" rx="34" fill="url(#mShade)"></rect>
+<path d="M136 96 Q134 74 158 70" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".45"></path>
+<rect x="138" y="76" width="78" height="78" rx="22" fill="#1a1a1a" opacity=".16"></rect>
+<rect x="138" y="76" width="78" height="78" rx="22" fill="none" stroke="#1a1a1a" stroke-width="3" opacity=".5"></rect>
+<g stroke="#1a1a1a" stroke-width="3">
+<circle cx="158" cy="96" r="14" fill="#2a2a2c"></circle>
+<circle cx="158" cy="134" r="14" fill="#2a2a2c"></circle>
+<circle cx="196" cy="115" r="14" fill="#2a2a2c"></circle>
+</g>
+<circle cx="154" cy="92" r="4" fill="#ffffff" opacity=".7"></circle>
+<circle cx="154" cy="130" r="4" fill="#ffffff" opacity=".7"></circle>
+<circle cx="192" cy="111" r="4" fill="#ffffff" opacity=".7"></circle>
+<circle cx="200" cy="88" r="5" fill="#f6ead0" stroke="#1a1a1a" stroke-width="2"></circle>
+<g class="m-brows {{browsClass}}" fill="none" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round">
+<sc-if value="{{bigSmile}}" hint-placeholder-val="{{ false }}">
+<path d="M154 170 Q176 154 196 166"></path>
+<path d="M220 166 Q240 154 262 170"></path>
+</sc-if>
+<sc-if value="{{smallSmile}}" hint-placeholder-val="{{ true }}">
+<path d="M154 172 Q176 162 196 170"></path>
+<path d="M220 170 Q240 162 262 172"></path>
+</sc-if>
+</g>
+<g class="m-eyes">
+<ellipse cx="176" cy="210" rx="22" ry="27" fill="#ffffff" stroke="#1a1a1a" stroke-width="3.5"></ellipse>
+<ellipse cx="240" cy="210" rx="22" ry="27" fill="#ffffff" stroke="#1a1a1a" stroke-width="3.5"></ellipse>
+<g class="m-pupil" style="transform: {{pupil}}">
+<circle cx="178" cy="214" r="11" fill="#1a1a1a"></circle>
+<circle cx="242" cy="214" r="11" fill="#1a1a1a"></circle>
+<circle cx="182" cy="209" r="4" fill="#ffffff"></circle>
+<circle cx="246" cy="209" r="4" fill="#ffffff"></circle>
+</g>
+</g>
+<ellipse cx="156" cy="250" rx="11" ry="6" fill="#ffb3b3" opacity=".75"></ellipse>
+<ellipse cx="262" cy="250" rx="11" ry="6" fill="#ffb3b3" opacity=".75"></ellipse>
+<sc-if value="{{bigSmile}}" hint-placeholder-val="{{ false }}">
+<path d="M176 252 Q208 306 240 252 Z" fill="#3a0a0d" stroke="#1a1a1a" stroke-width="4" stroke-linejoin="round"></path>
+<path d="M192 276 Q208 268 224 276 Q216 292 208 293 Q200 292 192 276 Z" fill="#ff6b78"></path>
+</sc-if>
+<sc-if value="{{smallSmile}}" hint-placeholder-val="{{ true }}">
+<path d="M184 256 Q208 284 232 256 Q208 268 184 256 Z" fill="#3a0a0d" stroke="#1a1a1a" stroke-width="4" stroke-linejoin="round"></path>
+<path d="M198 266 Q208 262 218 266 Q212 274 208 274 Q204 274 198 266 Z" fill="#ff6b78"></path>
+</sc-if>
+</g>
+</svg>
+</button>
+<div style="position: absolute; left: 24px; bottom: 20px; font-size: 13px; color: #6e6e73">Passe o mouse e clique no mascote</div>
+</div>
+<div style="flex: 1; padding: 56px 48px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+<div style="font-size: 13px; font-weight: 600; color: #a1121b">Mascote LCA · rascunho 1</div>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.05; letter-spacing: -0.02em">O iPhone que tira suas dúvidas.</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #48484a">iPhone vermelho com olhos que seguem o cursor, sobrancelhas, boca, braços e pernas finos de desenho animado, meião listrado e tênis de basquete vermelho.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{doWave}}" style="font: 600 14px Inter, sans-serif; padding: 12px 18px; border-radius: 999px; border: 0; background: #1d1d1f; color: #ffffff; cursor: pointer">Acenar</button>
+<button type="button" onClick="{{doJump}}" style="font: 600 14px Inter, sans-serif; padding: 12px 18px; border-radius: 999px; border: 0; background: #ffffff; color: #1d1d1f; box-shadow: inset 0 0 0 1px #c7c7cc; cursor: pointer">Pular</button>
+<button type="button" onClick="{{doParty}}" style="font: 600 14px Inter, sans-serif; padding: 12px 18px; border-radius: 999px; border: 0; background: #ffffff; color: #1d1d1f; box-shadow: inset 0 0 0 1px #c7c7cc; cursor: pointer">Comemorar</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
+<div style="font-size: 13px; font-weight: 600; color: #1d1d1f">Comportamento planejado no site</div>
+<div style="font-size: 14px; line-height: 1.5; color: #48484a">Parado: respira, balança os braços e pisca.</div>
+<div style="font-size: 14px; line-height: 1.5; color: #48484a">Mouse por perto: olhos seguem o cursor e as sobrancelhas sobem.</div>
+<div style="font-size: 14px; line-height: 1.5; color: #48484a">Clique: acena, diz "oi" e abre o chat com a IA.</div>
+<div style="font-size: 14px; line-height: 1.5; color: #48484a">Cliente vendo um iPhone: pula animado com uma dica.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corpo":{"editor":"color","default":"#d7262e","options":["#d7262e","#c8102e","#e0303a","#b3121b"]},"tenis":{"editor":"color","default":"#d7262e","options":["#d7262e","#b3121b","#1d1d1f","#ffffff"]},"$preview":{"width":1040,"height":680}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { act: 'idle', hover: false, px: 0, py: 0 };
+    this.timer = null;
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  play(act, ms) {
+    clearTimeout(this.timer);
+    this.setState({ act: 'idle' }, () => {
+      requestAnimationFrame(() => {
+        this.setState({ act });
+        this.timer = setTimeout(() => this.setState({ act: 'idle' }), ms);
+      });
+    });
+  }
+  renderVals() {
+    const { act, hover, px, py } = this.state;
+    const happy = act !== 'idle' || hover;
+    const bubbles = { wave: 'Oi! Bora achar seu próximo iPhone?', jump: 'Esse aqui tá com tudo!', party: 'Fechou! Te espero no WhatsApp.' };
+    return {
+      corpo: this.props.corpo ?? '#d7262e',
+      tenis: this.props.tenis ?? '#d7262e',
+      charClass: act === 'jump' ? 'jump' : act === 'party' ? 'party' : '',
+      shadowClass: act === 'jump' ? 'jump' : '',
+      armRClass: act === 'wave' ? 'wave' : act === 'party' ? 'party' : '',
+      armLClass: act === 'party' ? 'party' : '',
+      browsClass: happy ? 'up' : '',
+      bigSmile: happy,
+      smallSmile: !happy,
+      pupil: 'translate(' + px + 'px, ' + py + 'px)',
+      showBubble: act !== 'idle',
+      bubble: bubbles[act] || '',
+      move: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height * 0.36;
+        const dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
+        this.setState({ px: Math.round(Math.max(-1, Math.min(1, dx)) * 8), py: Math.round(Math.max(-1, Math.min(1, dy)) * 9) });
+      },
+      enter: () => this.setState({ hover: true }),
+      leave: () => this.setState({ hover: false, px: 0, py: 0 }),
+      poke: () => this.play(['wave', 'jump', 'party'][(this.n = ((this.n || 0) + 1) % 3)], 1700),
+      doWave: () => this.play('wave', 1700),
+      doJump: () => this.play('jump', 1000),
+      doParty: () => this.play('party', 1300)
+    };
+  }
+}
+</script>
+</body>
+</html>
