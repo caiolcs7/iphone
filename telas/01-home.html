@@ -92,19 +92,17 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .hx-c1 .lead{font-size:clamp(17px,1.5vw,20px);color:rgba(245,245,247,.78);max-width:34ch;margin-top:22px}
 .hx .cta{display:flex;gap:22px;align-items:center;margin-top:30px;flex-wrap:wrap}
 .trust{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap}
-.trust div{position:relative;isolation:isolate;display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(255,255,255,.92);line-height:1.25;padding:10px 16px 10px 12px;border-radius:980px;
- --mx:30%;--my:20%;--ang:135deg;
- background:radial-gradient(140px 70px at var(--mx) var(--my),rgba(255,255,255,.16),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
- -webkit-backdrop-filter:blur(3px) saturate(185%) brightness(1.12) contrast(1.05);backdrop-filter:blur(3px) saturate(185%) brightness(1.12) contrast(1.05);
- box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5),inset 0 1px 3px rgba(255,255,255,.25),inset 0 -2px 6px rgba(0,0,0,.18),0 1px 4px rgba(0,0,0,.35),0 14px 40px -10px rgba(0,0,0,.5);
- text-shadow:0 1px 2px rgba(0,0,0,.35);transition:box-shadow .3s}
-/* Sem a refração SVG (Safari/Firefox), o vidro fica mais fosco para continuar legível */
-html:not(.lg-svg) .trust div{-webkit-backdrop-filter:blur(14px) saturate(180%) brightness(1.1);backdrop-filter:blur(14px) saturate(180%) brightness(1.1)}
-/* duas bordas de luz (screen + overlay), o ângulo gira com o cursor */
+.trust div{position:relative;isolation:isolate;display:flex;align-items:center;gap:9px;font-size:13px;color:#fff;line-height:1.25;padding:10px 18px 10px 13px;border-radius:980px;
+ --mx:30%;--my:15%;--ang:135deg;
+ background:radial-gradient(120px 50px at var(--mx) var(--my),rgba(255,255,255,.14),transparent 70%),rgba(255,255,255,.035);
+ -webkit-backdrop-filter:blur(1.5px) saturate(170%) brightness(1.18);backdrop-filter:blur(1.5px) saturate(170%) brightness(1.18);
+ /* espessura do vidro: luz forte no alto/esquerda, reflexo suave embaixo, aro fino */
+ box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),inset 1.5px 2px 1px -1px rgba(255,255,255,.95),inset -1.5px -2px 1px -1px rgba(255,255,255,.55),inset 0 0 14px rgba(255,255,255,.1),inset 0 -8px 14px -10px rgba(255,255,255,.35),0 10px 26px -10px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.18);
+ text-shadow:0 1px 3px rgba(0,0,0,.55);transition:box-shadow .3s}
 .trust div::before,.trust div::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.trust div::before{mix-blend-mode:screen;opacity:.35;background:linear-gradient(var(--ang),rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 33%,rgba(255,255,255,.6) 66%,rgba(255,255,255,0) 100%)}
-.trust div::after{mix-blend-mode:overlay;background:linear-gradient(var(--ang),rgba(255,255,255,0) 0%,rgba(255,255,255,.4) 33%,rgba(255,255,255,.75) 66%,rgba(255,255,255,0) 100%)}
+.trust div::before{mix-blend-mode:screen;opacity:.55;background:linear-gradient(var(--ang),rgba(255,255,255,.9) 0%,rgba(255,255,255,.1) 30%,rgba(255,255,255,0) 50%,rgba(255,255,255,.15) 70%,rgba(255,255,255,.8) 100%)}
+.trust div::after{mix-blend-mode:overlay;background:linear-gradient(var(--ang),rgba(255,255,255,.9) 0%,rgba(255,255,255,.2) 35%,rgba(255,255,255,0) 55%,rgba(255,255,255,.6) 100%)}
 .trust div>*{position:relative}
 @media(prefers-reduced-transparency:reduce){.trust div,html:not(.lg-svg) .trust div{background:rgba(36,36,38,.92);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .trust svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
@@ -122,10 +120,10 @@ html.anim .hx-gate{display:block}
  .hx-c{padding-top:78px}
  .hx-c1 .lead{font-size:16px;margin-top:16px}
  .hx-c1 .cta{margin-top:22px;gap:10px 20px}
- .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex-shrink:0;margin-top:22px}
- .trust div{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px 6px 11px;border-radius:20px;font-size:12px;line-height:1.2}
- .trust div b{display:block;font-size:13px}
- .trust svg{width:20px;height:20px}
+ .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex-shrink:0;margin-top:22px}
+ .trust div{gap:6px;padding:7px 8px 7px 9px;border-radius:999px;font-size:10.5px;line-height:1.15;min-width:0}
+ .trust div b{display:block;font-size:11.5px}
+ .trust svg{width:16px;height:16px}
  .hx-win{-webkit-mask-size:88vw auto;mask-size:88vw auto}
  .hx-tag{flex-direction:column;align-items:center;gap:8px;font-size:11px;bottom:14%}
 }
@@ -137,7 +135,7 @@ html.anim .hx-gate{display:block}
  .hx-c1 .cta{margin-top:16px}
  .hx-c1 .cta .pill{padding-block:12px}
  .trust{margin-top:14px}
- .trust div{padding:9px 4px 8px}
+ .trust div{padding:6px 7px 6px 8px}
 }
 
 /* vitrine por modelo */
@@ -1006,8 +1004,8 @@ marquee($('mq1'),1);marquee($('mq2'),-1);
  function sdf(px,py,hw,hh,r){const qx=Math.abs(px)-hw+r,qy=Math.abs(py)-hh+r;return Math.min(Math.max(qx,qy),0)+Math.hypot(Math.max(qx,0),Math.max(qy,0))-r}
  function build(el,k){const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(!w||!h)return;
   if(el._lg===w+'x'+h)return;el._lg=w+'x'+h;
-  const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2),band=Math.min(16,h*.42),cv=document.createElement('canvas');cv.width=w;cv.height=h;
-  const ctx=cv.getContext('2d'),img=ctx.createImageData(w,h),d=img.data,M=band*.9;
+  const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2),band=Math.min(22,h*.5),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(w,h),d=img.data,M=band*1.25;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const px=x+.5-w/2,py=y+.5-h/2,dist=sdf(px,py,w/2,h/2,r);
    let dx=0,dy=0;if(dist<0&&-dist<band){const nx=sdf(px+1,py,w/2,h/2,r)-sdf(px-1,py,w/2,h/2,r),ny=sdf(px,py+1,w/2,h/2,r)-sdf(px,py-1,w/2,h/2,r),l=Math.hypot(nx,ny)||1;
     const t=1+dist/band,e=t*t*(3-2*t);dx=-nx/l*e*M;dy=-ny/l*e*M}
@@ -1018,7 +1016,7 @@ marquee($('mq1'),1);marquee($('mq2'),-1);
   ['x','y'].forEach(a=>f.setAttribute(a,0));f.setAttribute('width',w);f.setAttribute('height',h);
   const im=f.querySelector('feImage');im.setAttribute('width',w);im.setAttribute('height',h);im.setAttribute('href',cv.toDataURL());
   f.querySelector('feDisplacementMap').setAttribute('scale',M*2);
-  const v=`url(#lg${k}) blur(1.2px) saturate(185%) brightness(1.12) contrast(1.05)`;el.style.backdropFilter=v;el.style.webkitBackdropFilter=v}
+  const v=`url(#lg${k}) blur(.6px) saturate(170%) brightness(1.18)`;el.style.backdropFilter=v;el.style.webkitBackdropFilter=v}
  if(canSVG){svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0';document.body.appendChild(svg);
   document.documentElement.classList.add('lg-svg');
   const run=()=>chips.forEach(build);run();addEventListener('resize',()=>{clearTimeout(run.t);run.t=setTimeout(run,150)});
