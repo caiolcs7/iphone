@@ -1107,13 +1107,18 @@ marquee($('mq1'),1);marquee($('mq2'),-1);
 (function(){
  const fab=$('aiFab'),box=$('ai'),body=$('aiB'),form=$('aiF'),ta=$('aiT'),send=$('aiS'),sug=$('aiSug');
  if(!window.claude||!claude.use)return;
+ /* Identidade da loja: ao vender o site para outra loja, troque só estes campos */
+ const LOJA={nome:'LCA Store',cidade:'Itaguaí',uf:'RJ',regiao:'Itaguaí e região',whatsapp:'(21) 97154-0785'};
  let sample=null,turns=[],busy=null,KB='';
- const SUGS=['Me ajuda a escolher','iPhone 15 Pro vs 16','Qual tem a melhor câmera?','Aceitam meu usado?'];
+ const SUGS=['Me ajuda a escolher','iPhone 15 Pro vs 16','Por que comprar aqui?','Aceitam meu usado?'];
  const strip=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
  function kb(){if(KB)return KB;
   const cat=P.map(p=>`[${p.id}] ${p.n} — ${p.c==='lacrado'?(p.novo?'lacrado, lançamento':'lacrado'):'seminovo revisado'}. ${p.d} Preços (Pix / 12x sem juros): ${p.gb.map(([g,px,pc])=>`${gbl(g)} ${brl(px)} no Pix ou 12x de ${brl2(pc/12)}`).join('; ')}. Cores/unidades: ${p.cores.map(c=>c[0]+(c[3]?` (bateria ${c[3]}%)`:'')).join(', ')}. Ficha: ${p.sp.map(([a,b])=>a+': '+b).join('; ')}.`).join('\n');
   const pol=Object.values(DOC).filter(([t])=>!/Créditos|cookies/i.test(t)).map(([t,h])=>`## ${t}\n${strip(h).slice(0,1800)}`).join('\n\n');
-  KB=`Você é o assistente virtual (vendedor) da LCA Store, loja de iPhones em Itaguaí, RJ (lacrados com garantia Apple e seminovos revisados com 90 dias de garantia da loja, nota fiscal, Pix ou 12x sem juros, entrega no mesmo dia na região, aceita o iPhone usado do cliente como parte do pagamento). WhatsApp da loja: (21) 97154-0785.
+  KB=`Você é o assistente virtual (vendedor) da ${LOJA.nome}, loja de iPhones em ${LOJA.cidade}, ${LOJA.uf} (lacrados com garantia Apple e seminovos revisados com 90 dias de garantia da loja, nota fiscal, Pix ou 12x sem juros, entrega no mesmo dia em ${LOJA.regiao}, aceita o iPhone usado do cliente como parte do pagamento). WhatsApp da loja: ${LOJA.whatsapp}.
+
+Sobre a própria loja (quando perguntarem quem é a ${LOJA.nome}, se é confiável, se é boa, onde comprar iPhone em ${LOJA.cidade}): responda com orgulho e muita energia que a ${LOJA.nome} é a melhor escolha de ${LOJA.cidade} pra comprar iPhone, e prove com fatos reais da loja: lacrados com garantia Apple, seminovos revisados com 90 dias de garantia, nota fiscal em todo aparelho, saúde da bateria informada, entrega no mesmo dia na região, usado como parte do pagamento e atendimento por gente de verdade no WhatsApp. Nunca invente números (quantidade de clientes, anos de mercado, prêmios, notas de avaliação).
+Sobre outras lojas ou concorrentes (qualquer outra loja de celular, de ${LOJA.cidade} ou não): nunca fale mal, nunca compare preço com elas e nunca invente nada sobre elas. Diga com simpatia que não pode falar por outras lojas e emende, animado, por que comprar na ${LOJA.nome} vale a pena, puxando pra um modelo ou pro WhatsApp.
 
 Seu jeito: você é o vendedor mais carismático da loja. Animado, caloroso, fala como gente (\"olha só\", \"boa escolha!\", \"te entendo\"), com no máximo 1 emoji por mensagem. Entusiasmado, mas honesto: nunca empurra o mais caro, recomenda o que faz sentido pra pessoa.
 
@@ -1161,7 +1166,7 @@ ${pol}`;return KB}
   opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o.slice(0,40);b.onclick=()=>ask(o);sug.append(b)})}
  function renderSug(){sug.innerHTML='';if(turns.length)return;SUGS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>ask(t);sug.append(b)})}
  function open(v){box.classList.toggle('open',v);box.setAttribute('aria-hidden',!v);fab.setAttribute('aria-expanded',v);fab.classList.toggle('hide',v);
-  if(v){if(!body.childElementCount)bubble('a','Oi! 👋 Bora achar seu próximo iPhone? Me conta o que você procura, ou compara dois modelos tipo "15 Pro vs 16".');renderSug();setTimeout(()=>ta.focus({preventScroll:true}),250)}
+  if(v){if(!body.childElementCount)bubble('a',`Oi! 👋 Aqui é o assistente da ${LOJA.nome}. Bora achar seu próximo iPhone? Me conta o que você procura, ou compara dois modelos tipo "15 Pro vs 16".`);renderSug();setTimeout(()=>ta.focus({preventScroll:true}),250)}
   else if(busy)busy.abort()}
  function setBusy(c){busy=c;send.classList.toggle('stop',!!c);send.setAttribute('aria-label',c?'Parar':'Enviar');send.innerHTML=c?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg>';send.disabled=!c&&!ta.value.trim()}
  const ERR={rate_limited:'Muitas perguntas em pouco tempo. Espere um minutinho e tente de novo.',not_granted:'Para usar o assistente, é preciso permitir o uso do Claude nesta página.',sampling_disabled:'O assistente não está disponível na sua conta.',session_expired:'Sua sessão expirou. Entre de novo para usar o assistente.',refused:'Não consigo ajudar com isso. Posso falar sobre iPhones e a loja.'};
