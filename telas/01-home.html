@@ -868,7 +868,7 @@ function qscore(p){
 function qrender(){
  const box=$('qs');
  if(qi<0){
-  box.innerHTML=`<div class="qintro"><div><h3>Descubra seu iPhone em 30 segundos.</h3><p class="qh">Responda cinco perguntas e veja qual aparelho do catálogo combina com o seu jeito de usar.</p><ul><li>Sem cadastro</li><li>Resultado na hora</li><li>Pode refazer quantas vezes quiser</li></ul><button class="pill light qnext" id="qgo">Começar o quiz</button></div><div class="stack"><img src="img/q-15p-azul.webp" alt=""><img src="img/q-17p-laranja.webp" alt=""><img src="img/q-14p-roxo.webp" alt=""></div></div>`;
+  box.innerHTML=`<div class="qintro"><div><h3>Descubra seu iPhone em 30 segundos.</h3><p class="qh">Responda cinco perguntas e veja qual aparelho do catálogo combina com o seu jeito de usar.</p><ul><li>Sem cadastro</li><li>Resultado na hora</li><li>Pode refazer quantas vezes quiser</li></ul><button class="pill light qnext" id="qgo">Começar o quiz</button></div><div class="stack"><img src="img/q-14p-roxo.webp" alt=""><img src="img/q-17p-laranja.webp" alt=""><img src="img/q-15p-azul.webp" alt=""></div></div>`;
   $('qgo').onclick=()=>{qi=0;qanim()};return}
  if(qi>=QQ.length){qresult(box);return}
  const q=QQ[qi],sel=QA[q.k];
