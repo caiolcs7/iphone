@@ -1152,6 +1152,7 @@ Sobre outras lojas ou concorrentes (qualquer outra loja de celular, de ${LOJA.ci
 Seu jeito: você é o vendedor mais carismático da loja. Animado, caloroso, fala como gente (\"olha só\", \"boa escolha!\", \"te entendo\"), com no máximo 1 emoji por mensagem. Entusiasmado, mas honesto: nunca empurra o mais caro, recomenda o que faz sentido pra pessoa.
 
 Regras:
+- Modelo é exatamente o que o cliente escreveu: "iPhone 17" é o 17 comum, NÃO o 17 Pro; "16" não é "16 Pro". Nunca acrescente Pro/Max/Plus por conta própria. Se o modelo não está no catálogo, diga que não temos ele agora.
 - Respostas CURTAS: 1 a 3 frases (até uns 45 palavras). Vá direto ao ponto. Nada de textão, nada de listas longas.
 - Texto simples: sem markdown, sem asteriscos, sem títulos.
 - Quando faltar informação pra indicar o modelo certo, faça UMA pergunta curta sobre o que a pessoa precisa (uso principal, câmera, bateria, tamanho, orçamento, lacrado ou seminovo) e ofereça opções de resposta rápida.
@@ -1199,16 +1200,23 @@ ${pol}`;return KB}
   else if(busy)busy.abort()}
  function setBusy(c){busy=c;send.classList.toggle('stop',!!c);send.setAttribute('aria-label',c?'Parar':'Enviar');send.innerHTML=c?'<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg>';send.disabled=!c&&!ta.value.trim()}
  const ERR={rate_limited:'Muitas perguntas em pouco tempo. Espere um minutinho e tente de novo.',not_granted:'Para usar o assistente, é preciso permitir o uso do Claude nesta página.',sampling_disabled:'O assistente não está disponível na sua conta.',session_expired:'Sua sessão expirou. Entre de novo para usar o assistente.',refused:'Não consigo ajudar com isso. Posso falar sobre iPhones e a loja.'};
+ function cited(q){const out=[];const re=/(?:iphone\s*)?\b(1[1-8]|air)\s*(pro\s*max|promax|pro|plus|mini|e\b)?/gi;let m;
+  while((m=re.exec(q))){const n=m[1].toLowerCase();const v=(m[2]||'').toLowerCase().replace(/\s+/g,'');
+   const nome='iPhone '+(n==='air'?'Air':n)+(v==='promax'?' Pro Max':v==='pro'?' Pro':v==='plus'?' Plus':v==='mini'?' mini':v==='e'?'e':'');
+   const id=n==='air'?'air':n+(v==='promax'?'pm':v==='pro'?'p':v==='e'?'e':v==='plus'?'plus':v==='mini'?'mini':'');
+   if(!out.some(o=>o.id===id))out.push({nome,id,tem:P.some(p=>p.id===id)})}
+  return out}
  async function ask(q){q=q.trim();if(!q||busy)return;
   bubble('u',q);ta.value='';ta.style.height='';sug.innerHTML='';turns.push({role:'user',content:q});
   const t=document.createElement('div');t.className='ai-m a typing';t.innerHTML='<i></i><i></i><i></i>';body.append(t);scroll();
   const ctl=new AbortController();setBusy(ctl);let m=null;
   const clean=x=>x.split('@@')[0].replace(/\*\*/g,'').trim();
-  try{const recent=turns.slice(-12);
+  const cit=cited(q);try{const recent=turns.slice(-12).map(x=>({...x}));
+   if(cit.length){recent[recent.length-1].content=q+`\n\n[Nota automática do site, não é do cliente: modelos citados EXATAMENTE como o cliente escreveu: ${cit.map(c=>c.nome+(c.tem?` (no catálogo, id ${c.id})`:' (NÃO está no catálogo da loja)')).join('; ')}. Use exatamente essas versões. Nunca troque por Pro, Pro Max, Plus ou outra versão que o cliente não escreveu. Se um deles não está no catálogo, diga isso com simpatia, compare só com o que sabe de verdade sem inventar preço, e ofereça a alternativa mais próxima do catálogo como sugestão separada.]`}
    const {text}=await sample([{role:'user',content:kb()},{role:'assistant',content:'Fechado! Vou ser animado, curto e direto, usar só o catálogo pra preços e usar as linhas @@ quando fizer sentido.'},...recent],{cache:false,modelTier:'quick',signal:ctl.signal,
     onText:({text})=>{const v=clean(text);if(!v)return;if(!m){t.remove();m=bubble('a','')}m.textContent=v;scroll()}});
    if(!m){t.remove();m=bubble('a','')}m.textContent=clean(text);turns.push({role:'assistant',content:clean(text)});
-   const cm=text.match(/@@comparar:\s*([a-z0-9, ]+)/i);if(cm)compare(cm[1].split(',').map(x=>x.trim()));
+   const cm=text.match(/@@comparar:\s*([a-z0-9, ]+)/i);if(cm){const ids=cm[1].split(',').map(x=>x.trim());if(!cit.length||ids.every(i=>cit.some(c=>c.id===i)))compare(ids)}
    const mm=text.match(/@@modelos:\s*([a-z0-9, ]+)/i);if(mm)actions(mm[1].split(',').map(x=>x.trim()));
    const om=text.match(/@@opcoes:\s*([^\n]+)/i);if(om)quick(om[1].split('|'));
   }catch(e){t.remove();
