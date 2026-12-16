@@ -20,11 +20,11 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 .m-shadow{transform-box:fill-box;transform-origin:center;animation:mSh 2.6s ease-in-out infinite}
 .m-shadow.jump{animation:mShJ .95s cubic-bezier(.3,.7,.4,1)}
 .m-eyes{transform-box:fill-box;transform-origin:center;animation:mBlink 4.2s infinite}
-.m-armL{transform-box:view-box;transform-origin:126px 196px;animation:mSwingL 2.6s ease-in-out infinite}
-.m-armR{transform-box:view-box;transform-origin:290px 196px;animation:mSwingR 2.6s ease-in-out infinite}
+.m-armL{transform-box:view-box;transform-origin:126px 200px;animation:mSwingL 2.6s ease-in-out infinite}
+.m-armR{transform-box:view-box;transform-origin:290px 198px;animation:mSwingR 2.6s ease-in-out infinite}
 .m-armR.wave{animation:mWave 1.7s ease-in-out}
 .m-armL.party,.m-armR.party{animation:none}
-.m-armL.party{transform:rotate(130deg)}.m-armR.party{transform:rotate(-130deg)}
+.m-armL.party{transform:rotate(70deg)}.m-armR.party{transform:rotate(-8deg)}
 .m-brows{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .m-brows.up{transform:translateY(-7px)}
 .m-pupil{transition:transform .12s ease-out}
@@ -37,7 +37,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 @keyframes mBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
 @keyframes mSwingL{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
 @keyframes mSwingR{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
-@keyframes mWave{0%{transform:rotate(0)}18%{transform:rotate(-145deg)}32%{transform:rotate(-118deg)}46%{transform:rotate(-145deg)}60%{transform:rotate(-118deg)}74%{transform:rotate(-145deg)}100%{transform:rotate(0)}}
+@keyframes mWave{0%,100%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-16deg)}60%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
 @keyframes mPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
 @media (prefers-reduced-motion: reduce){.m-tilt,.m-char,.m-shadow,.m-eyes,.m-armL,.m-armR,.m-bubble{animation:none !important}}
 </style>
@@ -47,68 +47,66 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 <sc-if value="{{showBubble}}" hint-placeholder-val="{{ false }}">
 <div class="m-bubble" style="position: absolute; top: 54px; left: 330px; max-width: 220px; padding: 12px 16px; border-radius: 18px; border-bottom-left-radius: 6px; background: #33201c; color: #fff8ec; font-size: 15px; font-weight: 600; line-height: 1.35; box-shadow: 0 12px 30px -12px rgba(0,0,0,.45)">{{bubble}}</div>
 </sc-if>
-<button type="button" aria-label="Mascote da LCA: clique para ele reagir" onClick="{{poke}}" style="padding: 0; border: 0; background: none; cursor: pointer; width: 400px; height: 522px">
-<svg viewBox="0 0 414 540" width="400" height="522" role="img" aria-label="Mascote retrô: iPhone vermelho com rosto na tela, luvas, meião e tênis de basquete">
-<ellipse class="m-shadow {{shadowClass}}" cx="207" cy="514" rx="100" ry="11" fill="#33201c" opacity=".18"></ellipse>
+<button type="button" aria-label="Mascote da LCA: clique para ele reagir" onClick="{{poke}}" style="padding: 0; border: 0; background: none; cursor: pointer; width: 440px; height: 481px">
+<svg viewBox="-40 0 494 540" width="440" height="481" role="img" aria-label="Mascote retrô: iPhone vermelho com rosto na tela, luvas, meião e tênis de basquete">
+<ellipse class="m-shadow {{shadowClass}}" cx="207" cy="516" rx="100" ry="11" fill="#33201c" opacity=".18"></ellipse>
 <g class="m-char {{charClass}}">
-<g><path d="M184 328 Q179 380 182 420" fill="none" stroke="#33201c" stroke-width="7" stroke-linecap="round"></path>
-<path d="M182 398 L182 428" stroke="#33201c" stroke-width="17" stroke-linecap="round"></path>
-<path d="M182 398 L182 428" stroke="#fff8ec" stroke-width="11" stroke-linecap="round"></path>
-<path d="M176 406 L188 406 M176 414 L188 414" stroke="{{tenis}}" stroke-width="3"></path>
-<g stroke="#33201c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-<rect x="116" y="500" width="92" height="13" rx="6.5" fill="{{tenis}}"></rect>
-<rect x="116" y="491" width="92" height="12" rx="6" fill="#fff8ec"></rect>
-<path d="M124 493 C116 486 118 472 134 468 L160 462 C165 451 167 441 167 430 L201 430 C204 450 206 470 206 493 Z" fill="#fff8ec"></path>
-<path d="M124 493 C116 486 118 472 134 468 L145 466 C150 474 150 485 146 493 Z" fill="{{tenis}}"></path>
-<path d="M150 467 L161 462 C166 451 168 441 168 432 L183 432 C182 449 179 465 172 477 C163 482 155 480 150 467 Z" fill="{{tenis}}"></path>
-<path d="M195 493 C197 476 197 460 195 444 L205 446 C207 462 207 478 206 493 Z" fill="{{tenis}}"></path>
-<path d="M164 424 C164 420 204 420 204 424 L204 438 L164 438 Z" fill="{{tenis}}"></path>
-<path d="M168 438 L200 438" fill="none"></path>
-<rect x="170" y="412" width="16" height="15" rx="4" fill="{{tenis}}"></rect>
-<rect x="173" y="415" width="10" height="5" rx="1.5" fill="#fff8ec" stroke-width="1.6"></rect>
-<circle cx="194" cy="430" r="4" fill="#33201c" stroke="none"></circle>
-<path d="M156 473 L172 466 M159 465 L174 458 M162 456 L176 450 M165 447 L177 442" fill="none" stroke="#fff8ec" stroke-width="2.6"></path>
-<circle cx="131" cy="478" r="1.6" fill="#33201c" stroke="none"></circle><circle cx="137" cy="474" r="1.6" fill="#33201c" stroke="none"></circle><circle cx="133" cy="485" r="1.6" fill="#33201c" stroke="none"></circle>
-</g></g>
-<g transform="translate(414 0) scale(-1 1)"><path d="M184 328 Q179 380 182 420" fill="none" stroke="#33201c" stroke-width="7" stroke-linecap="round"></path>
-<path d="M182 398 L182 428" stroke="#33201c" stroke-width="17" stroke-linecap="round"></path>
-<path d="M182 398 L182 428" stroke="#fff8ec" stroke-width="11" stroke-linecap="round"></path>
-<path d="M176 406 L188 406 M176 414 L188 414" stroke="{{tenis}}" stroke-width="3"></path>
-<g stroke="#33201c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-<rect x="116" y="500" width="92" height="13" rx="6.5" fill="{{tenis}}"></rect>
-<rect x="116" y="491" width="92" height="12" rx="6" fill="#fff8ec"></rect>
-<path d="M124 493 C116 486 118 472 134 468 L160 462 C165 451 167 441 167 430 L201 430 C204 450 206 470 206 493 Z" fill="#fff8ec"></path>
-<path d="M124 493 C116 486 118 472 134 468 L145 466 C150 474 150 485 146 493 Z" fill="{{tenis}}"></path>
-<path d="M150 467 L161 462 C166 451 168 441 168 432 L183 432 C182 449 179 465 172 477 C163 482 155 480 150 467 Z" fill="{{tenis}}"></path>
-<path d="M195 493 C197 476 197 460 195 444 L205 446 C207 462 207 478 206 493 Z" fill="{{tenis}}"></path>
-<path d="M164 424 C164 420 204 420 204 424 L204 438 L164 438 Z" fill="{{tenis}}"></path>
-<path d="M168 438 L200 438" fill="none"></path>
-<rect x="170" y="412" width="16" height="15" rx="4" fill="{{tenis}}"></rect>
-<rect x="173" y="415" width="10" height="5" rx="1.5" fill="#fff8ec" stroke-width="1.6"></rect>
-<circle cx="194" cy="430" r="4" fill="#33201c" stroke="none"></circle>
-<path d="M156 473 L172 466 M159 465 L174 458 M162 456 L176 450 M165 447 L177 442" fill="none" stroke="#fff8ec" stroke-width="2.6"></path>
-<circle cx="131" cy="478" r="1.6" fill="#33201c" stroke="none"></circle><circle cx="137" cy="474" r="1.6" fill="#33201c" stroke="none"></circle><circle cx="133" cy="485" r="1.6" fill="#33201c" stroke="none"></circle>
-</g></g>
+<g><path d="M184 328 Q179 370 182 400" fill="none" stroke="#33201c" stroke-width="8" stroke-linecap="round"></path>
+<path d="M182 380 L182 408" stroke="#33201c" stroke-width="17" stroke-linecap="round"></path>
+<path d="M182 380 L182 408" stroke="#fff8ec" stroke-width="11" stroke-linecap="round"></path>
+<path d="M176 388 L188 388 M176 396 L188 396" stroke="{{tenis}}" stroke-width="3"></path>
+<g transform="translate(-12 0)"><g stroke="#33201c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M114 503 L205 503 Q211 503 209 511 L119 511 Q110 511 114 503 Z" fill="{{tenis}}"></path>
+<path d="M108 487 Q103 500 116 503 L204 503 Q212 501 210 487 Z" fill="#fff8ec"></path>
+<path d="M110 487 C103 468 116 451 140 447 L160 443 C164 431 166 419 166 409 L204 409 C208 429 210 459 210 487 Z" fill="#fff8ec"></path>
+<path d="M110 487 C103 468 116 451 133 448 C135 462 135 476 131 487 Z" fill="{{tenis}}"></path>
+<path d="M111 480 L209 480 L210 487 L110 487 Z" fill="{{tenis}}"></path>
+<path d="M150 447 L161 443 C165 431 166 420 166 411 L184 411 C183 430 179 452 170 464 C162 468 154 462 150 447 Z" fill="{{tenis}}"></path>
+<path d="M192 487 C195 469 196 446 194 427 L206 427 C209 449 210 469 210 487 Z" fill="{{tenis}}"></path>
+<path d="M164 403 Q186 397 206 403 L206 415 L164 415 Z" fill="#33201c"></path>
+<rect x="168" y="393" width="17" height="15" rx="4.5" fill="{{tenis}}"></rect>
+<path d="M196 469 Q174 465 150 473 Q174 457 196 457 Z" fill="#33201c" stroke="none"></path>
+<path d="M155 458 L171 451 M158 449 L173 442 M161 440 L175 434 M163 431 L176 426" fill="none" stroke="#fff8ec" stroke-width="2.8"></path>
+</g>
+<g fill="#33201c"><circle cx="140" cy="462" r="1.7"></circle><circle cx="145" cy="468" r="1.7"></circle><circle cx="139" cy="471" r="1.7"></circle><circle cx="144" cy="476" r="1.7"></circle></g></g></g>
+<g transform="translate(414 0) scale(-1 1)"><path d="M184 328 Q179 370 182 400" fill="none" stroke="#33201c" stroke-width="8" stroke-linecap="round"></path>
+<path d="M182 380 L182 408" stroke="#33201c" stroke-width="17" stroke-linecap="round"></path>
+<path d="M182 380 L182 408" stroke="#fff8ec" stroke-width="11" stroke-linecap="round"></path>
+<path d="M176 388 L188 388 M176 396 L188 396" stroke="{{tenis}}" stroke-width="3"></path>
+<g transform="translate(-12 0)"><g stroke="#33201c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M114 503 L205 503 Q211 503 209 511 L119 511 Q110 511 114 503 Z" fill="{{tenis}}"></path>
+<path d="M108 487 Q103 500 116 503 L204 503 Q212 501 210 487 Z" fill="#fff8ec"></path>
+<path d="M110 487 C103 468 116 451 140 447 L160 443 C164 431 166 419 166 409 L204 409 C208 429 210 459 210 487 Z" fill="#fff8ec"></path>
+<path d="M110 487 C103 468 116 451 133 448 C135 462 135 476 131 487 Z" fill="{{tenis}}"></path>
+<path d="M111 480 L209 480 L210 487 L110 487 Z" fill="{{tenis}}"></path>
+<path d="M150 447 L161 443 C165 431 166 420 166 411 L184 411 C183 430 179 452 170 464 C162 468 154 462 150 447 Z" fill="{{tenis}}"></path>
+<path d="M192 487 C195 469 196 446 194 427 L206 427 C209 449 210 469 210 487 Z" fill="{{tenis}}"></path>
+<path d="M164 403 Q186 397 206 403 L206 415 L164 415 Z" fill="#33201c"></path>
+<rect x="168" y="393" width="17" height="15" rx="4.5" fill="{{tenis}}"></rect>
+<path d="M196 469 Q174 465 150 473 Q174 457 196 457 Z" fill="#33201c" stroke="none"></path>
+<path d="M155 458 L171 451 M158 449 L173 442 M161 440 L175 434 M163 431 L176 426" fill="none" stroke="#fff8ec" stroke-width="2.8"></path>
+</g>
+<g fill="#33201c"><circle cx="140" cy="462" r="1.7"></circle><circle cx="145" cy="468" r="1.7"></circle><circle cx="139" cy="471" r="1.7"></circle><circle cx="144" cy="476" r="1.7"></circle></g></g></g>
 <g class="m-tilt">
 <g class="m-armL {{armLClass}}">
-<path d="M126 196 C100 206 90 240 98 268" fill="none" stroke="#33201c" stroke-width="7" stroke-linecap="round"></path>
-<g transform="translate(98 300) scale(1.3 1.3)" stroke="#33201c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-12 -14 C-20 -12 -30 -6 -28 2 C-27 8 -20 6 -15 2 C-15 6 -16 10 -15 11 C-17 22 -14 30 -8 30 C-4 30 -3 24 -4 17 C-4 26 -1 33 4 32 C9 31 8 24 6 17 C8 24 12 30 16 28 C20 26 18 16 14 8 C16 0 14 -8 12 -14 Z" fill="#fff8ec"></path>
-<path d="M-4 17 L-4 9 M6 17 L6 8" fill="none"></path>
-<path d="M-6 -6 L-6 2 M0 -7 L0 1 M6 -6 L6 2" fill="none" stroke-width="2"></path>
-<path d="M-15 -13 L15 -13 L13 -25 Q0 -29 -13 -25 Z" fill="#fff8ec"></path>
-<path d="M-14 -19 Q0 -22 14 -19" fill="none" stroke-width="2"></path>
-</g>
+<path d="M126 200 C104 214 88 224 66 226" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path>
+<g transform="translate(66 226) rotate(-95) scale(-1.15 1.15)"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
+<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
+<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
+<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
+<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
+</g></g>
 </g>
 <g class="m-armR {{armRClass}}">
-<path d="M290 196 C316 204 326 238 318 266" fill="none" stroke="#33201c" stroke-width="7" stroke-linecap="round"></path>
-<g transform="translate(318 298) scale(-1.3 1.3)" stroke="#33201c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M-12 -14 C-20 -12 -30 -6 -28 2 C-27 8 -20 6 -15 2 C-15 6 -16 10 -15 11 C-17 22 -14 30 -8 30 C-4 30 -3 24 -4 17 C-4 26 -1 33 4 32 C9 31 8 24 6 17 C8 24 12 30 16 28 C20 26 18 16 14 8 C16 0 14 -8 12 -14 Z" fill="#fff8ec"></path>
-<path d="M-4 17 L-4 9 M6 17 L6 8" fill="none"></path>
-<path d="M-6 -6 L-6 2 M0 -7 L0 1 M6 -6 L6 2" fill="none" stroke-width="2"></path>
-<path d="M-15 -13 L15 -13 L13 -25 Q0 -29 -13 -25 Z" fill="#fff8ec"></path>
-<path d="M-14 -19 Q0 -22 14 -19" fill="none" stroke-width="2"></path>
-</g>
+<path d="M290 198 C318 188 334 162 336 134" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path>
+<g transform="translate(336 134) rotate(4) scale(1.15 1.15)"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
+<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
+<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
+<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
+<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
+</g></g>
 </g>
 <rect x="134" y="56" width="170" height="278" rx="30" fill="#9b2a20" stroke="#33201c" stroke-width="4"></rect>
 <rect x="122" y="48" width="170" height="282" rx="30" fill="{{corpo}}" stroke="#33201c" stroke-width="4"></rect>
