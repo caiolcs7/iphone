@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;font-family:Inter,system-ui,sans-serif}
 .m-char{transform-box:view-box;transform-origin:207px 510px;animation:mBob 2.6s ease-in-out infinite}
@@ -47,7 +47,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 <sc-if value="{{showBubble}}" hint-placeholder-val="{{ false }}">
 <div class="m-bubble" style="position: absolute; top: 54px; left: 330px; max-width: 220px; padding: 12px 16px; border-radius: 18px; border-bottom-left-radius: 6px; background: #33201c; color: #fff8ec; font-size: 15px; font-weight: 600; line-height: 1.35; box-shadow: 0 12px 30px -12px rgba(0,0,0,.45)">{{bubble}}</div>
 </sc-if>
-<button type="button" aria-label="Mascote da LCA: clique para ele reagir" onClick="{{poke}}" style="padding: 0; border: 0; background: none; cursor: pointer; width: 440px; height: 481px">
+<button type="button" aria-label="Mascote da LCA: clique para ele reagir" onClick="{{poke}}" style="padding: 0; border: 0; background: none; cursor: pointer; width: 440px; height: 481px; position: relative">
 <svg viewBox="-40 0 494 540" width="440" height="481" role="img" aria-label="Mascote retrô: iPhone vermelho com rosto na tela, luvas, meião e tênis de basquete">
 <ellipse class="m-shadow {{shadowClass}}" cx="207" cy="516" rx="100" ry="11" fill="#33201c" opacity=".18"></ellipse>
 <g class="m-char {{charClass}}">
@@ -99,8 +99,8 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 </g></g>
 </g>
 <g class="m-armR {{armRClass}}">
-<path d="M290 198 C318 188 334 162 336 134" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path>
-<g transform="translate(336 134) rotate(4) scale(1.15 1.15)"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M290 198 C326 192 350 164 354 128" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path>
+<g transform="translate(354 128) rotate(8) scale(1.15 1.15)"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
 <path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
 <path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
@@ -140,7 +140,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 </g>
 </g>
 </svg>
-</button>
+<svg width="80" height="130" viewBox="0 0 80 130" preserveAspectRatio="none" style="position: absolute; left: 302px; top: 19px; width: 80px; height: 130px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M67.4 34.5 C53.1 34.5 46.8 42.5 33.7 45 C31.3 45.5 28.9 45.6 26.6 45.6 C24.3 45.6 22 45.5 19.8 45.5 C13.8 45.5 8.5 46.3 4.2 52.7 C0.3 58.5 0.1 68 0.1 76 C0.1 77 0.1 78 0.1 79 C0.1 80 0.1 80.9 0.1 81.8 C0 84.8 0 87.6 0 90.2 C0 116.8 4 127.9 38.3 129.1 C40.7 129.2 46.2 129.9 50.7 129.9 C53.1 129.9 55.2 129.7 56.5 129.1 C60.3 127.3 62.6 121.9 65.5 118.2 C75.4 105.8 79.9 93.7 79.9 82 C79.9 62.5 67.4 44.2 45.5 27.3 C31.6 16.5 15.1 9.4 0.1 0" vector-effect="non-scaling-stroke"></path></svg><svg width="309" height="184" viewBox="0 0 309 184" preserveAspectRatio="none" style="position: absolute; left: 47px; top: 331px; width: 309px; height: 184px; overflow: visible; fill: none; stroke: #8a8378; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M82 8 C81.3 8 80.7 8 80 8 C120.5 -1.6 165.2 0 207 0 C216.4 0 242.3 -4.1 251 2 C260.6 8.7 264.1 28.6 269.8 38.8 C285.1 66.4 309 95.2 309 127.8 C309 138.7 311.6 150.6 303 159 C276.6 184.8 186.5 194.2 154 177 C130.9 164.7 112.1 145.5 89 133 C61 117.8 27.7 112.4 0 97 C0 84.8 -3.4 66.5 2.3 55.3 C14.9 30.2 55.2 9.7 82 8 C82 7.3 82 6.7 82 6" vector-effect="non-scaling-stroke"></path></svg></button>
 <div style="position: absolute; left: 24px; bottom: 20px; font-size: 13px; color: #6e6e73">Passe o mouse e clique no mascote</div>
 </div>
 <div style="flex: 1; padding: 56px 48px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
