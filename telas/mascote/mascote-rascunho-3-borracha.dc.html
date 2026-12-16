@@ -24,10 +24,12 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 .m-armR{transform-box:view-box;transform-origin:312px 200px}
 .m-armR.wave{animation:mWave 1.7s ease-in-out}
 .m-armL.party,.m-armR.party{animation:none}
-.m-armL.party{transform:rotate(70deg)}.m-armR.party{transform:rotate(-8deg)}
+
 .m-brows{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 .m-brows.up{transform:translateY(-7px)}
 .m-pupil{transition:transform .12s ease-out}
+.m-pop{transform-box:fill-box;transform-origin:50% 100%;animation:mPose .38s cubic-bezier(.3,1.7,.5,1)}
+@keyframes mPose{from{transform:scale(.55) rotate(-12deg)}}
 .m-bubble{animation:mPop .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes mBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes mSh{0%,100%{transform:scale(1);opacity:.22}50%{transform:scale(.93);opacity:.17}}
@@ -39,7 +41,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 @keyframes mSwingR{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
 @keyframes mWave{0%,100%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-16deg)}60%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
 @keyframes mPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
-@media (prefers-reduced-motion: reduce){.m-tilt,.m-char,.m-shadow,.m-eyes,.m-armL,.m-armR,.m-bubble{animation:none !important}}
+@media (prefers-reduced-motion: reduce){.m-pop,.m-tilt,.m-char,.m-shadow,.m-eyes,.m-armL,.m-armR,.m-bubble{animation:none !important}}
 </style>
 </helmet>
 <div style="width: 1040px; height: 680px; box-sizing: border-box; display: flex; background: #f1e8da; color: #33201c">
@@ -62,52 +64,104 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 <path d="M190 418 L190 448" stroke="#33201c" stroke-width="17" stroke-linecap="round"></path>
 <path d="M190 418 L190 448" stroke="#fff8ec" stroke-width="11" stroke-linecap="round"></path>
 <path d="M184 426 L196 426 M184 433 L196 433" stroke="{{tenis}}" stroke-width="3"></path>
-<g stroke="#33201c" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M114 498 C107 507 112 515 125 515 L205 515 C214 515 219 508 216 498 Z" fill="#fff8ec"></path>
-<path d="M114 498 C105 489 108 473 124 467 C138 462 152 463 162 456 C168 447 175 443 186 441 L203 441 C212 447 216 470 216 498 Z" fill="#fff8ec"></path>
-<path d="M114 498 C105 489 108 473 124 467 C130 465 136 465 140 466 C138 476 141 486 149 490 C170 492 193 490 216 486 L216 498 Z" fill="{{tenis}}"></path>
-<path d="M199 443 C208 444 214 453 215 467 C216 477 215 485 215 488 L204 487 C206 474 204 458 199 443 Z" fill="{{tenis}}"></path>
-<path d="M147 469 C156 465 164 459 168 451 L181 445 C179 457 173 469 165 477 C158 480 151 478 147 469 Z" fill="{{tenis}}"></path>
-<path d="M170 444 Q193 435 215 446 L213 455 Q193 446 172 452 Z" fill="{{tenis}}"></path>
-<path d="M206 479 Q180 477 151 484 Q178 468 204 467 Z" fill="#33201c" stroke="none"></path>
-<path d="M155 470 L167 465 M159 462 L171 457" fill="none" stroke="#fff8ec" stroke-width="2.6"></path>
+<g stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M112 497 C104 505 108 515 122 515 L206 515 C215 515 219 507 217 497 Z" fill="#fff8ec"></path>
+<path d="M118 507 L211 507" fill="none" stroke-width="2" opacity=".45"></path>
+<path d="M113 497 C104 488 106 472 122 466 C135 461 150 462 160 456 C166 448 173 443 184 441 L203 441 C212 447 216 470 217 497 Z" fill="#fff8ec"></path>
+<path d="M136 497 C140 490 150 487 162 488 C180 489 198 486 217 483 L217 497 Z" fill="{{tenis}}"></path>
+<path d="M113 497 C104 488 106 472 122 466 C126 465 130 464 134 465 C132 476 134 488 139 497 Z" fill="{{tenis}}"></path>
+<path d="M200 443 C209 444 215 454 216 468 C217 476 217 482 217 485 L204 486 C206 472 205 457 200 443 Z" fill="{{tenis}}"></path>
+<path d="M146 468 C155 464 163 458 167 450 L181 444 C179 456 173 468 165 476 C158 479 151 477 146 468 Z" fill="{{tenis}}"></path>
+<path d="M170 444 C168 435 172 429 180 429 C187 429 189 436 187 444 Z" fill="{{tenis}}"></path>
+<rect x="174" y="433" width="10" height="5" rx="1.5" fill="#fff8ec" stroke-width="1.6"></rect>
+<path d="M168 445 Q192 435 216 446 L214 456 Q192 446 170 452 Z" fill="{{tenis}}"></path>
+<path d="M205 478 Q181 475 154 482 Q179 467 203 466 Z" fill="#33201c" stroke="none"></path>
+<path d="M154 470 L166 465 M158 462 L170 457 M162 455 L173 450" fill="none" stroke="#fff8ec" stroke-width="2.6"></path>
+<path d="M116 479 Q117 471 124 468" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".7"></path>
+<path d="M211 455 Q213 462 213 470" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".6"></path>
 </g>
-<g fill="#33201c"><circle cx="128" cy="476" r="1.7"></circle><circle cx="133" cy="481" r="1.7"></circle><circle cx="127" cy="484" r="1.7"></circle></g></g>
+<g fill="#33201c"><circle cx="139" cy="471" r="1.6"></circle><circle cx="144" cy="476" r="1.6"></circle><circle cx="138" cy="480" r="1.6"></circle><circle cx="143" cy="484" r="1.6"></circle></g></g>
 <g><ellipse cx="268" cy="446" rx="15" ry="5" fill="#33201c"></ellipse>
 <path fill="none" stroke="#33201c" stroke-width="8" stroke-linecap="round" d="M260 326 C264 372 268 420 270 452"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M260 326 C264 372 268 420 270 452;M260 326 C264 372 268 420 270 452;M260 326 C264 372 268 420 270 452;M260 326 C264 372 268 420 270 452;M260 326 C264 372 268 420 270 452"></animate></path>
 <path d="M270 418 L270 448" stroke="#33201c" stroke-width="17" stroke-linecap="round"></path>
 <path d="M270 418 L270 448" stroke="#fff8ec" stroke-width="11" stroke-linecap="round"></path>
 <path d="M264 426 L276 426 M264 433 L276 433" stroke="{{tenis}}" stroke-width="3"></path>
-<g transform="translate(460 0) scale(-1 1)"><g stroke="#33201c" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
-<path d="M114 498 C107 507 112 515 125 515 L205 515 C214 515 219 508 216 498 Z" fill="#fff8ec"></path>
-<path d="M114 498 C105 489 108 473 124 467 C138 462 152 463 162 456 C168 447 175 443 186 441 L203 441 C212 447 216 470 216 498 Z" fill="#fff8ec"></path>
-<path d="M114 498 C105 489 108 473 124 467 C130 465 136 465 140 466 C138 476 141 486 149 490 C170 492 193 490 216 486 L216 498 Z" fill="{{tenis}}"></path>
-<path d="M199 443 C208 444 214 453 215 467 C216 477 215 485 215 488 L204 487 C206 474 204 458 199 443 Z" fill="{{tenis}}"></path>
-<path d="M147 469 C156 465 164 459 168 451 L181 445 C179 457 173 469 165 477 C158 480 151 478 147 469 Z" fill="{{tenis}}"></path>
-<path d="M170 444 Q193 435 215 446 L213 455 Q193 446 172 452 Z" fill="{{tenis}}"></path>
-<path d="M206 479 Q180 477 151 484 Q178 468 204 467 Z" fill="#33201c" stroke="none"></path>
-<path d="M155 470 L167 465 M159 462 L171 457" fill="none" stroke="#fff8ec" stroke-width="2.6"></path>
+<g transform="translate(460 0) scale(-1 1)"><g stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M112 497 C104 505 108 515 122 515 L206 515 C215 515 219 507 217 497 Z" fill="#fff8ec"></path>
+<path d="M118 507 L211 507" fill="none" stroke-width="2" opacity=".45"></path>
+<path d="M113 497 C104 488 106 472 122 466 C135 461 150 462 160 456 C166 448 173 443 184 441 L203 441 C212 447 216 470 217 497 Z" fill="#fff8ec"></path>
+<path d="M136 497 C140 490 150 487 162 488 C180 489 198 486 217 483 L217 497 Z" fill="{{tenis}}"></path>
+<path d="M113 497 C104 488 106 472 122 466 C126 465 130 464 134 465 C132 476 134 488 139 497 Z" fill="{{tenis}}"></path>
+<path d="M200 443 C209 444 215 454 216 468 C217 476 217 482 217 485 L204 486 C206 472 205 457 200 443 Z" fill="{{tenis}}"></path>
+<path d="M146 468 C155 464 163 458 167 450 L181 444 C179 456 173 468 165 476 C158 479 151 477 146 468 Z" fill="{{tenis}}"></path>
+<path d="M170 444 C168 435 172 429 180 429 C187 429 189 436 187 444 Z" fill="{{tenis}}"></path>
+<rect x="174" y="433" width="10" height="5" rx="1.5" fill="#fff8ec" stroke-width="1.6"></rect>
+<path d="M168 445 Q192 435 216 446 L214 456 Q192 446 170 452 Z" fill="{{tenis}}"></path>
+<path d="M205 478 Q181 475 154 482 Q179 467 203 466 Z" fill="#33201c" stroke="none"></path>
+<path d="M154 470 L166 465 M158 462 L170 457 M162 455 L173 450" fill="none" stroke="#fff8ec" stroke-width="2.6"></path>
+<path d="M116 479 Q117 471 124 468" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".7"></path>
+<path d="M211 455 Q213 462 213 470" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".6"></path>
 </g>
-<g fill="#33201c"><circle cx="128" cy="476" r="1.7"></circle><circle cx="133" cy="481" r="1.7"></circle><circle cx="127" cy="484" r="1.7"></circle></g></g></g>
+<g fill="#33201c"><circle cx="139" cy="471" r="1.6"></circle><circle cx="144" cy="476" r="1.6"></circle><circle cx="138" cy="480" r="1.6"></circle><circle cx="143" cy="484" r="1.6"></circle></g></g></g>
 <g><animateTransform attributeName="transform" type="translate" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="0.0 0.0;0.0 1.5;0.0 0.0;0.0 -1.5;0.0 0.0"></animateTransform><g class="m-armL {{armLClass}}">
-<path fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round" d="M148 204 C124 214 108 224 90 224"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M148 204 C124 214 108 224 90 224;M148 204 C124 216 108 227 90 227;M148 204 C124 214 108 224 90 224;M148 204 C124 212 108 221 90 221;M148 204 C124 214 108 224 90 224"></animate></path>
-<g><animateTransform attributeName="transform" type="translate" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="90 224;90 227;90 224;90 221;90 224"></animateTransform><g><animateTransform attributeName="transform" type="rotate" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="-95;-93;-95;-97;-95"></animateTransform><g transform="scale(-1.15 1.15)"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<sc-if value="{{lRest}}" hint-placeholder-val="{{ false }}">
+<path d="M148 204 C130 222 124 252 128 280" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(128 282) rotate(188) scale(1.05 1.05)"><g class="m-pop"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
 <path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
 <path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
 <path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
 <path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
-</g></g></g></g>
-</g><g class="m-armR {{armRClass}}">
-<path fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round" d="M312 200 C338 194 356 166 360 134"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M312 200 C338 194 356 166 360 134;M312 200 C339 195 357 168 362 136;M312 200 C338 194 356 166 360 134;M312 200 C337 193 355 164 358 132;M312 200 C338 194 356 166 360 134"></animate></path>
-<g><animateTransform attributeName="transform" type="translate" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="360 134;362 136;360 134;358 132;360 134"></animateTransform><g><animateTransform attributeName="transform" type="rotate" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="4;8;4;0;4"></animateTransform><g transform="scale(1.15 1.15)"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+</g></g></g>
+</sc-if>
+<sc-if value="{{lOlha}}" hint-placeholder-val="{{ false }}">
+<path d="M148 204 C124 214 108 224 90 224" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(90 224) rotate(-95) scale(-1.15 1.15)"><g class="m-pop"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
 <path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
 <path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
 <path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
 <path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
 <path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
-</g></g></g></g>
-</g></g>
+</g></g></g>
+</sc-if>
+</g>
+<g class="m-armR {{armRClass}}">
+<sc-if value="{{rRest}}" hint-placeholder-val="{{ false }}">
+<path d="M312 204 C330 222 336 252 332 280" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(332 282) rotate(172) scale(-1.05 1.05)"><g class="m-pop"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
+<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
+<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
+<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
+<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
+</g></g></g>
+</sc-if>
+<sc-if value="{{rJoia}}" hint-placeholder-val="{{ false }}">
+<path d="M312 204 C344 216 366 208 366 186" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(366 190) rotate(4) scale(1.15 1.15)"><g class="m-pop"><g stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-16 -6 C-19 -16 -18 -30 -10 -33 L11 -33 C19 -31 19 -12 15 -4 Z" fill="#fff8ec"></path>
+<path d="M-1 -26 Q8 -27 15 -24 M-1 -18 Q8 -19 16 -16 M-1 -10 Q8 -11 15 -8" fill="none" stroke-width="2.4"></path>
+<path d="M-10 -30 C-14 -44 -10 -58 -2 -58 C5 -58 6 -48 3 -32" fill="#fff8ec"></path>
+<path d="M-15 -6 L15 -6 L16 6 Q0 10 -16 6 Z" fill="#fff8ec"></path><path d="M-15 0 Q0 3 15 0" fill="none" stroke-width="2.2"></path>
+</g></g></g>
+</sc-if>
+<sc-if value="{{rDois}}" hint-placeholder-val="{{ false }}">
+<path d="M312 204 C344 204 364 182 364 154" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(364 158) rotate(8) scale(1.15 1.15)"><g class="m-pop"><g stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-11 -28 C-17 -42 -19 -56 -13 -60 C-7 -63 -4 -54 -2 -30 Z" fill="#fff8ec"></path>
+<path d="M1 -30 C2 -48 4 -62 11 -61 C17 -60 15 -46 10 -29 Z" fill="#fff8ec"></path>
+<path d="M-16 -6 C-18 -16 -17 -27 -10 -31 L12 -31 C18 -27 18 -11 14 -4 Z" fill="#fff8ec"></path>
+<path d="M9 -25 C16 -28 19 -20 14 -16 M10 -16 C16 -18 18 -11 13 -8" fill="none" stroke-width="2.4"></path>
+<path d="M-16 -13 C-8 -10 -1 -14 4 -19" fill="none" stroke-width="2.6"></path>
+<path d="M-15 -6 L15 -6 L16 6 Q0 10 -16 6 Z" fill="#fff8ec"></path><path d="M-15 0 Q0 3 15 0" fill="none" stroke-width="2.2"></path>
+</g></g></g>
+</sc-if>
+<sc-if value="{{rOi}}" hint-placeholder-val="{{ false }}">
+<path d="M312 200 C338 194 356 166 360 134" fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round"></path><g transform="translate(360 134) rotate(4) scale(1.15 1.15)"><g class="m-pop"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
+<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
+<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
+<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
+<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
+</g></g></g>
+</sc-if>
+</g>
+</g>
 <path fill="#9b2a20" stroke="#33201c" stroke-width="4.5" stroke-linejoin="round" d="M189 68 L295 68 Q327 68 327 100 C327 162.5 327 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C157 243.5 157 162.5 157 100 Q157 68 189 68 Z"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M189 68 L295 68 Q327 68 327 100 C327 162.5 327 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C157 243.5 157 162.5 157 100 Q157 68 189 68 Z;M189 71 L295 71 Q327 71 327 103 C329 164.4 329 244.6 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C155 244.6 155 164.4 157 103 Q157 71 189 71 Z;M189 68 L295 68 Q327 68 327 100 C327 162.5 327 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C157 243.5 157 162.5 157 100 Q157 68 189 68 Z;M189 65 L295 65 Q327 65 327 97 C326 160.6 326 242.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C158 242.5 158 160.6 157 97 Q157 65 189 65 Z;M189 68 L295 68 Q327 68 327 100 C327 162.5 327 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C157 243.5 157 162.5 157 100 Q157 68 189 68 Z"></animate></path>
 <path fill="{{corpo}}" stroke="#33201c" stroke-width="4.5" stroke-linejoin="round" d="M177 60 L283 60 Q315 60 315 92 C315 154.5 315 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C145 235.5 145 154.5 145 92 Q145 60 177 60 Z"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M177 60 L283 60 Q315 60 315 92 C315 154.5 315 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C145 235.5 145 154.5 145 92 Q145 60 177 60 Z;M177 63 L283 63 Q315 63 315 95 C317 156.4 317 236.6 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C143 236.6 143 156.4 145 95 Q145 63 177 63 Z;M177 60 L283 60 Q315 60 315 92 C315 154.5 315 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C145 235.5 145 154.5 145 92 Q145 60 177 60 Z;M177 57 L283 57 Q315 57 315 89 C314 152.6 314 234.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C146 234.5 146 152.6 145 89 Q145 57 177 57 Z;M177 60 L283 60 Q315 60 315 92 C315 154.5 315 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C145 235.5 145 154.5 145 92 Q145 60 177 60 Z"></animate></path>
 <path fill="#cfe2e6" stroke="#33201c" stroke-width="3.5" stroke-linejoin="round" d="M179.0 75 L281.0 75 Q301.0 75 301.0 95 C301.0 159.0 301.0 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.0 231.0 159.0 159.0 159.0 95 Q159.0 75 179.0 75 Z"><animate attributeName="d" dur="4.2s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M179.0 75 L281.0 75 Q301.0 75 301.0 95 C301.0 159.0 301.0 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.0 231.0 159.0 159.0 159.0 95 Q159.0 75 179.0 75 Z;M179.0 78 L281.0 78 Q301.0 78 301.0 98 C302.6 160.9 302.6 232.1 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C157.4 232.1 157.4 160.9 159.0 98 Q159.0 78 179.0 78 Z;M179.0 75 L281.0 75 Q301.0 75 301.0 95 C301.0 159.0 301.0 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.0 231.0 159.0 159.0 159.0 95 Q159.0 75 179.0 75 Z;M179.0 72 L281.0 72 Q301.0 72 301.0 92 C300.2 157.1 300.2 230.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.8 230.0 159.8 157.1 159.0 92 Q159.0 72 179.0 72 Z;M179.0 75 L281.0 75 Q301.0 75 301.0 95 C301.0 159.0 301.0 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C159.0 231.0 159.0 159.0 159.0 95 Q159.0 75 179.0 75 Z"></animate></path>
@@ -152,7 +206,7 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
 <div style="font-size: 13px; font-weight: 600; color: #1d1d1f">Comportamento planejado no site</div>
-<div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Parado: respira, balança os braços e pisca.</div>
+<div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Parado: respira, pisca e de tempos em tempos faz joinha, sinal de 2, acena ou aponta.</div>
 <div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Mouse por perto: olhos seguem o cursor e as sobrancelhas sobem.</div>
 <div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Clique: acena, diz "oi" e abre o chat com a IA.</div>
 <div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Cliente vendo um iPhone: pula animado com uma dica.</div>
@@ -164,10 +218,18 @@ body{margin:0;font-family:Inter,system-ui,sans-serif}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { act: 'idle', hover: false, px: 0, py: 0 };
-    this.timer = null;
+    this.state = { act: 'idle', hover: false, px: 0, py: 0, r: 'rest', l: 'rest' };
+    this.timer = null; this.cyc = null; this.k = 0;
   }
-  componentWillUnmount() { clearTimeout(this.timer); }
+  componentDidMount() {
+    const seq = [['joia','rest'],['rest','olha'],['dois','rest'],['oi','rest'],['joia','olha'],['dois','rest']];
+    const tick = () => {
+      if (this.state.r === 'rest' && this.state.l === 'rest') { const [r, l] = seq[this.k++ % seq.length]; this.setState({ r, l }); this.cyc = setTimeout(tick, 2600); }
+      else { this.setState({ r: 'rest', l: 'rest' }); this.cyc = setTimeout(tick, 3400); }
+    };
+    this.cyc = setTimeout(tick, 1800);
+  }
+  componentWillUnmount() { clearTimeout(this.timer); clearTimeout(this.cyc); }
   play(act, ms) {
     clearTimeout(this.timer);
     this.setState({ act: 'idle' }, () => {
@@ -181,13 +243,16 @@ class Component extends DCLogic {
     const { act, hover, px, py } = this.state;
     const happy = act !== 'idle' || hover;
     const bubbles = { wave: 'Oi! Bora achar seu próximo iPhone?', jump: 'Esse aqui tá com tudo!', party: 'Fechou! Te espero no WhatsApp.' };
+    const forced = { wave: ['oi', 'rest'], jump: ['dois', 'rest'], party: ['joia', 'olha'] }[act];
+    const r = forced ? forced[0] : this.state.r, l = forced ? forced[1] : this.state.l;
     return {
+      rRest: r === 'rest', rJoia: r === 'joia', rDois: r === 'dois', rOi: r === 'oi', lRest: l === 'rest', lOlha: l === 'olha',
       corpo: this.props.corpo ?? '#d8402f',
       tenis: this.props.tenis ?? '#d8402f',
       charClass: act === 'jump' ? 'jump' : act === 'party' ? 'party' : '',
       shadowClass: act === 'jump' ? 'jump' : '',
-      armRClass: act === 'wave' ? 'wave' : act === 'party' ? 'party' : '',
-      armLClass: act === 'party' ? 'party' : '',
+      armRClass: r === 'oi' ? 'wave' : '',
+      armLClass: '',
       browsClass: happy ? 'up' : '',
       bigSmile: happy,
       smallSmile: !happy,
