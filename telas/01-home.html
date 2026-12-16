@@ -92,20 +92,21 @@ nav.on-dark .pill{background:#f5f5f7;color:var(--ink)}
 .hx-c1 .lead{font-size:clamp(17px,1.5vw,20px);color:rgba(245,245,247,.78);max-width:34ch;margin-top:22px}
 .hx .cta{display:flex;gap:22px;align-items:center;margin-top:30px;flex-wrap:wrap}
 .trust{display:flex;gap:10px;margin-top:34px;flex-wrap:wrap}
-.trust div{position:relative;isolation:isolate;display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(255,255,255,.9);line-height:1.25;padding:10px 16px 10px 12px;border-radius:980px;
- --mx:30%;--my:0%;
- background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(255,255,255,.08));
- -webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.08);backdrop-filter:blur(18px) saturate(190%) brightness(1.08);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 18px rgba(255,255,255,.06),0 10px 30px -12px rgba(0,0,0,.6);
- text-shadow:0 1px 2px rgba(0,0,0,.25)}
-/* aro de luz: borda em degradê, mais forte no topo, como o Liquid Glass */
-.trust div::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:-1;
- background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.12) 35%,rgba(255,255,255,.04) 60%,rgba(255,255,255,.35));
+.trust div{position:relative;isolation:isolate;display:flex;align-items:center;gap:9px;font-size:13px;color:rgba(255,255,255,.92);line-height:1.25;padding:10px 16px 10px 12px;border-radius:980px;
+ --mx:30%;--my:20%;--ang:135deg;
+ background:radial-gradient(140px 70px at var(--mx) var(--my),rgba(255,255,255,.16),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+ -webkit-backdrop-filter:blur(3px) saturate(185%) brightness(1.12) contrast(1.05);backdrop-filter:blur(3px) saturate(185%) brightness(1.12) contrast(1.05);
+ box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5),inset 0 1px 3px rgba(255,255,255,.25),inset 0 -2px 6px rgba(0,0,0,.18),0 1px 4px rgba(0,0,0,.35),0 14px 40px -10px rgba(0,0,0,.5);
+ text-shadow:0 1px 2px rgba(0,0,0,.35);transition:box-shadow .3s}
+/* Sem a refração SVG (Safari/Firefox), o vidro fica mais fosco para continuar legível */
+html:not(.lg-svg) .trust div{-webkit-backdrop-filter:blur(14px) saturate(180%) brightness(1.1);backdrop-filter:blur(14px) saturate(180%) brightness(1.1)}
+/* duas bordas de luz (screen + overlay), o ângulo gira com o cursor */
+.trust div::before,.trust div::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-/* reflexo especular que acompanha o cursor */
-.trust div::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
- background:radial-gradient(120px 60px at var(--mx) var(--my),rgba(255,255,255,.28),transparent 70%);mix-blend-mode:screen;transition:opacity .4s}
-@media(prefers-reduced-transparency:reduce){.trust div{background:rgba(36,36,38,.92);-webkit-backdrop-filter:none;backdrop-filter:none}.trust div::after{display:none}}
+.trust div::before{mix-blend-mode:screen;opacity:.35;background:linear-gradient(var(--ang),rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 33%,rgba(255,255,255,.6) 66%,rgba(255,255,255,0) 100%)}
+.trust div::after{mix-blend-mode:overlay;background:linear-gradient(var(--ang),rgba(255,255,255,0) 0%,rgba(255,255,255,.4) 33%,rgba(255,255,255,.75) 66%,rgba(255,255,255,0) 100%)}
+.trust div>*{position:relative}
+@media(prefers-reduced-transparency:reduce){.trust div,html:not(.lg-svg) .trust div{background:rgba(36,36,38,.92);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .trust svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;flex:none}
 .trust b{color:#fff;font-weight:600}
 .hx-scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(245,245,247,.6)}
@@ -121,8 +122,10 @@ html.anim .hx-gate{display:block}
  .hx-c{padding-top:78px}
  .hx-c1 .lead{font-size:16px;margin-top:16px}
  .hx-c1 .cta{margin-top:22px;gap:10px 20px}
- .trust{flex-wrap:nowrap;flex-shrink:0;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--pad)*-1);padding:6px var(--pad) 10px;margin-top:18px}
- .trust div{flex:none}
+ .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex-shrink:0;margin-top:22px}
+ .trust div{flex-direction:column;justify-content:center;text-align:center;gap:6px;padding:12px 6px 11px;border-radius:20px;font-size:12px;line-height:1.2}
+ .trust div b{display:block;font-size:13px}
+ .trust svg{width:20px;height:20px}
  .hx-win{-webkit-mask-size:88vw auto;mask-size:88vw auto}
  .hx-tag{flex-direction:column;align-items:center;gap:8px;font-size:11px;bottom:14%}
 }
@@ -133,7 +136,8 @@ html.anim .hx-gate{display:block}
  .hx-c1 .lead{font-size:15px;margin-top:12px;line-height:1.45}
  .hx-c1 .cta{margin-top:16px}
  .hx-c1 .cta .pill{padding-block:12px}
- .trust{margin-top:12px}
+ .trust{margin-top:14px}
+ .trust div{padding:9px 4px 8px}
 }
 
 /* vitrine por modelo */
@@ -993,10 +997,37 @@ marquee($('mq1'),1);marquee($('mq2'),-1);
 /* fichas: pausa a rolagem da página enquanto abertas */
 /* Sem mexer no overflow do <html>: tirar a barra de rolagem muda a largura da página,
    dispara resize e o ScrollTrigger recalcula todos os pins (era isso que travava). */
-/* vidro: o reflexo segue o mouse */
-document.querySelectorAll('.trust>div').forEach(el=>{el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=el.getBoundingClientRect();
- el.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');el.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%')});
- el.addEventListener('pointerleave',()=>{el.style.setProperty('--mx','30%');el.style.setProperty('--my','0%')})});
+/* Vidro estilo Liquid Glass: mapa de deslocamento gerado por código (refração nas bordas)
+   aplicado via backdrop-filter:url() no Chromium; nos outros navegadores fica o vidro fosco. */
+(function(){
+ const chips=[...document.querySelectorAll('.trust>div')];if(!chips.length)return;
+ const ua=navigator.userAgent,canSVG=/Chrome\/|Chromium\//.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua)&&!reduce&&!matchMedia('(prefers-reduced-transparency: reduce)').matches;
+ const NS='http://www.w3.org/2000/svg';let svg;
+ function sdf(px,py,hw,hh,r){const qx=Math.abs(px)-hw+r,qy=Math.abs(py)-hh+r;return Math.min(Math.max(qx,qy),0)+Math.hypot(Math.max(qx,0),Math.max(qy,0))-r}
+ function build(el,k){const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(!w||!h)return;
+  if(el._lg===w+'x'+h)return;el._lg=w+'x'+h;
+  const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2),band=Math.min(16,h*.42),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(w,h),d=img.data,M=band*.9;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const px=x+.5-w/2,py=y+.5-h/2,dist=sdf(px,py,w/2,h/2,r);
+   let dx=0,dy=0;if(dist<0&&-dist<band){const nx=sdf(px+1,py,w/2,h/2,r)-sdf(px-1,py,w/2,h/2,r),ny=sdf(px,py+1,w/2,h/2,r)-sdf(px,py-1,w/2,h/2,r),l=Math.hypot(nx,ny)||1;
+    const t=1+dist/band,e=t*t*(3-2*t);dx=-nx/l*e*M;dy=-ny/l*e*M}
+   const i=(y*w+x)*4;d[i]=128+dx/M*127;d[i+1]=128+dy/M*127;d[i+2]=128;d[i+3]=255}
+  ctx.putImageData(img,0,0);
+  let f=svg.querySelector('#lg'+k);if(!f){f=document.createElementNS(NS,'filter');f.id='lg'+k;f.setAttribute('color-interpolation-filters','sRGB');f.setAttribute('filterUnits','userSpaceOnUse');
+   f.innerHTML='<feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>';svg.appendChild(f)}
+  ['x','y'].forEach(a=>f.setAttribute(a,0));f.setAttribute('width',w);f.setAttribute('height',h);
+  const im=f.querySelector('feImage');im.setAttribute('width',w);im.setAttribute('height',h);im.setAttribute('href',cv.toDataURL());
+  f.querySelector('feDisplacementMap').setAttribute('scale',M*2);
+  const v=`url(#lg${k}) blur(1.2px) saturate(185%) brightness(1.12) contrast(1.05)`;el.style.backdropFilter=v;el.style.webkitBackdropFilter=v}
+ if(canSVG){svg=document.createElementNS(NS,'svg');svg.setAttribute('width',0);svg.setAttribute('height',0);svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0';document.body.appendChild(svg);
+  document.documentElement.classList.add('lg-svg');
+  const run=()=>chips.forEach(build);run();addEventListener('resize',()=>{clearTimeout(run.t);run.t=setTimeout(run,150)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run)}
+ // luz: o reflexo e o ângulo das bordas acompanham o cursor
+ chips.forEach(el=>{el.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%');el.style.setProperty('--ang',(135+(x-.5)*60)+'deg')});
+  el.addEventListener('pointerleave',()=>{['--mx','--my','--ang'].forEach(p=>el.style.removeProperty(p))})});
+})();
 ['doc','spec'].forEach(id=>{const d=$(id);new MutationObserver(()=>{const o=d.open;dlgOpen=Math.max(0,dlgOpen+(o?1:-1));
  if(lenis)o?lenis.stop():lenis.start();else document.body.style.overflow=o?'hidden':''}).observe(d,{attributes:true,attributeFilter:['open']})});
 
