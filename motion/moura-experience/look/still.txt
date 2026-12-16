@@ -1,0 +1,2 @@
+# stretches >= 0.60s with no picture change (start end duration)
+3.800	4.833	1.03

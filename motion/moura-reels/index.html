@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Moura Experience: Reels</title>
+<meta name="viewport" content="width=1080, height=1920">
+<link rel="stylesheet" href="./runtime/fonts.css">
+<style>
+/* ACCENT = Moura (o azul do logo, clareado para ler sobre foto). Um só significado: "é com a Moura". */
+:root{--accent:#6E9BFF;--navy:#0c2463;--font:"Inter",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#main{position:absolute;inset:0;overflow:hidden;background:#000;color:#fff;font-family:var(--font);font-weight:700}
+.scene{position:absolute;inset:0;overflow:hidden}
+.cam{position:absolute;inset:0}
+.ph{position:absolute;top:0;height:1920px;width:auto}
+.vig{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 30%,rgba(0,0,0,.05) 50%,rgba(0,0,0,.6) 85%)}
+/* legendas = a fala do locutor, palavra por palavra */
+.cap{position:absolute;left:0;width:1080px;text-align:center;white-space:pre;font-size:112px;line-height:122px;letter-spacing:-3.5px;text-shadow:0 6px 40px rgba(0,0,0,.55)}
+.cap.s{font-size:88px;line-height:100px;letter-spacing:-2.5px}
+.stage{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 30%,rgba(28,64,170,.45),transparent 70%),radial-gradient(80% 40% at 50% 100%,rgba(12,36,99,.5),transparent 70%),#000}
+.prod{position:absolute;left:50%;top:300px;width:1040px;margin-left:-520px}
+/* seletor de parcelas */
+.wheelbox{position:absolute;left:90px;top:620px;width:900px;height:700px;border-radius:64px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),0 60px 120px -30px rgba(0,0,0,.8);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.band{position:absolute;left:40px;right:40px;top:280px;height:140px;border-radius:30px;background:rgba(110,155,255,.16);box-shadow:inset 0 0 0 2px rgba(110,155,255,.55)}
+#rows{position:absolute;left:0;width:900px;top:0}
+#rows div{height:140px;line-height:140px;text-align:center;font-size:110px;font-weight:700;letter-spacing:-3px;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.9)}
+.blurbg{position:absolute;inset:-60px;background:url(./assets/a-17p-camera.jpg) 30% 0/cover;filter:blur(26px) brightness(.45) saturate(1.1)}
+/* fecho */
+.avatar{position:absolute;left:50%;top:620px;width:360px;height:360px;margin-left:-180px;border-radius:50%;padding:12px;
+  background:conic-gradient(from 200deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)}
+.avatar i{display:block;width:100%;height:100%;border-radius:50%;background:#000;padding:8px}
+.avatar img{display:block;width:100%;height:100%;border-radius:50%}
+.handle{position:absolute;left:0;width:1080px;top:1040px;text-align:center;white-space:pre;font-size:76px;line-height:90px;letter-spacing:-2px}
+.handle svg{width:56px;height:56px;vertical-align:-8px;margin-left:10px}
+.sub{position:absolute;left:0;width:1080px;top:1150px;text-align:center;white-space:pre;font-size:46px;line-height:56px;font-weight:500;color:rgba(255,255,255,.72)}
+.cta{position:absolute;left:0;width:1080px;top:1300px;text-align:center;white-space:pre;font-size:96px;line-height:110px;letter-spacing:-3px}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.08;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2' seed='5'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+</style>
+</head>
+<body>
+<div id="main">
+
+  <!-- 1 HOOK: ele e o iPhone velho -->
+  <section id="s1" class="scene">
+    <div id="cam1" class="cam"><img class="ph" src="./assets/selfie.jpg" style="left:-880px" alt=""><div class="vig"></div></div>
+    <div class="cap" id="c1" style="top:1180px">Seu iPhone tá
+pedindo pra se
+aposentar?</div>
+  </section>
+
+  <!-- 2 TURN: entra na troca -->
+  <section id="s2" class="scene" style="visibility:hidden">
+    <div class="stage"></div>
+    <div id="cam2" class="cam">
+      <img class="prod" id="old" src="./assets/a-11p-traseira.jpg" alt="">
+      <img class="prod" id="neo" src="./assets/a-17p-laranja.jpg" alt="">
+    </div>
+    <div class="cap s" id="c2a" style="top:1420px">Traz ele pra Moura:</div>
+    <div class="cap" id="c2b" style="top:1400px">ele entra na troca.</div>
+  </section>
+
+  <!-- 3 PROOF: 18x -->
+  <section id="s3" class="scene" style="visibility:hidden">
+    <div class="blurbg"></div>
+    <div class="cap s" id="c3a" style="top:430px">Parcela em até</div>
+    <div class="wheelbox"><div class="band"></div><div id="rows"><div>1x</div><div>2x</div><div>3x</div><div>4x</div><div>5x</div><div>6x</div><div>8x</div><div>10x</div><div>12x</div><div>15x</div><div id="r18">18x</div><div>&nbsp;</div><div>&nbsp;</div></div></div>
+    <div class="cap s" id="c3b" style="top:1400px">no cartão.</div>
+    <div class="grain"></div>
+  </section>
+
+  <!-- 4 PROOF: garantia -->
+  <section id="s4" class="scene" style="visibility:hidden">
+    <div id="cam4" class="cam"><img class="ph" src="./assets/videochamada.jpg" style="left:-1000px" alt=""><div class="vig"></div></div>
+    <div class="cap" id="c4" style="top:1180px">Seminovo com
+1 ano de
+garantia.</div>
+  </section>
+
+  <!-- 5 PROOF: entrega -->
+  <section id="s5" class="scene" style="visibility:hidden">
+    <div id="cam5" class="cam"><img class="ph" src="./assets/ligacao.jpg" style="left:-1560px" alt=""><div class="vig"></div></div>
+    <div class="cap" id="c5" style="top:1240px">Entrega em
+todo o RJ.</div>
+  </section>
+
+  <!-- 6 CTA -->
+  <section id="s6" class="scene" style="visibility:hidden">
+    <div class="stage"></div>
+    <div id="cam6" class="cam">
+      <div class="avatar" id="av"><i><img src="./assets/logo.png" alt=""></i></div>
+      <div class="handle" id="hd">moura.experience<svg viewBox="0 0 40 40"><path fill="#3897f0" d="M20 1l4.6 3.4 5.7-.3 1.8 5.4 4.7 3.3-1.7 5.5 1.7 5.5-4.7 3.3-1.8 5.4-5.7-.3L20 39l-4.6-3.4-5.7.3-1.8-5.4L3.2 27.2l1.7-5.5-1.7-5.5 4.7-3.3 1.8-5.4 5.7.3z"/><path d="M13 20.5l4.6 4.6L27.5 15" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    </div>
+    <div class="cta" id="ct" style="top:1220px">Chama no direct.</div>
+    <div class="grain"></div>
+  </section>
+
+</div>
+<script src="./runtime/vendor/gsap.min.js"></script>
+<script src="./runtime/motion.js"></script>
+<script>
+const M = Motion.film({ fps: 30, duration: 22.5, width: 1080, height: 1920, clock: 'smooth' });
+const A = '#6E9BFF';
+
+/* 1 HOOK 0-96 */
+M.camera('#cam1', [[0, { scale: 1.0 }], [84, { scale: 1.14 }]], { origin: '540px 820px', ease: 'glide' });
+M.words('#c1', { at: 6, mech: 'rise', dist: 60, gaps: [4, 4, 5, 4, 4, 9], accent: { color: A, frames: 30, word: -1 }, words: (i) => i === 5 ? { dist: 120, scale: 1.25 } : null });
+M.exit('#c1', { at: 82, frames: 8, to: { y: -50, blur: 8 }, hide: true });
+const w1 = M.wrap('#cam1');
+M.dive(w1, { at: 86, frames: 10, perStep: 1.2, origin: [420, 780] });
+
+/* 2 TURN 96-216: o velho sai, o novo entra */
+M.cut(96, { hide: ['#s1'], show: ['#s2'] });
+M.enter('#old', { at: 96, frames: 12, ease: 'softLand', from: { scale: 1.5, blur: 10 } });
+M.drift('#cam2', { prop: 'scale', from: 1, to: 1.04, start: 96, end: 216 });
+M.words('#c2a', { at: 100, mech: 'rise', dist: 50, gaps: [4, 4, 4], accent: { color: A, frames: 24, word: -1 } });
+M.exit('#c2a', { at: 146, frames: 6, to: { y: -40 }, hide: true });
+M.exit('#old', { at: 148, frames: 9, ease: 'accelExit', to: { x: -1100, rotation: -10, blur: 10 }, smear: true, hide: true });
+M.enter('#neo', { at: 152, frames: 14, ease: 'softLand', from: { x: 1100, rotation: 8 }, smear: { axis: 'x', px: 50, frames: 4 } });
+M.words('#c2b', { at: 156, mech: 'rise', dist: 50, gaps: [4, 4, 5], accent: { color: A, frames: 30, word: -1 } });
+
+/* 3 PROOF 216-330: o seletor gira até 18x */
+M.cut(216, { hide: ['#s2'], show: ['#s3'] });
+M.words('#c3a', { at: 218, mech: 'rise', dist: 50, gaps: [4, 4] });
+M.kf('#rows', 'y', [[216, 280], [228, 120, 'softLand'], [252, -560, 'softInOut'], [268, -1120, 'crashIn']]);
+M.kf('#r18', 'color', [[268, 'rgba(255,255,255,.9)'], [272, A]]);
+M.kf('#r18', 'scale', [[266, 1], [272, 1.12, 'softLand'], [290, 1, 'softLand']]);
+M.mark(268, 'press', '18x');
+M.words('#c3b', { at: 276, mech: 'rise', dist: 50, gaps: [5] });
+
+/* 4 PROOF 330-450: garantia */
+M.cut(330, { hide: ['#s3'], show: ['#s4'] });
+M.camera('#cam4', [[330, { scale: 1.12, x: 30 }], [450, { scale: 1.0, x: 0 }]], { origin: '560px 700px', ease: 'glide' });
+M.words('#c4', { at: 334, mech: 'rise', dist: 60, gaps: [4, 6, 4, 3, 5], accent: { color: A, frames: 40, word: [2, 3] } });
+M.exit('#c4', { at: 440, frames: 8, to: { y: -40, blur: 8 }, hide: true });
+
+/* 5 PROOF 450-560: entrega */
+M.cut(450, { hide: ['#s4'], show: ['#s5'] });
+M.whip('#cam5', { at: 450, dx: 220, dy: 0, frames: 8, smearPx: 40 });
+M.drift('#s5', { prop: 'scale', from: 1.1, to: 1.03, start: 450, end: 560 });
+M.words('#c5', { at: 456, mech: 'rise', dist: 60, gaps: [4, 6, 4], accent: { color: A, frames: 36, word: -1 } });
+
+/* 6 CTA 560-720 */
+M.cut(560, { hide: ['#s5'], show: ['#s6'] });
+M.enter('#av', { at: 566, frames: 18, ease: 'snapSettle', from: { scale: 3.4, blur: 14 } });
+M.words('#hd', { at: 588, mech: 'focus', gaps: [4] });
+M.words('#ct', { at: 626, mech: 'rise', dist: 60, gaps: [4, 5], accent: { color: A, frames: 30, word: -1 } });
+M.drift('#cam6', { prop: 'scale', from: 1, to: .93, start: 584, end: 675 });
+
+window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 24 }); });
+</script>
+</body>
+</html>

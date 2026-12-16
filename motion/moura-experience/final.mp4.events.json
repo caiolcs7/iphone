@@ -1,0 +1,386 @@
+[
+ {
+  "t": 0,
+  "frame": 0,
+  "type": "show",
+  "label": "#mA"
+ },
+ {
+  "t": 0,
+  "frame": 0,
+  "type": "show",
+  "label": "#mC"
+ },
+ {
+  "t": 0.6,
+  "frame": 18,
+  "type": "enter",
+  "label": "Fecha"
+ },
+ {
+  "t": 0.6,
+  "frame": 18,
+  "type": "word",
+  "label": "Fecha"
+ },
+ {
+  "t": 0.7667,
+  "frame": 23,
+  "type": "enter",
+  "label": "às"
+ },
+ {
+  "t": 0.7667,
+  "frame": 23,
+  "type": "word",
+  "label": "às"
+ },
+ {
+  "t": 0.9333,
+  "frame": 28,
+  "type": "enter",
+  "label": "18h."
+ },
+ {
+  "t": 0.9333,
+  "frame": 28,
+  "type": "word",
+  "label": "18h."
+ },
+ {
+  "t": 2.0667,
+  "frame": 62,
+  "type": "show",
+  "label": "#mB"
+ },
+ {
+  "t": 2.0667,
+  "frame": 62,
+  "type": "enter",
+  "label": "#mB"
+ },
+ {
+  "t": 2.8,
+  "frame": 84,
+  "type": "exit",
+  "label": "#l1"
+ },
+ {
+  "t": 3.2,
+  "frame": 96,
+  "type": "snap",
+  "label": "#cam1"
+ },
+ {
+  "t": 3.3333,
+  "frame": 100,
+  "type": "enter",
+  "label": "Dá"
+ },
+ {
+  "t": 3.3333,
+  "frame": 100,
+  "type": "word",
+  "label": "Dá"
+ },
+ {
+  "t": 3.5333,
+  "frame": 106,
+  "type": "enter",
+  "label": "tempo."
+ },
+ {
+  "t": 3.5333,
+  "frame": 106,
+  "type": "word",
+  "label": "tempo."
+ },
+ {
+  "t": 4.6667,
+  "frame": 140,
+  "type": "exit",
+  "label": "#l2"
+ },
+ {
+  "t": 4.9333,
+  "frame": 148,
+  "type": "dive",
+  "label": ".mwrap"
+ },
+ {
+  "t": 5.3333,
+  "frame": 160,
+  "type": "cut",
+  "label": "hide #s1 show #s2"
+ },
+ {
+  "t": 5.3333,
+  "frame": 160,
+  "type": "snap",
+  "label": "#cam2"
+ },
+ {
+  "t": 9.9333,
+  "frame": 298,
+  "type": "enter",
+  "label": "#pin"
+ },
+ {
+  "t": 10.5333,
+  "frame": 316,
+  "type": "enter",
+  "label": "Rua"
+ },
+ {
+  "t": 10.5333,
+  "frame": 316,
+  "type": "word",
+  "label": "Rua"
+ },
+ {
+  "t": 10.6667,
+  "frame": 320,
+  "type": "enter",
+  "label": "Paulo"
+ },
+ {
+  "t": 10.6667,
+  "frame": 320,
+  "type": "word",
+  "label": "Paulo"
+ },
+ {
+  "t": 10.8,
+  "frame": 324,
+  "type": "enter",
+  "label": "de"
+ },
+ {
+  "t": 10.8,
+  "frame": 324,
+  "type": "word",
+  "label": "de"
+ },
+ {
+  "t": 10.9333,
+  "frame": 328,
+  "type": "enter",
+  "label": "Frontin,"
+ },
+ {
+  "t": 10.9333,
+  "frame": 328,
+  "type": "word",
+  "label": "Frontin,"
+ },
+ {
+  "t": 11.1333,
+  "frame": 334,
+  "type": "enter",
+  "label": "259"
+ },
+ {
+  "t": 11.1333,
+  "frame": 334,
+  "type": "word",
+  "label": "259"
+ },
+ {
+  "t": 12.8,
+  "frame": 384,
+  "type": "dive",
+  "label": ".mwrap"
+ },
+ {
+  "t": 13.2,
+  "frame": 396,
+  "type": "cut",
+  "label": "hide #s2 show #s3"
+ },
+ {
+  "t": 15.4,
+  "frame": 462,
+  "type": "cut",
+  "label": "hide #s3 show #s4"
+ },
+ {
+  "t": 15.4,
+  "frame": 462,
+  "type": "whip",
+  "label": "#cam4"
+ },
+ {
+  "t": 16.8667,
+  "frame": 506,
+  "type": "cut",
+  "label": "hide #s4 show #s5"
+ },
+ {
+  "t": 17.2,
+  "frame": 516,
+  "type": "enter",
+  "label": "Passa"
+ },
+ {
+  "t": 17.2,
+  "frame": 516,
+  "type": "word",
+  "label": "Passa"
+ },
+ {
+  "t": 17.3333,
+  "frame": 520,
+  "type": "enter",
+  "label": "aqui"
+ },
+ {
+  "t": 17.3333,
+  "frame": 520,
+  "type": "word",
+  "label": "aqui"
+ },
+ {
+  "t": 17.4667,
+  "frame": 524,
+  "type": "enter",
+  "label": "antes"
+ },
+ {
+  "t": 17.4667,
+  "frame": 524,
+  "type": "word",
+  "label": "antes"
+ },
+ {
+  "t": 17.6,
+  "frame": 528,
+  "type": "enter",
+  "label": "das"
+ },
+ {
+  "t": 17.6,
+  "frame": 528,
+  "type": "word",
+  "label": "das"
+ },
+ {
+  "t": 17.7667,
+  "frame": 533,
+  "type": "enter",
+  "label": "18h."
+ },
+ {
+  "t": 17.7667,
+  "frame": 533,
+  "type": "word",
+  "label": "18h."
+ },
+ {
+  "t": 19,
+  "frame": 570,
+  "type": "cut",
+  "label": "hide #s5 show #s6"
+ },
+ {
+  "t": 19.2667,
+  "frame": 578,
+  "type": "enter",
+  "label": "#wm"
+ },
+ {
+  "t": 20.1333,
+  "frame": 604,
+  "type": "enter",
+  "label": "Rua"
+ },
+ {
+  "t": 20.1333,
+  "frame": 604,
+  "type": "word",
+  "label": "Rua"
+ },
+ {
+  "t": 20.2333,
+  "frame": 607,
+  "type": "enter",
+  "label": "Paulo"
+ },
+ {
+  "t": 20.2333,
+  "frame": 607,
+  "type": "word",
+  "label": "Paulo"
+ },
+ {
+  "t": 20.3333,
+  "frame": 610,
+  "type": "enter",
+  "label": "de"
+ },
+ {
+  "t": 20.3333,
+  "frame": 610,
+  "type": "word",
+  "label": "de"
+ },
+ {
+  "t": 20.4333,
+  "frame": 613,
+  "type": "enter",
+  "label": "Frontin,"
+ },
+ {
+  "t": 20.4333,
+  "frame": 613,
+  "type": "word",
+  "label": "Frontin,"
+ },
+ {
+  "t": 20.5333,
+  "frame": 616,
+  "type": "enter",
+  "label": "259"
+ },
+ {
+  "t": 20.5333,
+  "frame": 616,
+  "type": "word",
+  "label": "259"
+ },
+ {
+  "t": 20.5333,
+  "frame": 616,
+  "type": "show",
+  "label": "#mD"
+ },
+ {
+  "t": 20.5333,
+  "frame": 616,
+  "type": "enter",
+  "label": "#mD"
+ },
+ {
+  "t": 20.6333,
+  "frame": 619,
+  "type": "enter",
+  "label": "·"
+ },
+ {
+  "t": 20.6333,
+  "frame": 619,
+  "type": "word",
+  "label": "·"
+ },
+ {
+  "t": 20.7333,
+  "frame": 622,
+  "type": "enter",
+  "label": "Itaguaí"
+ },
+ {
+  "t": 20.7333,
+  "frame": 622,
+  "type": "word",
+  "label": "Itaguaí"
+ }
+]
