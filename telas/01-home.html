@@ -1152,6 +1152,7 @@ Sobre outras lojas ou concorrentes (qualquer outra loja de celular, de ${LOJA.ci
 Seu jeito: você é o vendedor mais carismático da loja. Animado, caloroso, fala como gente (\"olha só\", \"boa escolha!\", \"te entendo\"), com no máximo 1 emoji por mensagem. Entusiasmado, mas honesto: nunca empurra o mais caro, recomenda o que faz sentido pra pessoa.
 
 Regras:
+- Em comparação de modelos (ex.: 17 vs 18), fale só de especificações técnicas (tela, chip, câmeras, autonomia, recursos) e, no máximo, do preço no site. NÃO fale de saúde da bateria, condição de seminovo, garantia ou estoque, a menos que o cliente pergunte disso.
 - Modelo é exatamente o que o cliente escreveu: "iPhone 17" é o 17 comum, NÃO o 17 Pro; "16" não é "16 Pro". Nunca acrescente Pro/Max/Plus por conta própria. Se o modelo não está no catálogo, diga que não temos ele agora.
 - Respostas CURTAS: 1 a 3 frases (até uns 45 palavras). Vá direto ao ponto. Nada de textão, nada de listas longas.
 - Texto simples: sem markdown, sem asteriscos, sem títulos.
@@ -1187,7 +1188,7 @@ ${pol}`;return KB}
  function compare(ids){ids=ids.filter(id=>P.some(p=>p.id===id)).slice(0,2);if(ids.length<2)return;
   const ps=ids.map(id=>P.find(p=>p.id===id)),sp=(p,k)=>{const r=p.sp.find(([a])=>a.toLowerCase().startsWith(k));return r?r[1]:'—'};
   const short=t=>t.replace(/Super Retina XDR OLED,?\s*/,'').replace(/ de reprodução de vídeo/,'').replace(/^até /,'até ');
-  const rows=[['Condição',p=>p.c==='lacrado'?'Lacrado':'Seminovo'],['A partir de',p=>brl(p.gb[0][1])+' Pix'],['Tela',p=>short(sp(p,'tela'))],['Chip',p=>sp(p,'chip')],['Câmeras',p=>sp(p,'câmera')],['Bateria',p=>short(sp(p,'bateria'))],['Saúde bateria',p=>p.cores[0][3]?p.cores[0][3]+'%':'nova']];
+  const rows=[['Preço no site',p=>'a partir de '+brl(p.gb[0][1])+' Pix'],['Tela',p=>short(sp(p,'tela'))],['Chip',p=>sp(p,'chip')],['Câmeras',p=>sp(p,'câmera')],['Autonomia',p=>short(sp(p,'bateria'))]];
   const w=document.createElement('div');w.className='ai-cmp';const t=document.createElement('table');
   const hr=t.insertRow();hr.insertCell().textContent='';ps.forEach(p=>{const c=document.createElement('th');const im=new Image();im.src=tm(p.g[0]);im.alt='';c.append(im,document.createTextNode(p.n));hr.append(c)});
   rows.forEach(([k,fn])=>{const r=t.insertRow();const h=document.createElement('th');h.scope='row';h.textContent=k;r.append(h);ps.forEach(p=>{r.insertCell().textContent=fn(p)})});
