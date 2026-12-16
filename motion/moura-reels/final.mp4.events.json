@@ -1,512 +1,536 @@
 [
  {
-  "t": 0.2,
-  "frame": 6,
+  "t": 0.1333,
+  "frame": 4,
   "type": "enter",
   "label": "Seu"
  },
  {
-  "t": 0.2,
-  "frame": 6,
+  "t": 0.1333,
+  "frame": 4,
   "type": "word",
   "label": "Seu"
  },
  {
-  "t": 0.3333,
-  "frame": 10,
+  "t": 0.2667,
+  "frame": 8,
   "type": "enter",
   "label": "iPhone"
  },
  {
-  "t": 0.3333,
-  "frame": 10,
+  "t": 0.2667,
+  "frame": 8,
   "type": "word",
   "label": "iPhone"
  },
  {
-  "t": 0.4667,
-  "frame": 14,
+  "t": 0.4,
+  "frame": 12,
   "type": "enter",
   "label": "tá"
  },
  {
-  "t": 0.4667,
-  "frame": 14,
+  "t": 0.4,
+  "frame": 12,
   "type": "word",
   "label": "tá"
  },
  {
-  "t": 0.6333,
-  "frame": 19,
+  "t": 0.6667,
+  "frame": 20,
   "type": "enter",
   "label": "pedindo"
  },
  {
-  "t": 0.6333,
-  "frame": 19,
+  "t": 0.6667,
+  "frame": 20,
   "type": "word",
   "label": "pedindo"
  },
  {
-  "t": 0.7667,
-  "frame": 23,
+  "t": 1.0667,
+  "frame": 32,
   "type": "enter",
-  "label": "pra"
+  "label": "arrego?"
  },
  {
-  "t": 0.7667,
-  "frame": 23,
+  "t": 1.0667,
+  "frame": 32,
   "type": "word",
-  "label": "pra"
+  "label": "arrego?"
  },
  {
-  "t": 0.9,
-  "frame": 27,
-  "type": "enter",
-  "label": "se"
+  "t": 2.2,
+  "frame": 66,
+  "type": "cut",
+  "label": "hide #s1 show #f1"
  },
  {
-  "t": 0.9,
-  "frame": 27,
-  "type": "word",
-  "label": "se"
+  "t": 2.2,
+  "frame": 66,
+  "type": "snap",
+  "label": "#f1"
  },
  {
-  "t": 1.2,
-  "frame": 36,
-  "type": "enter",
-  "label": "aposentar?"
+  "t": 2.4667,
+  "frame": 74,
+  "type": "cut",
+  "label": "hide #f1 show #f2"
  },
  {
-  "t": 1.2,
-  "frame": 36,
-  "type": "word",
-  "label": "aposentar?"
+  "t": 2.4667,
+  "frame": 74,
+  "type": "snap",
+  "label": "#f2"
  },
  {
   "t": 2.7333,
   "frame": 82,
-  "type": "exit",
-  "label": "#c1"
- },
- {
-  "t": 2.8667,
-  "frame": 86,
-  "type": "dive",
-  "label": ".mwrap"
- },
- {
-  "t": 3.2,
-  "frame": 96,
   "type": "cut",
-  "label": "hide #s1 show #s2"
+  "label": "hide #f2 show #f3"
  },
  {
-  "t": 3.2,
-  "frame": 96,
+  "t": 2.7333,
+  "frame": 82,
+  "type": "snap",
+  "label": "#f3"
+ },
+ {
+  "t": 3,
+  "frame": 90,
+  "type": "cut",
+  "label": "hide #f3 show #s2"
+ },
+ {
+  "t": 3,
+  "frame": 90,
   "type": "enter",
   "label": "#old"
  },
  {
-  "t": 3.3333,
-  "frame": 100,
+  "t": 3.0667,
+  "frame": 92,
   "type": "enter",
   "label": "Traz"
  },
  {
-  "t": 3.3333,
-  "frame": 100,
+  "t": 3.0667,
+  "frame": 92,
   "type": "word",
   "label": "Traz"
  },
  {
-  "t": 3.4667,
-  "frame": 104,
-  "type": "enter",
-  "label": "ele"
- },
- {
-  "t": 3.4667,
-  "frame": 104,
-  "type": "word",
-  "label": "ele"
- },
- {
-  "t": 3.6,
-  "frame": 108,
+  "t": 3.2,
+  "frame": 96,
   "type": "enter",
   "label": "pra"
  },
  {
-  "t": 3.6,
-  "frame": 108,
+  "t": 3.2,
+  "frame": 96,
   "type": "word",
   "label": "pra"
  },
  {
-  "t": 3.7333,
-  "frame": 112,
+  "t": 3.3333,
+  "frame": 100,
   "type": "enter",
   "label": "Moura:"
  },
  {
-  "t": 3.7333,
-  "frame": 112,
+  "t": 3.3333,
+  "frame": 100,
   "type": "word",
   "label": "Moura:"
  },
  {
-  "t": 4.8667,
-  "frame": 146,
+  "t": 4.1333,
+  "frame": 124,
   "type": "exit",
   "label": "#c2a"
  },
  {
-  "t": 4.9333,
-  "frame": 148,
+  "t": 4.1333,
+  "frame": 124,
   "type": "exit",
   "label": "#old"
  },
  {
-  "t": 5.0667,
-  "frame": 152,
+  "t": 4.2667,
+  "frame": 128,
   "type": "enter",
   "label": "#neo"
  },
  {
-  "t": 5.2,
-  "frame": 156,
-  "type": "enter",
-  "label": "ele"
- },
- {
-  "t": 5.2,
-  "frame": 156,
-  "type": "word",
-  "label": "ele"
- },
- {
-  "t": 5.3333,
-  "frame": 160,
+  "t": 4.3333,
+  "frame": 130,
   "type": "enter",
   "label": "entra"
  },
  {
-  "t": 5.3333,
-  "frame": 160,
+  "t": 4.3333,
+  "frame": 130,
   "type": "word",
   "label": "entra"
  },
  {
-  "t": 5.4667,
-  "frame": 164,
+  "t": 4.4667,
+  "frame": 134,
   "type": "enter",
   "label": "na"
  },
  {
-  "t": 5.4667,
-  "frame": 164,
+  "t": 4.4667,
+  "frame": 134,
   "type": "word",
   "label": "na"
  },
  {
-  "t": 5.6333,
-  "frame": 169,
+  "t": 4.6333,
+  "frame": 139,
   "type": "enter",
   "label": "troca."
  },
  {
-  "t": 5.6333,
-  "frame": 169,
+  "t": 4.6333,
+  "frame": 139,
   "type": "word",
   "label": "troca."
  },
  {
-  "t": 7.2,
-  "frame": 216,
+  "t": 4.6667,
+  "frame": 140,
+  "type": "snap",
+  "label": "#cam2"
+ },
+ {
+  "t": 5.8,
+  "frame": 174,
   "type": "cut",
   "label": "hide #s2 show #s3"
  },
  {
-  "t": 7.2667,
-  "frame": 218,
+  "t": 5.8667,
+  "frame": 176,
   "type": "enter",
   "label": "Parcela"
  },
  {
-  "t": 7.2667,
-  "frame": 218,
+  "t": 5.8667,
+  "frame": 176,
   "type": "word",
   "label": "Parcela"
  },
  {
-  "t": 7.4,
-  "frame": 222,
+  "t": 5.9667,
+  "frame": 179,
   "type": "enter",
   "label": "em"
  },
  {
-  "t": 7.4,
-  "frame": 222,
+  "t": 5.9667,
+  "frame": 179,
   "type": "word",
   "label": "em"
  },
  {
-  "t": 7.5333,
-  "frame": 226,
+  "t": 6.0667,
+  "frame": 182,
   "type": "enter",
   "label": "até"
  },
  {
-  "t": 7.5333,
-  "frame": 226,
+  "t": 6.0667,
+  "frame": 182,
   "type": "word",
   "label": "até"
  },
  {
-  "t": 8.9333,
-  "frame": 268,
+  "t": 7.1333,
+  "frame": 214,
   "type": "press",
   "label": "18x"
  },
  {
-  "t": 9.2,
-  "frame": 276,
-  "type": "enter",
-  "label": "no"
- },
- {
-  "t": 9.2,
-  "frame": 276,
-  "type": "word",
-  "label": "no"
- },
- {
-  "t": 9.3667,
-  "frame": 281,
-  "type": "enter",
-  "label": "cartão."
- },
- {
-  "t": 9.3667,
-  "frame": 281,
-  "type": "word",
-  "label": "cartão."
- },
- {
-  "t": 11,
-  "frame": 330,
+  "t": 8.6,
+  "frame": 258,
   "type": "cut",
   "label": "hide #s3 show #s4"
  },
  {
-  "t": 11.1333,
-  "frame": 334,
+  "t": 8.7333,
+  "frame": 262,
   "type": "enter",
   "label": "Seminovo"
  },
  {
-  "t": 11.1333,
-  "frame": 334,
+  "t": 8.7333,
+  "frame": 262,
   "type": "word",
   "label": "Seminovo"
  },
  {
-  "t": 11.2667,
-  "frame": 338,
+  "t": 8.8667,
+  "frame": 266,
   "type": "enter",
   "label": "com"
  },
  {
-  "t": 11.2667,
-  "frame": 338,
+  "t": 8.8667,
+  "frame": 266,
   "type": "word",
   "label": "com"
  },
  {
-  "t": 11.4667,
-  "frame": 344,
+  "t": 9.0333,
+  "frame": 271,
   "type": "enter",
   "label": "1"
  },
  {
-  "t": 11.4667,
-  "frame": 344,
+  "t": 9.0333,
+  "frame": 271,
   "type": "word",
   "label": "1"
  },
  {
-  "t": 11.6,
-  "frame": 348,
+  "t": 9.1333,
+  "frame": 274,
   "type": "enter",
   "label": "ano"
  },
  {
-  "t": 11.6,
-  "frame": 348,
+  "t": 9.1333,
+  "frame": 274,
   "type": "word",
   "label": "ano"
  },
  {
-  "t": 11.7,
-  "frame": 351,
+  "t": 9.2333,
+  "frame": 277,
   "type": "enter",
   "label": "de"
  },
  {
-  "t": 11.7,
-  "frame": 351,
+  "t": 9.2333,
+  "frame": 277,
   "type": "word",
   "label": "de"
  },
  {
-  "t": 11.8667,
-  "frame": 356,
+  "t": 9.4,
+  "frame": 282,
   "type": "enter",
   "label": "garantia."
  },
  {
-  "t": 11.8667,
-  "frame": 356,
+  "t": 9.4,
+  "frame": 282,
   "type": "word",
   "label": "garantia."
  },
  {
-  "t": 14.6667,
-  "frame": 440,
-  "type": "exit",
-  "label": "#c4"
- },
- {
-  "t": 15,
-  "frame": 450,
+  "t": 11.4,
+  "frame": 342,
   "type": "cut",
   "label": "hide #s4 show #s5"
  },
  {
-  "t": 15,
-  "frame": 450,
+  "t": 11.4,
+  "frame": 342,
   "type": "whip",
   "label": "#cam5"
  },
  {
-  "t": 15.2,
-  "frame": 456,
+  "t": 11.5333,
+  "frame": 346,
   "type": "enter",
   "label": "Entrega"
  },
  {
-  "t": 15.2,
-  "frame": 456,
+  "t": 11.5333,
+  "frame": 346,
   "type": "word",
   "label": "Entrega"
  },
  {
-  "t": 15.3333,
-  "frame": 460,
+  "t": 11.6667,
+  "frame": 350,
   "type": "enter",
   "label": "em"
  },
  {
-  "t": 15.3333,
-  "frame": 460,
+  "t": 11.6667,
+  "frame": 350,
   "type": "word",
   "label": "em"
  },
  {
-  "t": 15.5333,
-  "frame": 466,
+  "t": 11.8667,
+  "frame": 356,
   "type": "enter",
   "label": "todo"
  },
  {
-  "t": 15.5333,
-  "frame": 466,
+  "t": 11.8667,
+  "frame": 356,
   "type": "word",
   "label": "todo"
  },
  {
-  "t": 15.6667,
-  "frame": 470,
+  "t": 12,
+  "frame": 360,
   "type": "enter",
   "label": "o"
  },
  {
-  "t": 15.6667,
-  "frame": 470,
+  "t": 12,
+  "frame": 360,
   "type": "word",
   "label": "o"
  },
  {
-  "t": 15.8,
-  "frame": 474,
+  "t": 12.1333,
+  "frame": 364,
   "type": "enter",
   "label": "RJ."
  },
  {
-  "t": 15.8,
-  "frame": 474,
+  "t": 12.1333,
+  "frame": 364,
   "type": "word",
   "label": "RJ."
  },
  {
-  "t": 18.6667,
-  "frame": 560,
+  "t": 13.8,
+  "frame": 414,
   "type": "cut",
   "label": "hide #s5 show #s6"
  },
  {
-  "t": 18.8667,
-  "frame": 566,
+  "t": 13.8,
+  "frame": 414,
+  "type": "snap",
+  "label": "#cam6"
+ },
+ {
+  "t": 15.0667,
+  "frame": 452,
+  "type": "press",
+  "label": "#fb"
+ },
+ {
+  "t": 15.1667,
+  "frame": 455,
+  "type": "show",
+  "label": "#fon"
+ },
+ {
+  "t": 15.1667,
+  "frame": 455,
+  "type": "hide",
+  "label": "#foff"
+ },
+ {
+  "t": 15.2667,
+  "frame": 458,
   "type": "enter",
-  "label": "#av"
+  "label": "140"
+ },
+ {
+  "t": 15.2667,
+  "frame": 458,
+  "type": "word",
+  "label": "140"
+ },
+ {
+  "t": 15.4,
+  "frame": 462,
+  "type": "enter",
+  "label": "mil"
+ },
+ {
+  "t": 15.4,
+  "frame": 462,
+  "type": "word",
+  "label": "mil"
+ },
+ {
+  "t": 15.5333,
+  "frame": 466,
+  "type": "enter",
+  "label": "já"
+ },
+ {
+  "t": 15.5333,
+  "frame": 466,
+  "type": "word",
+  "label": "já"
+ },
+ {
+  "t": 15.6667,
+  "frame": 470,
+  "type": "enter",
+  "label": "seguem."
+ },
+ {
+  "t": 15.6667,
+  "frame": 470,
+  "type": "word",
+  "label": "seguem."
+ },
+ {
+  "t": 16.8,
+  "frame": 504,
+  "type": "cut",
+  "label": "hide #s6 show #s7"
+ },
+ {
+  "t": 16.8667,
+  "frame": 506,
+  "type": "enter",
+  "label": "#bl"
+ },
+ {
+  "t": 17.8667,
+  "frame": 536,
+  "type": "enter",
+  "label": "Chama"
+ },
+ {
+  "t": 17.8667,
+  "frame": 536,
+  "type": "word",
+  "label": "Chama"
+ },
+ {
+  "t": 18,
+  "frame": 540,
+  "type": "enter",
+  "label": "no"
+ },
+ {
+  "t": 18,
+  "frame": 540,
+  "type": "word",
+  "label": "no"
+ },
+ {
+  "t": 18.1333,
+  "frame": 544,
+  "type": "enter",
+  "label": "Whats."
+ },
+ {
+  "t": 18.1333,
+  "frame": 544,
+  "type": "word",
+  "label": "Whats."
  },
  {
   "t": 19.6,
   "frame": 588,
   "type": "enter",
-  "label": "moura.experience"
- },
- {
-  "t": 19.6,
-  "frame": 588,
-  "type": "word",
-  "label": "moura.experience"
- },
- {
-  "t": 20.8667,
-  "frame": 626,
-  "type": "enter",
-  "label": "Chama"
- },
- {
-  "t": 20.8667,
-  "frame": 626,
-  "type": "word",
-  "label": "Chama"
- },
- {
-  "t": 21,
-  "frame": 630,
-  "type": "enter",
-  "label": "no"
- },
- {
-  "t": 21,
-  "frame": 630,
-  "type": "word",
-  "label": "no"
- },
- {
-  "t": 21.1667,
-  "frame": 635,
-  "type": "enter",
-  "label": "direct."
- },
- {
-  "t": 21.1667,
-  "frame": 635,
-  "type": "word",
-  "label": "direct."
+  "label": "#wa"
  }
 ]

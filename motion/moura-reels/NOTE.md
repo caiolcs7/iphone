@@ -1,4 +1,4 @@
-# Moura Experience · Reels (1080x1920, 22,5 s, 30 fps)
+# Moura Experience · Reels (1080x1920, 21 s, 30 fps) · versão 2 (mais energia)
 
 ## A ideia
 O vídeo é a bio da loja encenada, uma promessa por cena, todas tiradas do Instagram real dela
@@ -32,3 +32,9 @@ fecha no perfil @moura.experience com o logo verdadeiro.
 - Trocar as fotos de banco de imagem por fotos/vídeos reais da loja e dos clientes da Moura.
 - Logo em vetor (pedir o arquivo original à loja).
 - Gravar a narração e mixar com a voz em primeiro plano.
+
+## Versão 2
+- 11 planos (média 2,05 s), zoom em soco a cada frase, corte seco de 3 iPhones em 0,8 s, pulso de 128 bpm.
+- Nova cena: perfil @moura.experience com 140 mil seguidores e o toque em Seguir.
+- Final: logo grande + "Chama no Whats." + botão com o WhatsApp real da bio (21) 97215-2070.
+- Fotos de pessoas mantidas: não há fotos livres boas de brasileiros com celular nas fontes liberadas; o ideal é usar fotos/vídeos reais da loja.

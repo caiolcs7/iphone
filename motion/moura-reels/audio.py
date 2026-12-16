@@ -1,6 +1,6 @@
 # Som sintetizado (sem samples nem serviços externos), sincronizado aos quadros do filme (30 fps).
 import numpy as np, wave
-SR=48000; DUR=22.5; N=int(SR*DUR); f=lambda fr: fr/30
+SR=48000; DUR=21.0; N=int(SR*DUR); f=lambda fr: fr/30
 L=np.zeros(N); R=np.zeros(N)
 rng=np.random.default_rng(4)
 def add(sig,t,g=1.0,pan=0.0):
@@ -29,18 +29,22 @@ def chord(freqs,dur,g=.12,a=.02):
     for k,fq in enumerate(freqs):
         for h,hg in [(1,1),(2,.35),(3,.12)]: s+=hg*np.sin(2*np.pi*fq*h*t+k)*(1+.003*np.sin(2*np.pi*.3*t))
     return s*env(n,a,dur*.6)*g
-# leito: pulso grave + pad, cai antes do logo
-pad=chord([73.4,110,146.8,220],18.6,g=.05,a=1.0); add(pad,0)
-for k in range(0,37): add(thud(.18),k*0.5)  # pulso a 120 bpm até 18.5 s
+# leito: pulso a 128 bpm, para antes do logo
+pad=chord([73.4,110,146.8,220],16.6,g=.05,a=.6); add(pad,0)
+k=0
+while k*60/128 < 16.4: add(thud(.22 if k%2==0 else .12),k*60/128); k+=1
 n=N; x=rng.standard_normal(n); y=np.zeros(n); acc=0
 for i in range(n): acc+=.004*(x[i]-acc); y[i]=acc
 add(y*.9,0)
-add(whoosh(.45,.35),f(82)); add(whoosh(.35,.4,False),f(146)); add(whoosh(.4,.35),f(150))
-for fr in [230,236,241,246,250,254,258,261,264,266]: add(tick(.35),f(fr),pan=-.1)
-add(flip(),f(268),1.4); add(thud(.6),f(268))
-add(thud(.4),f(330)); add(whoosh(.35,.3,False),f(448))
-add(thud(.9),f(568)); add(chord([146.8,220,277.2,329.6,440],5.0,g=.09,a=.01),f(568))
-add(tick(.3),f(626))
+add(whoosh(.25,.3),f(20)); add(whoosh(.25,.35),f(44))
+for fr in (66,74,82): add(thud(.45),f(fr)); add(tick(.25),f(fr))
+add(whoosh(.3,.35),f(88)); add(whoosh(.3,.4,False),f(122)); add(whoosh(.3,.35),f(126))
+for fr in [184,190,195,199,203,206,209,211,213]: add(tick(.35),f(fr),pan=-.1)
+add(flip(),f(214),1.4); add(thud(.6),f(214))
+add(thud(.45),f(258)); add(whoosh(.3,.3,False),f(340)); add(whoosh(.3,.3),f(412))
+add(tick(.6),f(452)); add(flip(),f(455),.8)
+add(thud(1.0),f(506)); add(chord([146.8,220,277.2,329.6,440],4.3,g=.09,a=.01),f(506))
+add(flip(),f(588),1.2); add(tick(.4),f(588))
 mix=np.stack([L,R],1)
 # fade de segurança só no último quadro, normaliza para -1.5 dBFS de pico
 mix[-int(.05*SR):]*=np.linspace(1,0,int(.05*SR))[:,None]
