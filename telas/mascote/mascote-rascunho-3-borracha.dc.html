@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mascote LCA: rascunho 3, borracha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+.m-char{transform-box:view-box;transform-origin:230px 515px}
+.m-boil{filter:url(#boil)}
+.m-char.jump{animation:mJump .95s cubic-bezier(.3,.7,.4,1)}
+.m-char.party{animation:mParty 1.2s ease-in-out}
+.m-tilt{transform-box:view-box;transform-origin:207px 330px;animation:mTilt 3.2s ease-in-out infinite}
+@keyframes mTilt{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg) skewX(-2deg)}}
+.m-shadow{transform-box:fill-box;transform-origin:center;animation:mSh 2.6s ease-in-out infinite}
+.m-shadow.jump{animation:mShJ .95s cubic-bezier(.3,.7,.4,1)}
+.m-eyes{transform-box:fill-box;transform-origin:center;animation:mBlink 4.2s infinite}
+.m-armL{transform-box:view-box;transform-origin:148px 204px}
+.m-armR{transform-box:view-box;transform-origin:312px 200px}
+.m-armR.wave{animation:mWave 1.7s ease-in-out}
+.m-armL.party,.m-armR.party{animation:none}
+.m-armL.party{transform:rotate(70deg)}.m-armR.party{transform:rotate(-8deg)}
+.m-brows{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.m-brows.up{transform:translateY(-7px)}
+.m-pupil{transition:transform .12s ease-out}
+.m-bubble{animation:mPop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes mBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes mSh{0%,100%{transform:scale(1);opacity:.22}50%{transform:scale(.93);opacity:.17}}
+@keyframes mJump{0%{transform:none}14%{transform:translateY(4px) scale(1.06,.92)}45%{transform:translateY(-78px) scale(.96,1.05)}72%{transform:translateY(0) scale(1.05,.94)}86%{transform:translateY(-8px)}100%{transform:none}}
+@keyframes mShJ{0%{transform:scale(1)}45%{transform:scale(.55);opacity:.08}72%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes mParty{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) translateY(-10px)}40%{transform:rotate(6deg)}60%{transform:rotate(-6deg) translateY(-10px)}80%{transform:rotate(4deg)}}
+@keyframes mBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes mSwingL{0%,100%{transform:rotate(0)}50%{transform:rotate(5deg)}}
+@keyframes mSwingR{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
+@keyframes mWave{0%,100%{transform:rotate(0)}15%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-16deg)}60%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
+@keyframes mPop{from{opacity:0;transform:translateY(8px) scale(.9)}}
+@media (prefers-reduced-motion: reduce){.m-boil{filter:none}.m-tilt,.m-char,.m-shadow,.m-eyes,.m-armL,.m-armR,.m-bubble{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 1040px; height: 680px; box-sizing: border-box; display: flex; background: #f1e8da; color: #33201c">
+<div onPointerMove="{{move}}" onPointerEnter="{{enter}}" onPointerLeave="{{leave}}" style="position: relative; width: 600px; height: 680px; display: flex; align-items: center; justify-content: center; background: #e8dccb">
+<sc-if value="{{showBubble}}" hint-placeholder-val="{{ false }}">
+<div class="m-bubble" style="position: absolute; top: 54px; left: 330px; max-width: 220px; padding: 12px 16px; border-radius: 18px; border-bottom-left-radius: 6px; background: #33201c; color: #fff8ec; font-size: 15px; font-weight: 600; line-height: 1.35; box-shadow: 0 12px 30px -12px rgba(0,0,0,.45)">{{bubble}}</div>
+</sc-if>
+<button type="button" aria-label="Mascote da LCA: clique para ele reagir" onClick="{{poke}}" style="padding: 0; border: 0; background: none; cursor: pointer; width: 460px; height: 540px; position: relative">
+<svg viewBox="0 0 460 540" width="460" height="540" role="img" aria-label="Mascote retrô: iPhone vermelho de borracha, com rosto na tela, luvas, meião e tênis estilo Jordan">
+<defs>
+<filter id="boil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="2" result="n"><animate attributeName="seed" values="2;7;13;4" dur="0.5s" calcMode="discrete" repeatCount="indefinite"></animate></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+<clipPath id="mBig"><path d="M200 228 Q230 278 262 228 Q230 238 200 228 Z"></path></clipPath>
+<clipPath id="mSmall"><path d="M208 232 Q230 256 252 232 Q230 240 208 232 Z"></path></clipPath>
+</defs>
+<ellipse class="m-shadow {{shadowClass}}" cx="230" cy="520" rx="118" ry="11" fill="#33201c" opacity=".16"></ellipse>
+<g class="m-boil">
+<g class="m-char {{charClass}}">
+<g><ellipse cx="192" cy="446" rx="15" ry="5" fill="#33201c"></ellipse>
+<path fill="none" stroke="#33201c" stroke-width="8" stroke-linecap="round" d="M200 326 C186 372 182 420 190 452"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M200 326 C186 372 182 420 190 452;M200 326 C182 372 178 420 190 452;M200 326 C202 372 198 420 190 452;M200 326 C196 372 192 420 190 452;M200 326 C186 372 182 420 190 452"></animate></path>
+<path d="M190 418 L190 448" stroke="#33201c" stroke-width="17" stroke-linecap="round"></path>
+<path d="M190 418 L190 448" stroke="#fff8ec" stroke-width="11" stroke-linecap="round"></path>
+<path d="M184 426 L196 426 M184 433 L196 433" stroke="{{tenis}}" stroke-width="3"></path>
+<g stroke="#33201c" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M114 498 C107 507 112 515 125 515 L205 515 C214 515 219 508 216 498 Z" fill="#fff8ec"></path>
+<path d="M114 498 C105 489 108 473 124 467 C138 462 152 463 162 456 C168 447 175 443 186 441 L203 441 C212 447 216 470 216 498 Z" fill="#fff8ec"></path>
+<path d="M114 498 C105 489 108 473 124 467 C130 465 136 465 140 466 C138 476 141 486 149 490 C170 492 193 490 216 486 L216 498 Z" fill="{{tenis}}"></path>
+<path d="M199 443 C208 444 214 453 215 467 C216 477 215 485 215 488 L204 487 C206 474 204 458 199 443 Z" fill="{{tenis}}"></path>
+<path d="M147 469 C156 465 164 459 168 451 L181 445 C179 457 173 469 165 477 C158 480 151 478 147 469 Z" fill="{{tenis}}"></path>
+<path d="M170 444 Q193 435 215 446 L213 455 Q193 446 172 452 Z" fill="{{tenis}}"></path>
+<path d="M206 479 Q180 477 151 484 Q178 468 204 467 Z" fill="#33201c" stroke="none"></path>
+<path d="M155 470 L167 465 M159 462 L171 457" fill="none" stroke="#fff8ec" stroke-width="2.6"></path>
+</g>
+<g fill="#33201c"><circle cx="128" cy="476" r="1.7"></circle><circle cx="133" cy="481" r="1.7"></circle><circle cx="127" cy="484" r="1.7"></circle></g></g>
+<g><ellipse cx="268" cy="446" rx="15" ry="5" fill="#33201c"></ellipse>
+<path fill="none" stroke="#33201c" stroke-width="8" stroke-linecap="round" d="M260 326 C258 372 262 420 270 452"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M260 326 C258 372 262 420 270 452;M260 326 C278 372 282 420 270 452;M260 326 C274 372 278 420 270 452;M260 326 C264 372 268 420 270 452;M260 326 C258 372 262 420 270 452"></animate></path>
+<path d="M270 418 L270 448" stroke="#33201c" stroke-width="17" stroke-linecap="round"></path>
+<path d="M270 418 L270 448" stroke="#fff8ec" stroke-width="11" stroke-linecap="round"></path>
+<path d="M264 426 L276 426 M264 433 L276 433" stroke="{{tenis}}" stroke-width="3"></path>
+<g transform="translate(460 0) scale(-1 1)"><g stroke="#33201c" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M114 498 C107 507 112 515 125 515 L205 515 C214 515 219 508 216 498 Z" fill="#fff8ec"></path>
+<path d="M114 498 C105 489 108 473 124 467 C138 462 152 463 162 456 C168 447 175 443 186 441 L203 441 C212 447 216 470 216 498 Z" fill="#fff8ec"></path>
+<path d="M114 498 C105 489 108 473 124 467 C130 465 136 465 140 466 C138 476 141 486 149 490 C170 492 193 490 216 486 L216 498 Z" fill="{{tenis}}"></path>
+<path d="M199 443 C208 444 214 453 215 467 C216 477 215 485 215 488 L204 487 C206 474 204 458 199 443 Z" fill="{{tenis}}"></path>
+<path d="M147 469 C156 465 164 459 168 451 L181 445 C179 457 173 469 165 477 C158 480 151 478 147 469 Z" fill="{{tenis}}"></path>
+<path d="M170 444 Q193 435 215 446 L213 455 Q193 446 172 452 Z" fill="{{tenis}}"></path>
+<path d="M206 479 Q180 477 151 484 Q178 468 204 467 Z" fill="#33201c" stroke="none"></path>
+<path d="M155 470 L167 465 M159 462 L171 457" fill="none" stroke="#fff8ec" stroke-width="2.6"></path>
+</g>
+<g fill="#33201c"><circle cx="128" cy="476" r="1.7"></circle><circle cx="133" cy="481" r="1.7"></circle><circle cx="127" cy="484" r="1.7"></circle></g></g></g>
+<g><animateTransform attributeName="transform" type="translate" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="-6.0 0.0;0.0 7.0;6.0 0.0;0.0 -4.0;-6.0 0.0"></animateTransform><g class="m-armL {{armLClass}}">
+<path fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round" d="M148 204 C124 214 108 224 90 224"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M148 204 C124 214 108 224 90 224;M148 204 C126 220 110 232 92 232;M148 204 C124 210 106 216 90 218;M148 204 C122 212 106 222 90 224;M148 204 C124 214 108 224 90 224"></animate></path>
+<g><animateTransform attributeName="transform" type="translate" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="90 224;92 232;90 218;90 224;90 224"></animateTransform><g><animateTransform attributeName="transform" type="rotate" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="-95;-88;-102;-95;-95"></animateTransform><g transform="scale(-1.15 1.15)"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
+<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
+<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
+<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
+<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
+</g></g></g></g>
+</g><g class="m-armR {{armRClass}}">
+<path fill="none" stroke="#33201c" stroke-width="9" stroke-linecap="round" d="M312 200 C338 194 356 166 360 134"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M312 200 C338 194 356 166 360 134;M312 200 C342 198 362 172 368 142;M312 200 C336 190 350 162 352 128;M312 200 C340 196 360 168 364 136;M312 200 C338 194 356 166 360 134"></animate></path>
+<g><animateTransform attributeName="transform" type="translate" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="360 134;368 142;352 128;364 136;360 134"></animateTransform><g><animateTransform attributeName="transform" type="rotate" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="4;18;-10;12;4"></animateTransform><g transform="scale(1.15 1.15)"><g transform="translate(0 -34)" stroke="#33201c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M-12 22 C-16 16 -26 12 -28 4 C-30 -3 -22 -7 -17 -1 L-14 3 C-16 -10 -16 -24 -10 -26 C-4 -27 -4 -18 -4 -11 C-4 -22 -3 -33 3 -33 C9 -33 8 -21 7 -11 C8 -21 11 -29 16 -27 C22 -25 20 -12 16 -3 C19 6 17 16 12 22 Z" fill="#fff8ec"></path>
+<path d="M-4 -11 L-4 -1 M7 -11 L7 -1" fill="none"></path>
+<path d="M-11 9 Q-3 13 4 9" fill="none" stroke-width="2.4"></path>
+<path d="M-14 22 L14 22 L15 33 Q0 37 -15 33 Z" fill="#fff8ec"></path>
+<path d="M-14 27 Q0 30 14 27" fill="none" stroke-width="2.2"></path>
+</g></g></g></g>
+</g></g>
+<path fill="#9b2a20" stroke="#33201c" stroke-width="4.5" stroke-linejoin="round" d="M177 68 L283 68 Q315 68 315 100 C323 162.5 335 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C163 243.5 151 162.5 145 100 Q145 68 177 68 Z"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M177 68 L283 68 Q315 68 315 100 C323 162.5 335 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C163 243.5 151 162.5 145 100 Q145 68 177 68 Z;M189 82 L295 82 Q327 82 327 114 C336 171.6 336 248.4 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C148 248.4 148 171.6 157 114 Q157 82 189 82 Z;M201 68 L307 68 Q339 68 339 100 C333 162.5 321 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C149 243.5 161 162.5 169 100 Q169 68 201 68 Z;M189 60 L295 60 Q327 60 327 92 C323 157.3 323 240.7 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C161 240.7 161 157.3 157 92 Q157 60 189 60 Z;M177 68 L283 68 Q315 68 315 100 C323 162.5 335 243.5 327 306 Q327 338 295 338 L189 338 Q157 338 157 306 C163 243.5 151 162.5 145 100 Q145 68 177 68 Z"></animate></path>
+<path fill="{{corpo}}" stroke="#33201c" stroke-width="4.5" stroke-linejoin="round" d="M165 60 L271 60 Q303 60 303 92 C311 154.5 323 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C151 235.5 139 154.5 133 92 Q133 60 165 60 Z"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M165 60 L271 60 Q303 60 303 92 C311 154.5 323 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C151 235.5 139 154.5 133 92 Q133 60 165 60 Z;M177 74 L283 74 Q315 74 315 106 C324 163.6 324 240.4 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C136 240.4 136 163.6 145 106 Q145 74 177 74 Z;M189 60 L295 60 Q327 60 327 92 C321 154.5 309 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C137 235.5 149 154.5 157 92 Q157 60 189 60 Z;M177 52 L283 52 Q315 52 315 84 C311 149.3 311 232.7 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C149 232.7 149 149.3 145 84 Q145 52 177 52 Z;M165 60 L271 60 Q303 60 303 92 C311 154.5 323 235.5 315 298 Q315 330 283 330 L177 330 Q145 330 145 298 C151 235.5 139 154.5 133 92 Q133 60 165 60 Z"></animate></path>
+<path fill="#cfe2e6" stroke="#33201c" stroke-width="3.5" stroke-linejoin="round" d="M167.96 75 L269.96 75 Q289.96 75 289.96 95 C296.35999999999996 159.0 307.4 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C163.8 231.0 152.76000000000002 159.0 147.96 95 Q147.96 75 167.96 75 Z"><animate attributeName="d" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="M167.96 75 L269.96 75 Q289.96 75 289.96 95 C296.35999999999996 159.0 307.4 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C163.8 231.0 152.76000000000002 159.0 147.96 95 Q147.96 75 167.96 75 Z;M179.0 89 L281.0 89 Q301.0 89 301.0 109 C308.2 168.1 308.2 235.9 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C151.8 235.9 151.8 168.1 159.0 109 Q159.0 89 179.0 89 Z;M190.04 75 L292.04 75 Q312.04 75 312.04 95 C307.24 159.0 296.2 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C152.6 231.0 163.64 159.0 170.04 95 Q170.04 75 190.04 75 Z;M179.0 67 L281.0 67 Q301.0 67 301.0 87 C297.8 153.8 297.8 228.2 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C162.2 228.2 162.2 153.8 159.0 87 Q159.0 67 179.0 67 Z;M167.96 75 L269.96 75 Q289.96 75 289.96 95 C296.35999999999996 159.0 307.4 231.0 301 295 Q301 315 281 315 L179 315 Q159 315 159 295 C163.8 231.0 152.76000000000002 159.0 147.96 95 Q147.96 75 167.96 75 Z"></animate></path>
+<g><animateTransform attributeName="transform" type="translate" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.25;0.5;0.75;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1" values="-6.6 0.0;0.0 7.7;6.6 0.0;0.0 -4.4;-6.6 0.0"></animateTransform>
+<rect x="210" y="82" width="40" height="10" rx="5" fill="#33201c"></rect>
+<g class="m-brows {{browsClass}}" fill="none" stroke="#33201c" stroke-width="5" stroke-linecap="round">
+<path d="M183 136 Q201 126 219 134"></path><path d="M243 134 Q261 126 279 136"></path>
+</g>
+<g class="m-eyes">
+<ellipse cx="203" cy="176" rx="25" ry="31" fill="#fff8ec" stroke="#33201c" stroke-width="3.5"></ellipse>
+<ellipse cx="259" cy="176" rx="25" ry="31" fill="#fff8ec" stroke="#33201c" stroke-width="3.5"></ellipse>
+<g class="m-pupil" style="transform: {{pupil}}">
+<ellipse cx="208" cy="183" rx="13" ry="18" fill="#33201c"></ellipse><ellipse cx="264" cy="183" rx="13" ry="18" fill="#33201c"></ellipse>
+<path d="M208 183 L215 165 L222 175 Z" fill="#fff8ec"></path><path d="M264 183 L271 165 L278 175 Z" fill="#fff8ec"></path>
+</g>
+</g>
+<path d="M230 200 Q237 204 231 210" fill="none" stroke="#33201c" stroke-width="3.5" stroke-linecap="round"></path>
+<sc-if value="{{bigSmile}}" hint-placeholder-val="{{ false }}">
+<g clip-path="url(#mBig)"><rect x="196" y="224" width="70" height="56" fill="#6e2019"></rect><rect x="196" y="224" width="70" height="8" fill="#fff8ec"></rect><ellipse cx="231" cy="262" rx="17" ry="11" fill="#e8655a"></ellipse></g>
+<path d="M200 228 Q230 278 262 228 Q230 238 200 228 Z" fill="none" stroke="#33201c" stroke-width="3.8" stroke-linejoin="round"></path>
+</sc-if>
+<sc-if value="{{smallSmile}}" hint-placeholder-val="{{ true }}">
+<g clip-path="url(#mSmall)"><rect x="204" y="228" width="52" height="30" fill="#6e2019"></rect><ellipse cx="231" cy="250" rx="11" ry="7" fill="#e8655a"></ellipse></g>
+<path d="M208 232 Q230 256 252 232 Q230 240 208 232 Z" fill="none" stroke="#33201c" stroke-width="3.5" stroke-linejoin="round"></path>
+</sc-if>
+</g>
+<path d="M159 100 Q156 76 178 72" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".35"></path>
+</g>
+</g>
+</svg>
+</button>
+<div style="position: absolute; left: 24px; bottom: 20px; font-size: 13px; color: #6e6e73">Passe o mouse e clique no mascote</div>
+</div>
+<div style="flex: 1; padding: 56px 48px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box">
+<div style="font-size: 13px; font-weight: 600; color: #b0342a">Mascote LCA · rascunho 3 · corpo de borracha</div>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.05; letter-spacing: -0.02em">O iPhone que tira suas dúvidas.</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #5a4a44">Corpo de borracha que entorta e achata no ritmo, traço que treme como desenho feito à mão quadro a quadro, braços de mangueira com atraso e tênis cartoon inspirado no Jordan 1 vermelho, sem logos.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button type="button" onClick="{{doWave}}" style="font: 600 14px Inter, sans-serif; padding: 12px 18px; border-radius: 999px; border: 0; background: #33201c; color: #fff8ec; cursor: pointer">Acenar</button>
+<button type="button" onClick="{{doJump}}" style="font: 600 14px Inter, sans-serif; padding: 12px 18px; border-radius: 999px; border: 0; background: #ffffff; color: #1d1d1f; box-shadow: inset 0 0 0 1px #c7c7cc; cursor: pointer">Pular</button>
+<button type="button" onClick="{{doParty}}" style="font: 600 14px Inter, sans-serif; padding: 12px 18px; border-radius: 999px; border: 0; background: #ffffff; color: #1d1d1f; box-shadow: inset 0 0 0 1px #c7c7cc; cursor: pointer">Comemorar</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px">
+<div style="font-size: 13px; font-weight: 600; color: #1d1d1f">Comportamento planejado no site</div>
+<div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Parado: respira, balança os braços e pisca.</div>
+<div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Mouse por perto: olhos seguem o cursor e as sobrancelhas sobem.</div>
+<div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Clique: acena, diz "oi" e abre o chat com a IA.</div>
+<div style="font-size: 14px; line-height: 1.5; color: #5a4a44">Cliente vendo um iPhone: pula animado com uma dica.</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"corpo":{"editor":"color","default":"#d8402f","options":["#d8402f","#c8352b","#e5533f","#b32a22"]},"tenis":{"editor":"color","default":"#d8402f","options":["#d8402f","#b32a22","#33201c","#fff8ec"]},"$preview":{"width":1040,"height":680}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { act: 'idle', hover: false, px: 0, py: 0 };
+    this.timer = null;
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  play(act, ms) {
+    clearTimeout(this.timer);
+    this.setState({ act: 'idle' }, () => {
+      requestAnimationFrame(() => {
+        this.setState({ act });
+        this.timer = setTimeout(() => this.setState({ act: 'idle' }), ms);
+      });
+    });
+  }
+  renderVals() {
+    const { act, hover, px, py } = this.state;
+    const happy = act !== 'idle' || hover;
+    const bubbles = { wave: 'Oi! Bora achar seu próximo iPhone?', jump: 'Esse aqui tá com tudo!', party: 'Fechou! Te espero no WhatsApp.' };
+    return {
+      corpo: this.props.corpo ?? '#d8402f',
+      tenis: this.props.tenis ?? '#d8402f',
+      charClass: act === 'jump' ? 'jump' : act === 'party' ? 'party' : '',
+      shadowClass: act === 'jump' ? 'jump' : '',
+      armRClass: act === 'wave' ? 'wave' : act === 'party' ? 'party' : '',
+      armLClass: act === 'party' ? 'party' : '',
+      browsClass: happy ? 'up' : '',
+      bigSmile: happy,
+      smallSmile: !happy,
+      pupil: 'translate(' + px + 'px, ' + py + 'px)',
+      showBubble: act !== 'idle',
+      bubble: bubbles[act] || '',
+      move: (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height * 0.36;
+        const dx = (e.clientX - cx) / (r.width / 2), dy = (e.clientY - cy) / (r.height / 2);
+        this.setState({ px: Math.round(Math.max(-1, Math.min(1, dx)) * 8), py: Math.round(Math.max(-1, Math.min(1, dy)) * 9) });
+      },
+      enter: () => this.setState({ hover: true }),
+      leave: () => this.setState({ hover: false, px: 0, py: 0 }),
+      poke: () => this.play(['wave', 'jump', 'party'][(this.n = ((this.n || 0) + 1) % 3)], 1700),
+      doWave: () => this.play('wave', 1700),
+      doJump: () => this.play('jump', 1000),
+      doParty: () => this.play('party', 1300)
+    };
+  }
+}
+</script>
+</body>
+</html>
