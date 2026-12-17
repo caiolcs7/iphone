@@ -1,0 +1,8 @@
+{
+  "name": "lca-painel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "testar": "node --test testes/*.test.js"
+  }
+}

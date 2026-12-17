@@ -8,7 +8,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G=()=>window.gsap&&!reduce;
 const gbl=g=>g>=1024?'1 TB':g+' GB';
 const daLoja=f=>/^https:\/\//.test(f);
-const img=f=>daLoja(f)?f:`img/${f}.webp`,tm=f=>daLoja(f)?f:`img/t-${f}.webp`;
+const img=f=>daLoja(f)?f:`img/${f}.webp`,tm=f=>daLoja(f)?f.replace(/\.(webp|jpg)$/,'-t.$1'):`img/t-${f}.webp`; // o painel grava a miniatura ao lado, com -t
 let lenis=null;
 let calmo=false; // true enquanto o catálogo se atualiza sozinho: sem animação nem rolagem
 

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f5f5f7">
+<title>Painel · LCA Store</title>
+<link rel="stylesheet" href="css/painel.css">
+<script src="vendor/supabase-2.120.1.js" defer></script>
+<script type="module" src="js/painel.js"></script>
+</head>
+<body>
+
+<main id="telaEntrar" class="entrar" hidden>
+  <form id="formEntrar" class="cartao-entrar" novalidate>
+    <p class="marca">LCA Store</p>
+    <h1>Painel da loja</h1>
+    <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
+    <label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+    <div id="captcha" class="captcha"></div>
+    <p id="erroEntrar" class="erro" role="alert"></p>
+    <button id="botaoEntrar" class="botao principal largo" type="submit">Entrar</button>
+    <p class="nota">Por segurança, a sessão termina depois de 2 dias sem uso.</p>
+  </form>
+</main>
+
+<div id="telaPainel" hidden>
+  <header class="topo">
+    <div class="topo-marca"><b>LCA Store</b><span id="aoVivo" class="ao-vivo" title="Conexão em tempo real">conectando…</span></div>
+    <nav class="abas" aria-label="Seções">
+      <button data-aba="produtos" aria-current="page">Produtos</button>
+      <button data-aba="historico">Histórico</button>
+    </nav>
+    <button id="sair" class="botao discreto">Sair</button>
+  </header>
+
+  <section id="abaProdutos" class="aba">
+    <div class="barra">
+      <input id="busca" type="search" placeholder="Buscar modelo" aria-label="Buscar modelo">
+      <div id="filtro" class="segmento" role="group" aria-label="Condição">
+        <button data-c="todos" aria-pressed="true">Todos</button>
+        <button data-c="lacrado" aria-pressed="false">Lacrados</button>
+        <button data-c="seminovo" aria-pressed="false">Seminovos</button>
+      </div>
+      <button id="novoModelo" class="botao principal">Novo modelo</button>
+    </div>
+    <p id="espaco" class="nota"></p>
+    <ul id="lista" class="lista"></ul>
+  </section>
+
+  <section id="abaHistorico" class="aba" hidden>
+    <p class="nota">Tudo que muda no catálogo fica registrado aqui. "Desfazer" volta exatamente ao que era antes.</p>
+    <ul id="historico" class="historico"></ul>
+  </section>
+</div>
+
+<dialog id="editor" class="folha">
+  <header class="folha-topo">
+    <button class="botao discreto" data-fechar>Fechar</button>
+    <h2 id="editorTitulo"></h2>
+    <span></span>
+  </header>
+  <div id="editorCorpo" class="folha-corpo"></div>
+</dialog>
+
+<dialog id="dialogoNovo" class="caixa">
+  <form id="formNovo" method="dialog">
+    <h2>Novo modelo</h2>
+    <label>Nome<input name="nome" required placeholder="iPhone 17 Pro Max" maxlength="60"></label>
+    <label>Linha<input name="linha" required placeholder="17" maxlength="10"></label>
+    <label>Condição
+      <select name="condicao"><option value="lacrado">Lacrado</option><option value="seminovo">Seminovo</option></select>
+    </label>
+    <label>Descrição curta<input name="descricao" maxlength="120" placeholder="O que faz esse modelo valer a pena"></label>
+    <p class="nota">Ele só aparece no site depois de ter preço e pelo menos uma cor ou unidade.</p>
+    <div class="acoes"><button class="botao" value="cancelar" formnovalidate>Cancelar</button><button class="botao principal" value="criar">Criar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dialogoConfirmar" class="caixa">
+  <form method="dialog">
+    <h2 id="confirmarTitulo"></h2>
+    <p id="confirmarTexto"></p>
+    <div class="acoes"><button class="botao" value="nao">Cancelar</button><button id="confirmarSim" class="botao principal" value="sim">Confirmar</button></div>
+  </form>
+</dialog>
+
+<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>
