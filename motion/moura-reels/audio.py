@@ -1,6 +1,6 @@
 # Som sintetizado (sem samples nem serviços externos), sincronizado aos quadros do filme (30 fps).
 import numpy as np, wave
-SR=48000; DUR=21.0; N=int(SR*DUR); f=lambda fr: fr/30
+SR=48000; DUR=25.0; N=int(SR*DUR); f=lambda fr: fr/30
 L=np.zeros(N); R=np.zeros(N)
 rng=np.random.default_rng(4)
 def add(sig,t,g=1.0,pan=0.0):
@@ -29,24 +29,22 @@ def chord(freqs,dur,g=.12,a=.02):
     for k,fq in enumerate(freqs):
         for h,hg in [(1,1),(2,.35),(3,.12)]: s+=hg*np.sin(2*np.pi*fq*h*t+k)*(1+.003*np.sin(2*np.pi*.3*t))
     return s*env(n,a,dur*.6)*g
-# leito: pulso a 128 bpm, para antes do logo
-pad=chord([73.4,110,146.8,220],16.6,g=.05,a=.6); add(pad,0)
+# leito: pulso a 128 bpm; para antes do logo
+pad=chord([73.4,110,146.8,220],20.8,g=.05,a=.6); add(pad,0)
 k=0
-while k*60/128 < 16.4: add(thud(.22 if k%2==0 else .12),k*60/128); k+=1
+while k*60/128 < 20.6: add(thud(.22 if k%2==0 else .12),k*60/128); k+=1
 n=N; x=rng.standard_normal(n); y=np.zeros(n); acc=0
-for i in range(n): acc+=.004*(x[i]-acc); y[i]=acc
+for q in range(n): acc+=.004*(x[q]-acc); y[q]=acc
 add(y*.9,0)
-add(whoosh(.25,.35),f(34))
-add(thud(.5),f(72)); add(whoosh(.3,.35),f(70))
-add(whoosh(.3,.4,False),f(112)); add(whoosh(.35,.35),f(116)); add(thud(.4),f(130))
-add(whoosh(.3,.3),f(166))
-for fr in [178,184,189,193,197,200,203,205,207,209]: add(tick(.35),f(fr),pan=-.1)
-add(flip(),f(210),1.4); add(thud(.6),f(210))
-add(thud(.45),f(252)); add(whoosh(.3,.3),f(256))
-add(whoosh(.3,.3,False),f(340)); add(whoosh(.3,.3),f(412))
-add(tick(.6),f(452)); add(flip(),f(455),.8)
-add(thud(1.0),f(506)); add(chord([146.8,220,277.2,329.6,440],4.3,g=.09,a=.01),f(506))
-add(flip(),f(588),1.2); add(tick(.4),f(588))
+add(thud(.5),f(138)); add(whoosh(.3,.35),f(136))
+add(whoosh(.3,.4,False),f(174)); add(whoosh(.35,.35),f(178)); add(thud(.4),f(192))
+add(whoosh(.3,.3),f(226))
+for fr in [238,244,249,253,257,260,263,265,267,269]: add(tick(.35),f(fr),pan=-.1)
+add(flip(),f(270),1.4); add(thud(.6),f(270))
+add(thud(.45),f(306)); add(whoosh(.3,.3,False),f(436)); add(whoosh(.3,.3),f(556))
+add(tick(.6),f(586)); add(flip(),f(589),.8)
+add(thud(1.0),f(632)); add(chord([146.8,220,277.2,329.6,440],4.0,g=.09,a=.01),f(632))
+add(flip(),f(706),1.2); add(tick(.4),f(706))
 mix=np.stack([L,R],1)
 # fade de segurança só no último quadro, normaliza para -1.5 dBFS de pico
 mix[-int(.05*SR):]*=np.linspace(1,0,int(.05*SR))[:,None]
