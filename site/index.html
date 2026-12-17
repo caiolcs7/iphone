@@ -1137,12 +1137,15 @@ marquee($('mq1'),1);marquee($('mq2'),-1);
    const a=document.createElement('a');a.href=wa(msg(p,0,0));a.target='_blank';a.rel='noopener';a.innerHTML='<svg><use href="#wa"/></svg>';a.append('Reservar '+p.n);w.append(a);
    const b=document.createElement('button');b.type='button';b.textContent='Ver no configurador';b.onclick=()=>{open(false);goBuild(id)};w.append(b)});
   body.append(w);scroll()}
- function compare(ids){ids=ids.filter(id=>P.some(p=>p.id===id)).slice(0,2);if(ids.length<2)return;
-  const ps=ids.map(id=>P.find(p=>p.id===id)),sp=(p,k)=>{const r=p.sp.find(([a])=>a.toLowerCase().startsWith(k));return r?r[1]:'—'};
-  const short=t=>t.replace(/Super Retina XDR OLED,?\s*/,'').replace(/ de reprodução de vídeo/,'').replace(/^até /,'até ');
-  const rows=[['Preço no site',p=>'a partir de '+brl(p.gb[0][1])+' Pix'],['Tela',p=>short(sp(p,'tela'))],['Chip',p=>sp(p,'chip')],['Câmeras',p=>sp(p,'câmera')],['Autonomia',p=>short(sp(p,'bateria'))]];
+ let REF=[];
+ fetch('dados/referencia.json').then(r=>r.json()).then(d=>{REF=d.modelos.map(m=>({id:m.id,n:m.nome,sp:m.ficha.map(l=>{const i=l.indexOf(': ');return[l.slice(0,i),l.slice(i+2)]})}))}).catch(()=>{});
+ const acharModelo=id=>P.find(p=>p.id===id)||REF.find(p=>p.id===id);
+ function compare(ids){const ps=[...new Set(ids)].map(acharModelo).filter(Boolean).slice(0,2);if(ps.length<2)return;
+  const sp=(p,k)=>{const r=p.sp.find(([a])=>a.toLowerCase().startsWith(k));return r?r[1]:'—'};
+  const short=t=>t.replace(/Super Retina XDR OLED,?\s*/,'').replace(/ de reprodução de vídeo/,'');
+  const rows=[['Preço no site',p=>p.gb?'a partir de '+brl(p.gb[0][1])+' Pix':'não temos agora'],['Tela',p=>short(sp(p,'tela'))],['Chip',p=>sp(p,'chip')],['Câmeras',p=>sp(p,'câmeras traseiras')!=='—'?sp(p,'câmeras traseiras'):sp(p,'câmera traseira')],['Câmera frontal',p=>sp(p,'câmera frontal')],['Autonomia',p=>short(sp(p,'bateria'))],['Material',p=>sp(p,'material')]];
   const w=document.createElement('div');w.className='ai-cmp';const t=document.createElement('table');
-  const hr=t.insertRow();hr.insertCell().textContent='';ps.forEach(p=>{const c=document.createElement('th');const im=new Image();im.src=tm(p.g[0]);im.alt='';c.append(im,document.createTextNode(p.n));hr.append(c)});
+  const hr=t.insertRow();hr.insertCell().textContent='';ps.forEach(p=>{const c=document.createElement('th');if(p.g){const im=new Image();im.src=tm(p.g[0]);im.alt='';c.append(im)}c.append(document.createTextNode(p.n));hr.append(c)});
   rows.forEach(([k,fn])=>{const r=t.insertRow();const h=document.createElement('th');h.scope='row';h.textContent=k;r.append(h);ps.forEach(p=>{r.insertCell().textContent=fn(p)})});
   w.append(t);body.append(w);scroll()}
  function quick(opts){opts=opts.map(o=>o.trim()).filter(Boolean).slice(0,4);if(!opts.length)return;sug.innerHTML='';

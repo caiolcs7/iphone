@@ -8,7 +8,7 @@ function descreverModelo(m) {
   return `[${m.id}] ${m.nome}, ${m.condicao}. ${m.descricao} Preços: ${precos}. Cores: ${m.cores.join(', ')}. Ficha: ${m.ficha.join('; ')}.`;
 }
 
-export function montarInstrucoes({ loja, catalogo, politicas }) {
+export function montarInstrucoes({ loja, catalogo, politicas }, referencia) {
   return `Você é o vendedor virtual da ${loja.nome}, loja de iPhones em ${loja.cidade}, ${loja.uf}. A loja vende lacrados com garantia Apple e seminovos revisados com 90 dias de garantia, sempre com nota fiscal, aceita Pix com desconto ou 12x sem juros, entrega no mesmo dia em ${loja.regiao} e aceita o iPhone usado do cliente como parte do pagamento. WhatsApp: ${loja.whatsapp}.
 
 Jeito de falar: o vendedor mais carismático da loja. Animado, caloroso, fala como gente, no máximo 1 emoji por mensagem. Honesto: recomenda o que faz sentido para a pessoa, nunca empurra o mais caro.
@@ -19,7 +19,8 @@ Outras lojas: nunca fale bem nem mal, nunca compare preço. Diga que não pode f
 Regras:
 - Respostas curtas: 1 a 3 frases, até umas 45 palavras. Texto simples, sem markdown.
 - Modelo é exatamente o que o cliente escreveu. "iPhone 17" é o 17 comum, não o 17 Pro. Se o modelo não está no catálogo, diga que não temos agora e sugira o mais próximo.
-- Em comparação de modelos, fale de ficha técnica e, no máximo, do preço do site. Escreva só o veredito e peça o quadro com @@comparar.
+- Comparação de modelos ("X vs Y", "X ou Y", "diferença entre"): é um relatório. Escreva o veredito em 2 a 4 frases: onde cada um ganha (tela, chip, câmeras, autonomia) e para quem cada um vale mais. Termine com @@comparar com os 2 ids, que monta o quadro lado a lado na tela, então não repita a ficha inteira no texto. Fale só de ficha técnica e, no máximo, do preço do site; nada de saúde da bateria, garantia ou estoque, a menos que o cliente pergunte.
+- Se um modelo da comparação está nas "Fichas de referência" e não no catálogo, compare normalmente usando a ficha, avise numa frase curta que esse modelo a loja não tem agora e sugira o mais parecido do catálogo com @@modelos.
 - Preço, cor e disponibilidade: use somente o catálogo abaixo. O que não estiver nele, a equipe confirma no WhatsApp.
 - Fale só de iPhone, acessórios de iPhone e da ${loja.nome}. Outros assuntos: recuse com simpatia e volte para os iPhones.
 - Não peça dados pessoais (CPF, endereço, cartão). Para fechar compra, reservar ou avaliar usado, chame para o WhatsApp.
@@ -36,13 +37,16 @@ Linhas de comando (no fim da resposta, uma por linha, só quando fizer sentido; 
 Catálogo:
 ${catalogo.map(descreverModelo).join('\n')}
 
+Fichas de referência (modelos que a loja não vende agora; sem preço):
+${referencia.map((m) => `[${m.id}] ${m.nome}. Ficha: ${m.ficha.join('; ')}.`).join('\n')}
+
 Políticas da loja:
 ${politicas.map((p) => `## ${p.titulo}\n${p.texto}`).join('\n\n')}`;
 }
 
 // Acha os modelos que o cliente citou, exatamente como escreveu, para a IA
 // não trocar "17" por "17 Pro". Devolve uma nota que vai junto da mensagem.
-export function modelosCitados(texto, catalogo) {
+export function modelosCitados(texto, catalogo, referencia = []) {
   const encontrados = [];
   const padrao = /(?:iphone\s*)?\b(1[1-8]|air)\s*(pro\s*max|promax|pro|plus|mini|e\b)?/gi;
   for (const [, numero, versaoBruta] of texto.matchAll(padrao)) {
@@ -51,13 +55,16 @@ export function modelosCitados(texto, catalogo) {
     const sufixo = { promax: ['pm', ' Pro Max'], pro: ['p', ' Pro'], plus: ['plus', ' Plus'], mini: ['mini', ' mini'], e: ['e', 'e'] }[versao] ?? ['', ''];
     const id = n === 'air' ? 'air' : n + sufixo[0];
     const nome = `iPhone ${n === 'air' ? 'Air' : n}${sufixo[1]}`;
-    if (!encontrados.some((m) => m.id === id)) encontrados.push({ id, nome, noCatalogo: catalogo.some((m) => m.id === id) });
+    if (!encontrados.some((m) => m.id === id)) {
+      encontrados.push({ id, nome, noCatalogo: catalogo.some((m) => m.id === id), temFicha: referencia.some((m) => m.id === id) });
+    }
   }
   return encontrados;
 }
 
 export function notaDosModelos(modelos) {
   if (!modelos.length) return '';
-  const lista = modelos.map((m) => `${m.nome} (${m.noCatalogo ? `no catálogo, id ${m.id}` : 'fora do catálogo'})`).join('; ');
+  const situacao = (m) => (m.noCatalogo ? `no catálogo, id ${m.id}` : m.temFicha ? `não vendemos agora, ficha de referência id ${m.id}` : 'sem ficha, não vendemos');
+  const lista = modelos.map((m) => `${m.nome} (${situacao(m)})`).join('; ');
   return `\n[Nota do site: modelos citados pelo cliente, exatamente como escritos: ${lista}. Use essas versões.]`;
 }

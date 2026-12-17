@@ -44,9 +44,10 @@ test('pergunta sobre um modelo específico vai para a IA', () => {
 
 test('modelo citado é lido exatamente como o cliente escreveu', () => {
   const catalogo = [{ id: '16p' }, { id: '17p' }];
-  assert.deepEqual(modelosCitados('iphone 16 pro vs 17', catalogo), [
-    { id: '16p', nome: 'iPhone 16 Pro', noCatalogo: true },
-    { id: '17', nome: 'iPhone 17', noCatalogo: false },
+  const referencia = [{ id: '17' }];
+  assert.deepEqual(modelosCitados('iphone 16 pro vs 17', catalogo, referencia), [
+    { id: '16p', nome: 'iPhone 16 Pro', noCatalogo: true, temFicha: false },
+    { id: '17', nome: 'iPhone 17', noCatalogo: false, temFicha: true },
   ]);
 });
 

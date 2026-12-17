@@ -5,8 +5,10 @@ import { buscarRespostaPronta } from './_lib/respostas-prontas.js';
 import { montarInstrucoes, modelosCitados, notaDosModelos } from './_lib/prompt.js';
 import { perguntarAoGemini } from './_lib/gemini.js';
 
-const dados = JSON.parse(readFileSync(new URL('../dados/loja.json', import.meta.url), 'utf8'));
-const instrucoes = montarInstrucoes(dados);
+const lerJson = (caminho) => JSON.parse(readFileSync(new URL(caminho, import.meta.url), 'utf8'));
+const dados = lerJson('../dados/loja.json');
+const referencia = lerJson('../dados/referencia.json').modelos;
+const instrucoes = montarInstrucoes(dados, referencia);
 const MAXIMO_DE_MENSAGENS_NO_HISTORICO = 10;
 
 const RECUSA_DE_INJECAO =
@@ -61,7 +63,7 @@ export default async function handler(req, res) {
   const chave = process.env.GEMINI_API_KEY;
   if (!chave) return res.status(503).json({ erro: 'sem_chave' });
 
-  const citados = modelosCitados(pergunta.texto, dados.catalogo);
+  const citados = modelosCitados(pergunta.texto, dados.catalogo, referencia);
   pergunta.nota = notaDosModelos(citados);
   try {
     const texto = await perguntarAoGemini({
