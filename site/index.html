@@ -742,9 +742,9 @@ dialog .db p+p{margin-top:10px}
 <dialog id="spec" class="specd" data-lenis-prevent><div class="dh"><h3 id="specT"></h3><button class="x" aria-label="Fechar" onclick="this.closest('dialog').close()">×</button></div><div class="db"><div class="sgal"><div class="sv" id="specV"><img id="specImg" alt="" decoding="async"></div><div class="sth" id="specTh"></div><div class="scol"><div class="dots" id="specSw" role="group" aria-label="Cores"></div><span id="specCor"></span></div></div><div class="spech"><span class="tg" id="specTag"></span><p id="specD"></p><b id="specP" class="num"></b></div><dl class="spect" id="specL"></dl><a class="pill" id="specWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar pelo WhatsApp</a></div></dialog>
 <div class="mbar" id="mbar"><span><b>Dúvida em algum modelo?</b>Resposta em minutos</span><a class="pill" id="mbarWa" href="#" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>WhatsApp</a></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 (()=>{
 const WA='5521971540785';
@@ -1171,7 +1171,7 @@ marquee($('mq1'),1);marquee($('mq2'),-1);
    t.remove();
    if(!r.ok||dados.erro)throw new Error(dados.erro||'ia_indisponivel');
    const texto=dados.texto,limpo=texto.split('@@')[0].trim();
-   bubble('a',limpo);turns.push({papel:'loja',texto:limpo});
+   bubble('a',limpo);turns.push({papel:'loja',texto:limpo,assinatura:dados.assinatura});
    const cm=texto.match(/@@comparar:\s*([a-z0-9, ]+)/i);if(cm){const ids=cm[1].split(',').map(x=>x.trim());const cit=dados.citados||[];if(!cit.length||ids.every(i=>cit.includes(i)))compare(ids)}
    const mm=texto.match(/@@modelos:\s*([a-z0-9, ]+)/i);if(mm)actions(mm[1].split(',').map(x=>x.trim()));
    const om=texto.match(/@@opcoes:\s*([^\n]+)/i);if(om)quick(om[1].split('|'));
