@@ -68,7 +68,7 @@ export default async function handler(req, res) {
       instrucoes,
       historico,
       chave,
-      modelo: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+      modelo: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
     });
     return res.json({
       texto: limparSaida(texto, dados.loja.whatsappLink),

@@ -33,7 +33,7 @@ testes/                    testes automáticos (npm run testar)
 | nome | obrigatória | para quê |
 |---|---|---|
 | `GEMINI_API_KEY` | sim | chave criada em aistudio.google.com/apikey |
-| `GEMINI_MODEL` | não | modelo do Gemini; padrão `gemini-2.5-flash` |
+| `GEMINI_MODEL` | não | modelo do Gemini; padrão `gemini-3.5-flash-lite` |
 | `ORIGENS_PERMITIDAS` | não | domínios que podem usar o chat, separados por vírgula. Sem ela, só o próprio domínio do site |
 | `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` | não | guardam o limite de mensagens num Redis gratuito da Upstash. Sem elas, o limite fica na memória do servidor e zera quando a Vercel reinicia a função |
 
