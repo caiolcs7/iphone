@@ -72,12 +72,6 @@
   "label": "hide #s1 show #s2"
  },
  {
-  "t": 4.6,
-  "frame": 138,
-  "type": "enter",
-  "label": "#old"
- },
- {
   "t": 4.7333,
   "frame": 142,
   "type": "enter",
@@ -112,58 +106,52 @@
   "frame": 150,
   "type": "word",
   "label": "Moura:"
- },
- {
-  "t": 5.8,
-  "frame": 174,
-  "type": "exit",
-  "label": "#c2a"
- },
- {
-  "t": 5.8667,
-  "frame": 176,
-  "type": "exit",
-  "label": "#old"
  },
  {
   "t": 6,
   "frame": 180,
-  "type": "enter",
-  "label": "#neoW"
+  "type": "cut",
+  "label": "hide #s2 show #s2b"
  },
  {
-  "t": 6.1333,
-  "frame": 184,
+  "t": 6,
+  "frame": 180,
+  "type": "whip",
+  "label": "#cam2b"
+ },
+ {
+  "t": 6.2,
+  "frame": 186,
   "type": "enter",
   "label": "entra"
  },
  {
-  "t": 6.1333,
-  "frame": 184,
+  "t": 6.2,
+  "frame": 186,
   "type": "word",
   "label": "entra"
  },
  {
-  "t": 6.2667,
-  "frame": 188,
+  "t": 6.3333,
+  "frame": 190,
   "type": "enter",
   "label": "na"
  },
  {
-  "t": 6.2667,
-  "frame": 188,
+  "t": 6.3333,
+  "frame": 190,
   "type": "word",
   "label": "na"
  },
  {
-  "t": 6.4333,
-  "frame": 193,
+  "t": 6.5,
+  "frame": 195,
   "type": "enter",
   "label": "troca."
  },
  {
-  "t": 6.4333,
-  "frame": 193,
+  "t": 6.5,
+  "frame": 195,
   "type": "word",
   "label": "troca."
  },
@@ -171,25 +159,7 @@
   "t": 7.6,
   "frame": 228,
   "type": "cut",
-  "label": "hide #s2 show #s3"
- },
- {
-  "t": 7.6,
-  "frame": 228,
-  "type": "enter",
-  "label": "#fb2"
- },
- {
-  "t": 7.7,
-  "frame": 231,
-  "type": "enter",
-  "label": "#fa"
- },
- {
-  "t": 7.7,
-  "frame": 231,
-  "type": "enter",
-  "label": "#fc"
+  "label": "hide #s2b show #s3"
  },
  {
   "t": 7.7333,
@@ -240,272 +210,272 @@
   "label": "hide #s3 show #s4"
  },
  {
-  "t": 11.3333,
-  "frame": 340,
+  "t": 10.6,
+  "frame": 318,
   "type": "enter",
   "label": "Seminovo"
  },
  {
-  "t": 11.3333,
-  "frame": 340,
+  "t": 10.6,
+  "frame": 318,
   "type": "word",
   "label": "Seminovo"
  },
  {
-  "t": 11.4667,
-  "frame": 344,
+  "t": 10.7333,
+  "frame": 322,
   "type": "enter",
   "label": "com"
  },
  {
-  "t": 11.4667,
-  "frame": 344,
+  "t": 10.7333,
+  "frame": 322,
   "type": "word",
   "label": "com"
  },
  {
-  "t": 11.6333,
-  "frame": 349,
+  "t": 10.9,
+  "frame": 327,
   "type": "enter",
   "label": "1"
  },
  {
-  "t": 11.6333,
-  "frame": 349,
+  "t": 10.9,
+  "frame": 327,
   "type": "word",
   "label": "1"
  },
  {
-  "t": 11.7333,
-  "frame": 352,
+  "t": 11,
+  "frame": 330,
   "type": "enter",
   "label": "ano"
  },
  {
-  "t": 11.7333,
-  "frame": 352,
+  "t": 11,
+  "frame": 330,
   "type": "word",
   "label": "ano"
  },
  {
-  "t": 11.8333,
-  "frame": 355,
+  "t": 11.1,
+  "frame": 333,
   "type": "enter",
   "label": "de"
  },
  {
-  "t": 11.8333,
-  "frame": 355,
+  "t": 11.1,
+  "frame": 333,
   "type": "word",
   "label": "de"
  },
  {
-  "t": 12,
-  "frame": 360,
+  "t": 11.2667,
+  "frame": 338,
   "type": "enter",
   "label": "garantia."
  },
  {
-  "t": 12,
-  "frame": 360,
+  "t": 11.2667,
+  "frame": 338,
   "type": "word",
   "label": "garantia."
  },
  {
-  "t": 14.6,
-  "frame": 438,
+  "t": 14,
+  "frame": 420,
   "type": "cut",
   "label": "hide #s4 show #s5"
  },
  {
-  "t": 14.8667,
-  "frame": 446,
+  "t": 14.2,
+  "frame": 426,
   "type": "enter",
   "label": "Entrega"
  },
  {
-  "t": 14.8667,
-  "frame": 446,
+  "t": 14.2,
+  "frame": 426,
   "type": "word",
   "label": "Entrega"
  },
  {
-  "t": 15,
-  "frame": 450,
+  "t": 14.3333,
+  "frame": 430,
   "type": "enter",
   "label": "em"
  },
  {
-  "t": 15,
-  "frame": 450,
+  "t": 14.3333,
+  "frame": 430,
   "type": "word",
   "label": "em"
  },
  {
-  "t": 15.2,
-  "frame": 456,
+  "t": 14.5333,
+  "frame": 436,
   "type": "enter",
   "label": "todo"
  },
  {
-  "t": 15.2,
-  "frame": 456,
+  "t": 14.5333,
+  "frame": 436,
   "type": "word",
   "label": "todo"
  },
  {
-  "t": 15.3333,
-  "frame": 460,
+  "t": 14.6667,
+  "frame": 440,
   "type": "enter",
   "label": "o"
  },
  {
-  "t": 15.3333,
-  "frame": 460,
+  "t": 14.6667,
+  "frame": 440,
   "type": "word",
   "label": "o"
  },
  {
-  "t": 15.4667,
-  "frame": 464,
+  "t": 14.8,
+  "frame": 444,
   "type": "enter",
   "label": "RJ."
  },
  {
-  "t": 15.4667,
-  "frame": 464,
+  "t": 14.8,
+  "frame": 444,
   "type": "word",
   "label": "RJ."
  },
  {
-  "t": 18.6,
-  "frame": 558,
+  "t": 17,
+  "frame": 510,
   "type": "cut",
   "label": "hide #s5 show #s6"
  },
  {
-  "t": 18.6,
-  "frame": 558,
+  "t": 17,
+  "frame": 510,
   "type": "snap",
   "label": "#cam6"
  },
  {
-  "t": 19.5333,
-  "frame": 586,
+  "t": 17.9333,
+  "frame": 538,
   "type": "press",
   "label": "#fb"
  },
  {
-  "t": 19.6333,
-  "frame": 589,
+  "t": 18.0333,
+  "frame": 541,
   "type": "show",
   "label": "#fon"
  },
  {
-  "t": 19.6333,
-  "frame": 589,
+  "t": 18.0333,
+  "frame": 541,
   "type": "hide",
   "label": "#foff"
  },
  {
-  "t": 19.6667,
-  "frame": 590,
+  "t": 18.0667,
+  "frame": 542,
   "type": "enter",
   "label": "140"
  },
  {
-  "t": 19.6667,
-  "frame": 590,
+  "t": 18.0667,
+  "frame": 542,
   "type": "word",
   "label": "140"
  },
  {
-  "t": 19.8,
-  "frame": 594,
+  "t": 18.2,
+  "frame": 546,
   "type": "enter",
   "label": "mil"
  },
  {
-  "t": 19.8,
-  "frame": 594,
+  "t": 18.2,
+  "frame": 546,
   "type": "word",
   "label": "mil"
  },
  {
-  "t": 19.9333,
-  "frame": 598,
+  "t": 18.3333,
+  "frame": 550,
   "type": "enter",
   "label": "já"
  },
  {
-  "t": 19.9333,
-  "frame": 598,
+  "t": 18.3333,
+  "frame": 550,
   "type": "word",
   "label": "já"
  },
  {
-  "t": 20.0667,
-  "frame": 602,
+  "t": 18.4667,
+  "frame": 554,
   "type": "enter",
   "label": "seguem."
  },
  {
-  "t": 20.0667,
-  "frame": 602,
+  "t": 18.4667,
+  "frame": 554,
   "type": "word",
   "label": "seguem."
  },
  {
-  "t": 21,
-  "frame": 630,
+  "t": 19.4,
+  "frame": 582,
   "type": "cut",
   "label": "hide #s6 show #s7"
  },
  {
-  "t": 21.0667,
-  "frame": 632,
+  "t": 19.4667,
+  "frame": 584,
   "type": "enter",
   "label": "#bl"
  },
  {
-  "t": 22,
-  "frame": 660,
+  "t": 20.4,
+  "frame": 612,
   "type": "enter",
   "label": "Chama"
  },
  {
-  "t": 22,
-  "frame": 660,
+  "t": 20.4,
+  "frame": 612,
   "type": "word",
   "label": "Chama"
  },
  {
-  "t": 22.1333,
-  "frame": 664,
+  "t": 20.5333,
+  "frame": 616,
   "type": "enter",
   "label": "no"
  },
  {
-  "t": 22.1333,
-  "frame": 664,
+  "t": 20.5333,
+  "frame": 616,
   "type": "word",
   "label": "no"
  },
  {
-  "t": 22.2667,
-  "frame": 668,
+  "t": 20.6667,
+  "frame": 620,
   "type": "enter",
   "label": "Whats."
  },
  {
-  "t": 22.2667,
-  "frame": 668,
+  "t": 20.6667,
+  "frame": 620,
   "type": "word",
   "label": "Whats."
  },
  {
-  "t": 23.5333,
-  "frame": 706,
+  "t": 21.9333,
+  "frame": 658,
   "type": "enter",
   "label": "#wa"
  }

@@ -66,44 +66,36 @@ arrego?</div>
 
   <!-- 2 TURN 72-168: estúdio, o velho sai e o novo pousa -->
   <section id="s2" class="scene" style="visibility:hidden">
-    <div class="studio"></div><div class="floor"></div>
-    <div id="cam2" class="cam">
-      <img class="ph3" id="old" src="./assets/cut/11p-verde.png" style="left:200px;top:330px;width:680px" alt="">
-      <div id="neoW" style="position:absolute;left:196px;top:300px;width:688px;height:851px">
-        <img class="ph3" id="neo" src="./assets/cut/17p-laranja.png" style="left:0;top:0;width:688px" alt="">
-        <div class="sheen" id="sh2" style="left:0;top:0;width:688px;height:851px;-webkit-mask-image:url(./assets/cut/17p-laranja.png);mask-image:url(./assets/cut/17p-laranja.png)"></div>
-      </div>
-    </div>
+    <div id="cam2a" class="cam"><div class="photo" style="background-image:url(./assets/ed-usado.jpg);background-position:55% 50%"></div><div class="grade"></div></div>
     <div class="cap s" id="c2a" style="top:1330px">Traz pra Moura:</div>
+  </section>
+  <section id="s2b" class="scene" style="visibility:hidden">
+    <div id="cam2b" class="cam"><div class="photo" style="background-image:url(./assets/ed-laranja.jpg);background-position:38% 50%"></div><div class="lift"></div><div class="grade"></div></div>
     <div class="cap" id="c2b" style="top:1320px">entra na troca.</div>
     <div class="grain"></div>
   </section>
 
-  <!-- 3 PROOF 168-252: leque de iPhones + seletor 18x -->
+  <!-- 3 PROOF: seletor 18x sobre o macro real -->
   <section id="s3" class="scene" style="visibility:hidden">
-    <div class="studio"></div>
-    <div id="cam3" class="cam">
-      <img class="ph3" id="fa" src="./assets/cut/17p-azul.png" style="left:-40px;top:1300px;width:500px" alt="">
-      <img class="ph3" id="fc" src="./assets/cut/18p-bordo.png" style="left:620px;top:1300px;width:500px" alt="">
-      <img class="ph3" id="fb2" src="./assets/cut/16pm-deserto.png" style="left:280px;top:1220px;width:520px" alt="">
-    </div>
-    <div class="cap s" id="c3a" style="top:300px">Parcela em até</div>
-    <div class="wheelbox"><div class="band"></div><div id="rows"><div>1x</div><div>2x</div><div>3x</div><div>4x</div><div>5x</div><div>6x</div><div>8x</div><div>10x</div><div>12x</div><div>15x</div><div id="r18">18x</div><div>&nbsp;</div><div>&nbsp;</div></div></div>
+    <div id="cam3" class="cam"><div class="photo" style="background-image:url(./assets/a-17p-camera.jpg);background-position:30% 0;filter:blur(18px) brightness(.5)"></div></div>
+    <div class="cap s" id="c3a" style="top:470px">Parcela em até</div>
+    <div class="wheelbox" style="top:620px"><div class="band"></div><div id="rows"><div>1x</div><div>2x</div><div>3x</div><div>4x</div><div>5x</div><div>6x</div><div>8x</div><div>10x</div><div>12x</div><div>15x</div><div id="r18">18x</div><div>&nbsp;</div><div>&nbsp;</div></div></div>
     <div class="grain"></div>
   </section>
 
-  <!-- 4 PROOF 252-342: o rapaz + o 18 Pro bordô -->
+  <!-- 4 PROOF: o rapaz (vídeo a partir de 1,3 s) -->
   <section id="s4" class="scene" style="visibility:hidden">
-    <div id="cam4" class="cam"><video class="vid" src="./assets/gen/cena2.mp4" data-start="10.2" data-media-start="0.5" muted playsinline preload="auto"></video><div class="lift"></div><div class="grade"></div></div>
+    <div id="cam4" class="cam"><video class="vid" src="./assets/gen/cena2.mp4" data-start="10.2" data-media-start="1.3" muted playsinline preload="auto"></video><div class="lift"></div><div class="grade"></div></div>
     <div class="cap" id="c4" style="top:1460px">Seminovo com
 1 ano de garantia.</div>
   </section>
 
-  <!-- 5 PROOF 342-414: entrega -->
+  <!-- 5 PROOF: entrega, iPhone real à noite -->
   <section id="s5" class="scene" style="visibility:hidden">
-    <div id="cam5" class="cam"><video class="vid" src="./assets/gen/cena3.mp4" data-start="14.6" data-media-start="0.6" muted playsinline preload="auto"></video><div class="grade"></div></div>
+    <div id="cam5" class="cam"><div class="photo" style="background-image:url(./assets/ed-noite.jpg);background-position:50% 50%"></div><div class="grade"></div></div>
     <div class="cap" id="c5" style="top:1260px">Entrega em
 todo o RJ.</div>
+    <div class="grain"></div>
   </section>
 
   <!-- 6 PROOF SOCIAL 414-504 -->
@@ -135,7 +127,7 @@ todo o RJ.</div>
 <script src="./runtime/vendor/gsap.min.js"></script>
 <script src="./runtime/motion.js"></script>
 <script>
-const M = Motion.film({ fps: 30, duration: 25, width: 1080, height: 1920, clock: 'smooth' });
+const M = Motion.film({ fps: 30, duration: 23.4, width: 1080, height: 1920, clock: 'smooth' });
 const A = '#7AA4FF';
 
 /* 1 HOOK 0-138: ela pega o iPhone, faz careta, sorri */
@@ -143,56 +135,50 @@ M.camera('#cam1', [[0, { scale: 1.0 }], [138, { scale: 1.08 }]], { origin: '540p
 M.words('#c1', { at: 8, mech: 'rise', dist: 60, gaps: [4, 4, 10, 14], accent: { color: A, frames: 34, word: -1 }, words: (i) => i === 3 ? { dist: 140, scale: 1.4 } : null });
 M.exit('#c1', { at: 128, frames: 8, to: { y: -40, blur: 8 }, hide: true });
 
-/* 2 TURN 138-228 */
+/* 2 TURN 138-228: o usado (foto real) -> o novo (foto real) */
 M.cut(138, { hide: ['#s1'], show: ['#s2'] });
-M.enter('#old', { at: 138, frames: 12, ease: 'softLand', from: { scale: 1.4, y: -40, blur: 10 } });
-M.kf('#old', 'rotation', [[138, -6], [176, 3]], { ease: 'softInOut' });
+M.camera('#cam2a', [[138, { scale: 1.18, x: 20 }], [180, { scale: 1.08, x: -20 }]], { origin: '540px 900px', ease: 'glide' });
 M.words('#c2a', { at: 142, mech: 'rise', dist: 50, gaps: [4, 4], accent: { color: A, frames: 24, word: -1 } });
-M.exit('#c2a', { at: 174, frames: 5, to: { y: -40 }, hide: true });
-M.exit('#old', { at: 176, frames: 7, ease: 'accelExit', to: { x: -1150, rotation: -18, blur: 10 }, smear: true, hide: true });
-M.enter('#neoW', { at: 180, frames: 14, ease: 'snapSettle', from: { x: 1150, rotation: 12, scale: 1.1 }, smear: { axis: 'x', px: 60, frames: 4 } });
-M.kf('#neoW', 'y', [[194, 0], [228, -14]], { ease: 'softInOut' });
-M.kf('#sh2', 'backgroundPosition', [[192, 100], [216, 0, 'softInOut']], { fmt: v => v + '% 0%' });
-M.words('#c2b', { at: 184, mech: 'rise', dist: 50, gaps: [4, 5], accent: { color: A, frames: 30, word: -1 } });
+M.cut(180, { hide: ['#s2'], show: ['#s2b'] });
+M.whip('#cam2b', { at: 180, dx: -260, dy: 0, frames: 8, smearPx: 50 });
+M.drift('#s2b', { prop: 'scale', from: 1.16, to: 1.06, start: 180, end: 228 });
+M.words('#c2b', { at: 186, mech: 'rise', dist: 50, gaps: [4, 5], accent: { color: A, frames: 30, word: -1 } });
 
-/* 3 PROOF 228-306: leque + 18x */
-M.cut(228, { hide: ['#s2'], show: ['#s3'] });
-M.enter('#fb2', { at: 228, frames: 12, ease: 'softLand', from: { y: 400 } });
-M.enter('#fa', { at: 231, frames: 14, ease: 'softLand', from: { x: 260, y: 400, rotation: 0 }, to: { x: 0, y: 0, rotation: -14 } });
-M.enter('#fc', { at: 231, frames: 14, ease: 'softLand', from: { x: -260, y: 400, rotation: 0 }, to: { x: 0, y: 0, rotation: 14 } });
-M.drift('#cam3', { prop: 'scale', from: 1, to: 1.05, start: 228, end: 306 });
+/* 3 PROOF 228-306: 18x */
+M.cut(228, { hide: ['#s2b'], show: ['#s3'] });
+M.drift('#cam3', { prop: 'scale', from: 1.1, to: 1.0, start: 228, end: 306 });
 M.words('#c3a', { at: 232, mech: 'rise', dist: 50, gaps: [3, 3] });
 M.kf('#rows', 'y', [[228, 250], [238, 90, 'softLand'], [256, -590, 'softInOut'], [270, -1150, 'crashIn']]);
 M.kf('#r18', 'color', [[270, 'rgba(255,255,255,.9)'], [272, A]]);
 M.kf('#r18', 'scale', [[268, 1], [274, 1.18, 'softLand'], [292, 1, 'softLand']]);
 M.mark(270, 'press', '18x');
 
-/* 4 PROOF 306-438: ele tira o iPhone e mostra (vídeo) */
+/* 4 PROOF 306-420: o rapaz */
 M.cut(306, { hide: ['#s3'], show: ['#s4'] });
-M.camera('#cam4', [[306, { scale: 1.1 }], [438, { scale: 1.0 }]], { origin: '540px 800px', ease: 'glide' });
-M.words('#c4', { at: 340, mech: 'rise', dist: 60, gaps: [4, 5, 3, 3, 5], accent: { color: A, frames: 40, word: [2, 3] } });
+M.camera('#cam4', [[306, { scale: 1.08 }], [420, { scale: 1.0 }]], { origin: '540px 800px', ease: 'glide' });
+M.words('#c4', { at: 318, mech: 'rise', dist: 60, gaps: [4, 5, 3, 3, 5], accent: { color: A, frames: 40, word: [2, 3] } });
 
-/* 5 PROOF 438-558: chamada de vídeo (vídeo) */
-M.cut(438, { hide: ['#s4'], show: ['#s5'] });
-M.drift('#s5', { prop: 'scale', from: 1.06, to: 1.0, start: 438, end: 558 });
-M.words('#c5', { at: 446, mech: 'rise', dist: 60, gaps: [4, 6, 4], accent: { color: A, frames: 36, word: -1 } });
+/* 5 PROOF 420-510: entrega */
+M.cut(420, { hide: ['#s4'], show: ['#s5'] });
+M.camera('#cam5', [[420, { scale: 1.18, y: 30 }], [510, { scale: 1.04, y: 0 }]], { origin: '540px 900px', ease: 'glide' });
+M.words('#c5', { at: 426, mech: 'rise', dist: 60, gaps: [4, 6, 4], accent: { color: A, frames: 36, word: -1 } });
 
-/* 6 PROOF SOCIAL 558-630 */
-M.cut(558, { hide: ['#s5'], show: ['#s6'] });
-M.snap('#cam6', { at: 558, from: { scale: 1.3 }, to: { scale: 1 }, tail: 12, origin: '540px 800px' });
-M.kf('#fg', 'opacity', [[558, 0], [574, 0], [578, 1], [600, 1], [606, 0]]);
-M.kf('#fg', 'scale', [[578, 1.3], [585, 1, 'softLand']]);
-M.press('#fg', '#fb', { at: 586, cursorDepth: .8, targetDepth: .94, lag: 1, frames: 3 });
-M.show('#fon', 589); M.hide('#foff', 589);
-M.words('#c6', { at: 590, mech: 'rise', dist: 60, gaps: [4, 4, 4], accent: { color: A, frames: 30, word: -1 } });
-M.drift('#s6', { prop: 'scale', from: 1, to: 1.04, start: 570, end: 630 });
+/* 6 PROOF SOCIAL 510-630 */
+M.cut(510, { hide: ['#s5'], show: ['#s6'] });
+M.snap('#cam6', { at: 510, from: { scale: 1.3 }, to: { scale: 1 }, tail: 12, origin: '540px 800px' });
+M.kf('#fg', 'opacity', [[510, 0], [526, 0], [530, 1], [552, 1], [558, 0]]);
+M.kf('#fg', 'scale', [[530, 1.3], [537, 1, 'softLand']]);
+M.press('#fg', '#fb', { at: 538, cursorDepth: .8, targetDepth: .94, lag: 1, frames: 3 });
+M.show('#fon', 541); M.hide('#foff', 541);
+M.words('#c6', { at: 542, mech: 'rise', dist: 60, gaps: [4, 4, 4], accent: { color: A, frames: 30, word: -1 } });
+M.drift('#s6', { prop: 'scale', from: 1, to: 1.04, start: 522, end: 582 });
 
-/* 7 CTA 630-750 */
-M.cut(630, { hide: ['#s6'], show: ['#s7'] });
-M.enter('#bl', { at: 632, frames: 18, ease: 'snapSettle', from: { scale: 3.2, blur: 16 } });
-M.words('#c7', { at: 660, mech: 'rise', dist: 60, gaps: [4, 4, 5], accent: { color: A, frames: 30, word: -1 } });
-M.enter('#wa', { at: 706, frames: 14, ease: 'snapSettle', from: { y: 120, scale: 1.3 } });
-M.drift('#cam7', { prop: 'scale', from: 1, to: .95, start: 650, end: 750 });
+/* 7 CTA 582-750 */
+M.cut(582, { hide: ['#s6'], show: ['#s7'] });
+M.enter('#bl', { at: 584, frames: 18, ease: 'snapSettle', from: { scale: 3.2, blur: 16 } });
+M.words('#c7', { at: 612, mech: 'rise', dist: 60, gaps: [4, 4, 5], accent: { color: A, frames: 30, word: -1 } });
+M.enter('#wa', { at: 658, frames: 14, ease: 'snapSettle', from: { y: 120, scale: 1.3 } });
+M.drift('#cam7', { prop: 'scale', from: 1, to: .95, start: 602, end: 702 });
 
 window.__ready = Motion.loaded().then(() => { if (/selftest/.test(location.search)) Motion.selfTest(M, { samples: 24 }); });
 </script>
