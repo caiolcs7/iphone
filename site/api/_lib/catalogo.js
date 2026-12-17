@@ -7,6 +7,9 @@ const VALIDADE_EM_MS = 15_000;
 const CONSULTA = '/rest/v1/produtos?select=id,nome,condicao,lancamento,descricao,ficha,' +
   'precos(armazenamento_gb,pix,cartao),cores(nome,bateria,vendido,ordem)&order=ordem';
 
+const CONSULTA_PROMOCOES = '/rest/v1/promocoes?select=produto_id,armazenamento_gb,preco_pix,preco_cartao,inicio,fim,ativa' +
+  '&preco_pix=not.is.null&ativa=is.true';
+
 let guardado = null;
 
 const nomeGb = (g) => (g >= 1024 ? `${g / 1024} TB` : `${g} GB`);
@@ -36,10 +39,42 @@ export function paraCatalogo(linhas) {
     .filter((m) => m.precos.length && m.cores.length);
 }
 
-async function lerDoBanco(url, chave) {
-  const resposta = await fetch(url + CONSULTA, { headers: { apikey: chave }, signal: AbortSignal.timeout(4000) });
+const quando = (ms) => new Date(ms).toLocaleString('pt-BR', {
+  timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+});
+
+// Aplica as promoções relâmpago que estão valendo agora. Só preço e prazo entram no prompt:
+// o título e o texto que o dono escreve ficam fora, a IA não recebe texto livre.
+export function aplicarPromocoes(catalogo, promocoes, agora = Date.now()) {
+  return catalogo.map((modelo) => {
+    const promo = promocoes.find((p) => p.produto_id === modelo.id && p.ativa
+      && Date.parse(p.inicio) <= agora && agora < Date.parse(p.fim));
+    if (!promo) return modelo;
+    const armazenamento = nomeGb(promo.armazenamento_gb);
+    const original = modelo.precos.find((p) => p.armazenamento === armazenamento);
+    const pix = Number(promo.preco_pix);
+    if (!original || !(pix < original.pix)) return modelo;
+    const cartao12x = promo.preco_cartao ? Number(promo.preco_cartao) : Math.round((original.cartao12x * pix) / original.pix);
+    return {
+      ...modelo,
+      precos: modelo.precos.map((p) => (p === original ? { ...p, pix, cartao12x } : p)),
+      promocao: { armazenamento, de: original.pix, por: pix, ate: quando(Date.parse(promo.fim)) },
+    };
+  });
+}
+
+async function lerJson(url, chave, caminho) {
+  const resposta = await fetch(url + caminho, { headers: { apikey: chave }, signal: AbortSignal.timeout(4000) });
   if (!resposta.ok) throw new Error(`banco respondeu ${resposta.status}`);
-  const catalogo = paraCatalogo(await resposta.json());
+  return resposta.json();
+}
+
+async function lerDoBanco(url, chave) {
+  const [linhas, promocoes] = await Promise.all([
+    lerJson(url, chave, CONSULTA),
+    lerJson(url, chave, CONSULTA_PROMOCOES).catch(() => []),
+  ]);
+  const catalogo = aplicarPromocoes(paraCatalogo(linhas), promocoes);
   if (!catalogo.length) throw new Error('catálogo vazio');
   return catalogo;
 }

@@ -5,7 +5,10 @@ function descreverModelo(m) {
   const precos = m.precos
     .map((p) => `${p.armazenamento} ${reais(p.pix)} no Pix ou 12x de ${reaisComCentavos(p.cartao12x / 12)}`)
     .join('; ');
-  return `[${m.id}] ${m.nome}, ${m.condicao}. ${m.descricao} Preços: ${precos}. Cores: ${m.cores.join(', ')}. Ficha: ${m.ficha.join('; ')}.`;
+  const oferta = m.promocao
+    ? ` OFERTA RELÂMPAGO no ${m.promocao.armazenamento}: de ${reais(m.promocao.de)} por ${reais(m.promocao.por)} no Pix, até ${m.promocao.ate}.`
+    : '';
+  return `[${m.id}] ${m.nome}, ${m.condicao}. ${m.descricao} Preços: ${precos}.${oferta} Cores: ${m.cores.join(', ')}. Ficha: ${m.ficha.join('; ')}.`;
 }
 
 export function montarInstrucoes({ loja, catalogo, politicas }, referencia) {
@@ -22,6 +25,7 @@ Regras:
 - Comparação de modelos ("X vs Y", "X ou Y", "diferença entre"): é um relatório. Escreva o veredito em 2 a 4 frases: onde cada um ganha (tela, chip, câmeras, autonomia) e para quem cada um vale mais. Termine com @@comparar com os 2 ids, que monta o quadro lado a lado na tela, então não repita a ficha inteira no texto. Fale só de ficha técnica e, no máximo, do preço do site; nada de saúde da bateria, garantia ou estoque, a menos que o cliente pergunte.
 - Se um modelo da comparação está nas "Fichas de referência" e não no catálogo, compare normalmente usando a ficha, avise numa frase curta que esse modelo a loja não tem agora e sugira o mais parecido do catálogo com @@modelos.
 - Preço, cor e disponibilidade: use somente o catálogo abaixo. O que não estiver nele, a equipe confirma no WhatsApp.
+- Se o modelo tem OFERTA RELÂMPAGO, conte a oferta (de/por e até quando) quando falar dele; é por tempo limitado, vale lembrar o prazo.
 - Fale só de iPhone, acessórios de iPhone e da ${loja.nome}. Outros assuntos: recuse com simpatia e volte para os iPhones.
 - Não peça dados pessoais (CPF, endereço, cartão). Para fechar compra, reservar ou avaliar usado, chame para o WhatsApp.
 

@@ -546,3 +546,17 @@ dialog .db p+p{margin-top:10px}
  .ai{left:0;right:0;bottom:0;width:auto;height:min(86svh,720px);border-radius:24px 24px 0 0;transform-origin:bottom center}
 }
 @media(prefers-reduced-motion:reduce){.ai,.ai-fab,.ai-m,.ai-acts{transition:none;animation:none}.msc *,.msc-tip{animation:none!important;transition:none!important}}
+
+/* promoção relâmpago (cor escolhida no painel, sempre escura o bastante para texto branco) */
+.promo.relampago{background:var(--promo,#d70015);color:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;padding:8px 16px;font-size:14px}
+.promo.relampago b{color:#fff;font-weight:700;letter-spacing:.01em}
+.promo.relampago b::before{content:"⚡ "}
+.promo.relampago .rel{font-variant-numeric:tabular-nums;opacity:.92}
+.promo.relampago .rel span{font-weight:600}
+.promo.relampago button{border:0;border-radius:980px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:5px 14px;cursor:pointer;min-height:30px}
+.promo.relampago button:hover{background:#f0eee9}
+.tg.oferta{background:var(--promo,#d70015);color:#fff;font-variant-numeric:tabular-nums}
+.shot .tg.oferta{background:var(--promo,#d70015);color:#fff}
+s.de{color:var(--mute);font-weight:400;font-size:.62em;margin-right:8px;text-decoration-thickness:1px;letter-spacing:0}
+.shelf .pr s.de{font-size:.92em;margin-right:5px}
+#oModels s.de{font-size:.85em;margin-right:6px}

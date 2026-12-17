@@ -1,4 +1,4 @@
-/* Leitura do catálogo no Supabase e aviso instantâneo quando o dono muda algo.
+/* Leitura do catálogo e das promoções no Supabase, com aviso instantâneo quando o dono muda algo.
    A chave abaixo é a publicável: só lê o que as regras do banco liberam ao público. */
 const Banco=(()=>{
  const URL_BANCO='https://mndmbokyptnpzhvsigvp.supabase.co';
@@ -6,9 +6,11 @@ const Banco=(()=>{
  const TABELAS=['produtos','precos','cores','promocoes'];
  const CONSULTA='/rest/v1/produtos?select=id,linha,nome,condicao,lancamento,descricao,tamanho,notas_quiz,ficha,'+
   'precos(armazenamento_gb,pix,cartao),cores(nome,hex,fotos,bateria,vendido,ordem)&order=ordem';
+ const CONSULTA_PROMOCOES='/rest/v1/promocoes?select=id,titulo,texto,produto_id,armazenamento_gb,preco_pix,preco_cartao,'+
+  'cor_destaque,inicio,fim,ativa&order=fim';
 
- async function lerProdutos(){
-  const r=await fetch(URL_BANCO+CONSULTA,{headers:{apikey:CHAVE}});
+ async function ler(caminho){
+  const r=await fetch(URL_BANCO+caminho,{headers:{apikey:CHAVE}});
   if(!r.ok)throw new Error('banco '+r.status);
   return r.json();
  }
@@ -26,7 +28,33 @@ const Banco=(()=>{
   return p;
  }
 
- async function catalogo(){return (await lerProdutos()).map(paraVitrine).filter(Boolean)}
+ const valendo=(pr,agora)=>pr.ativa&&Date.parse(pr.inicio)<=agora&&agora<Date.parse(pr.fim);
+
+ // Troca o preço do armazenamento em promoção e guarda o original (gb[i].de) para riscar na tela.
+ // Sem preço de cartão próprio, o cartão cai na mesma proporção do Pix.
+ function comPromocoes(produtos,promocoes,agora){
+  const vigentes=promocoes.filter(pr=>valendo(pr,agora));
+  const lista=produtos.map(p=>{
+   const pr=vigentes.find(x=>x.produto_id===p.id&&x.preco_pix);
+   if(!pr)return p;
+   const i=p.gb.findIndex(([g])=>g===pr.armazenamento_gb);
+   const [g,pix,cartao]=p.gb[i]||[];
+   const novoPix=Number(pr.preco_pix);
+   if(i<0||!(novoPix<pix))return p;
+   const novoCartao=pr.preco_cartao?Number(pr.preco_cartao):Math.round(cartao*novoPix/pix);
+   const gbs=p.gb.map(x=>x.slice());
+   gbs[i]=[g,novoPix,novoCartao];gbs[i].de=[pix,cartao];
+   return {...p,gb:gbs,promo:{i,fim:Date.parse(pr.fim),titulo:pr.titulo,cor:pr.cor_destaque}};
+  });
+  const faixa=vigentes[0]?{...vigentes[0],fim:Date.parse(vigentes[0].fim)}:null; // a que termina primeiro
+  return {produtos:lista,faixa};
+ }
+
+ // Próximo instante em que algo muda sozinho: uma promoção começa ou termina.
+ function proximaVirada(promocoes,agora){
+  const tempos=promocoes.filter(pr=>pr.ativa).flatMap(pr=>[Date.parse(pr.inicio),Date.parse(pr.fim)]).filter(t=>t>agora);
+  return tempos.length?Math.min(...tempos):null;
+ }
 
  // Canal do Supabase Realtime (protocolo Phoenix): avisa a cada insert/update/delete.
  function escutar(aoMudar){
@@ -47,13 +75,29 @@ const Banco=(()=>{
  }
 
  // Várias mudanças seguidas (ex.: trocar 3 preços) viram uma só releitura.
+ // Entre uma releitura e outra, o relógio liga e desliga as promoções no segundo certo.
  function acompanhar(aplicar){
-  let espera;
-  const recarregar=()=>{clearTimeout(espera);espera=setTimeout(()=>catalogo().then(aplicar).catch(()=>{}),250)};
+  let espera,virada,base=null;
+  function publicar(){
+   if(!base)return;
+   const agora=Date.now();
+   const {produtos,faixa}=comPromocoes(base.produtos,base.promocoes,agora);
+   aplicar(produtos,faixa);
+   clearTimeout(virada);
+   const t=proximaVirada(base.promocoes,agora);
+   if(t)virada=setTimeout(publicar,Math.min(t-agora+50,2**31-1));
+  }
+  const recarregar=()=>{clearTimeout(espera);espera=setTimeout(async()=>{
+   try{
+    const [linhas,promocoes]=await Promise.all([ler(CONSULTA),ler(CONSULTA_PROMOCOES).catch(()=>[])]);
+    base={produtos:linhas.map(paraVitrine).filter(Boolean),promocoes};
+    publicar();
+   }catch{}
+  },250)};
   recarregar();
   escutar(recarregar);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)recarregar()});
  }
 
- return {catalogo,acompanhar,paraVitrine};
+ return {acompanhar,paraVitrine,comPromocoes,proximaVirada};
 })();

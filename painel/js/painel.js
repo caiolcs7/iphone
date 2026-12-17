@@ -18,6 +18,7 @@ const banco = window.supabase.createClient(URL_BANCO, CHAVE_PUBLICA, {
 
 const $ = (id) => document.getElementById(id);
 let produtos = [];
+let promocoes = [];
 let espacoUsado = 0;
 let editando = null; // id do modelo aberto no editor
 let filtro = 'todos';
@@ -168,9 +169,10 @@ async function abrirPainel() {
 /* ---------- dados ---------- */
 
 async function carregar() {
-  const [{ data, error }, espaco] = await Promise.all([
+  const [{ data, error }, espaco, promos] = await Promise.all([
     banco.from('produtos').select('*, precos(*), cores(*)').order('ordem'),
     banco.rpc('espaco_das_fotos'),
+    banco.from('promocoes').select('*').order('inicio', { ascending: false }).limit(40),
   ]);
   if (error) { avisar(mensagemDeErro(error), 'erro'); return; }
   produtos = data.map((p) => ({
@@ -179,7 +181,9 @@ async function carregar() {
     cores: p.cores.sort((a, b) => a.ordem - b.ordem || a.id - b.id),
   }));
   espacoUsado = Number(espaco.data ?? 0);
+  promocoes = promos.data ?? [];
   desenharLista();
+  desenharPromocoes();
   if (editando && !$('editor').querySelector('[data-sujo]')) desenharEditor();
   if (!$('abaHistorico').hidden) carregarHistorico();
 }
@@ -544,6 +548,140 @@ $('dialogoNovo').addEventListener('close', async () => {
   if (ok) { await carregar(); abrirEditor(id); }
 });
 
+/* ---------- promoções ---------- */
+
+function desenharPromocoes() {
+  const agora = Date.now();
+  const ordem = { 'no ar': 0, agendada: 1, encerrada: 2 };
+  const lista = [...promocoes].sort((a, b) => ordem[R.estadoDaPromocao(a, agora)] - ordem[R.estadoDaPromocao(b, agora)]);
+  const quando = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  $('promocoes').replaceChildren(...(lista.length ? lista.map((pr) => {
+    const estado = R.estadoDaPromocao(pr, agora);
+    const original = produto(pr.produto_id)?.precos.find((x) => x.armazenamento_gb === pr.armazenamento_gb);
+    const oferta = pr.preco_pix && original
+      ? `${nomeDoModelo(pr.produto_id)} ${R.nomeGb(pr.armazenamento_gb)}: de ${R.brl(original.pix)} por ${R.brl(pr.preco_pix)} (−${R.desconto(original.pix, pr.preco_pix)}%)`
+      : 'Só aviso no topo do site';
+    const relogio = estado === 'no ar' ? ['termina em ', el('span', { 'data-fim': Date.parse(pr.fim) })]
+      : estado === 'agendada' ? `começa ${quando(pr.inicio)}` : (pr.ativa ? `terminou ${quando(pr.fim)}` : 'encerrada antes do prazo');
+    const item = el('li', { class: `promocao ${estado === 'encerrada' ? 'encerrada' : ''}` },
+      el('span', {}, el('b', {}, pr.titulo), el('br'), el('small', {}, oferta)),
+      estado !== 'encerrada' ? el('button', { class: 'botao perigo pequeno', onclick: () => encerrarPromocao(pr) }, 'Encerrar agora') : el('span'),
+      el('small', {}, el('span', { class: `estado ${estado.replace(' ', '-')}` }, estado), relogio));
+    item.style.setProperty('--promo', pr.cor_destaque);
+    return item;
+  }) : [el('li', { class: 'nota' }, 'Nenhuma promoção ainda.')]));
+  atualizarRelogios();
+}
+
+function atualizarRelogios() {
+  document.querySelectorAll('[data-fim]').forEach((e) => {
+    const falta = Number(e.dataset.fim) - Date.now();
+    e.textContent = R.restante(falta);
+    if (falta <= 0 && !e.dataset.virou) { e.dataset.virou = '1'; desenharPromocoes(); }
+  });
+}
+setInterval(atualizarRelogios, 1000);
+
+async function encerrarPromocao(pr) {
+  if (!(await confirmar('Encerrar a promoção?', `"${pr.titulo}" sai do site agora e o preço volta ao normal.`, 'Encerrar', true))) return;
+  await tentar(() => banco.from('promocoes').update({ ativa: false }).eq('id', pr.id), 'Promoção encerrada. O site já voltou ao preço normal.');
+}
+
+const formPromo = $('formPromo');
+const campo = (nome) => formPromo.elements[nome];
+let textoEditado = false;
+
+function precoOriginal() {
+  return produto(campo('produto').value)?.precos.find((x) => x.armazenamento_gb === Number(campo('gb').value));
+}
+
+function atualizarFormPromo() {
+  const p = produto(campo('produto').value);
+  $('promoPrecos').hidden = !p;
+  campo('gb').closest('label').hidden = !p;
+  if (p && ![...campo('gb').options].some((o) => o.dataset.produto === p.id)) {
+    campo('gb').replaceChildren(...p.precos.map((x) => el('option', { value: x.armazenamento_gb, 'data-produto': p.id }, R.nomeGb(x.armazenamento_gb))));
+  }
+  const original = precoOriginal();
+  const pix = R.lerPreco(campo('pix').value);
+  $('promoAtual').textContent = original ? `Hoje: ${R.brl(original.pix)}${pix > 0 && pix < original.pix ? ` · −${R.desconto(original.pix, pix)}%` : ''}` : '';
+  const automatico = original && pix > 0 ? R.cartaoProporcional(pix, Number(original.pix), Number(original.cartao)) : null;
+  campo('cartao').placeholder = automatico ? String(automatico) : '';
+  $('promoCartao').textContent = automatico ? 'Vazio = cai na mesma proporção do Pix' : '';
+  if (!textoEditado) campo('texto').value = p && pix > 0 ? R.textoDaOferta(p.nome, Number(campo('gb').value), pix) : '';
+}
+
+$('novaPromocao').addEventListener('click', () => {
+  formPromo.reset();
+  textoEditado = false;
+  $('promoErro').textContent = '';
+  campo('produto').replaceChildren(el('option', { value: '' }, 'Nenhum: só aviso no topo'),
+    ...produtos.filter((p) => p.precos.length).map((p) => el('option', { value: p.id }, p.nome)));
+  campo('gb').replaceChildren();
+  $('promoCores').replaceChildren(...R.CORES_DE_DESTAQUE.map(([hex, nome], i) => {
+    const bolinha = el('span');
+    bolinha.style.setProperty('--c', hex);
+    return el('label', { title: nome }, el('input', { type: 'radio', name: 'cor', value: hex, checked: i === 0, 'aria-label': nome }), bolinha);
+  }));
+  $('promoDuracoes').replaceChildren(...R.DURACOES.map(([v, nome], i) =>
+    el('label', {}, el('input', { type: 'radio', name: 'duracao', value: v, checked: i === 1 }), el('span', {}, nome))));
+  $('promoInicioCampo').hidden = true;
+  atualizarFormPromo();
+  $('dialogoPromo').showModal();
+});
+
+formPromo.addEventListener('input', (e) => {
+  if (e.target.name === 'texto') textoEditado = true;
+  if (e.target.name === 'agora') $('promoInicioCampo').hidden = e.target.checked;
+  if (e.target.name === 'produto') campo('pix').value = '';
+  atualizarFormPromo();
+});
+
+formPromo.addEventListener('submit', async (e) => {
+  if (e.submitter?.value !== 'publicar') return;
+  e.preventDefault();
+  const erro = (t) => { $('promoErro').textContent = t; };
+  const p = produto(campo('produto').value);
+  const original = precoOriginal();
+  const titulo = campo('titulo').value.trim();
+  const texto = campo('texto').value.trim();
+  const pix = R.lerPreco(campo('pix').value);
+  const cartaoDigitado = campo('cartao').value.trim() ? R.lerPreco(campo('cartao').value) : null;
+
+  if (!titulo) return erro('Dê um título para a promoção.');
+  if (![titulo, texto].every(R.textoLimpo)) return erro('Não use os sinais < ou > nos textos.');
+  if (p && !(pix > 0)) return erro('Digite o preço promocional no Pix.');
+  if (p && pix >= Number(original.pix)) return erro(`O preço da promoção precisa ser menor que o de hoje (${R.brl(original.pix)}).`);
+  if (p && cartaoDigitado !== null && !(cartaoDigitado > 0 && cartaoDigitado < Number(original.cartao))) {
+    return erro(`O cartão precisa ser menor que o de hoje (${R.brl(original.cartao)}).`);
+  }
+  const inicio = campo('agora').checked ? Date.now() : new Date(campo('inicio').value).getTime();
+  if (!Number.isFinite(inicio)) return erro('Escolha quando a promoção começa.');
+  const fim = R.fimDaPromocao(inicio, formPromo.elements.duracao.value);
+  if (fim <= Date.now()) return erro('Esse horário já passou.');
+
+  const resumo = p
+    ? `${p.nome} ${R.nomeGb(original.armazenamento_gb)} de ${R.brl(original.pix)} por ${R.brl(pix)} no Pix (−${R.desconto(original.pix, pix)}%).`
+    : `Aviso no topo: "${titulo}".`;
+  const quando = campo('agora').checked ? 'Aparece agora para todo mundo no site' : `Começa ${new Date(inicio).toLocaleString('pt-BR')}`;
+  const grande = p && R.mudancaGrande(Number(original.pix), pix);
+  if (!(await confirmar(grande ? 'Desconto grande, confira' : 'Publicar promoção?', `${resumo} ${quando} e termina ${new Date(fim).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}.`, 'Publicar'))) return;
+
+  // Uma promoção por modelo: a que estava valendo para ele é encerrada.
+  const anteriores = p ? promocoes.filter((x) => x.produto_id === p.id && R.estadoDaPromocao(x) !== 'encerrada') : [];
+  for (const x of anteriores) await tentar(() => banco.from('promocoes').update({ ativa: false }).eq('id', x.id));
+
+  $('promoPublicar').disabled = true;
+  const ok = await tentar(() => banco.from('promocoes').insert({
+    titulo, texto, cor_destaque: formPromo.elements.cor.value,
+    produto_id: p?.id ?? null, armazenamento_gb: p ? original.armazenamento_gb : null,
+    preco_pix: p ? pix : null, preco_cartao: p ? cartaoDigitado : null,
+    inicio: new Date(inicio).toISOString(), fim: new Date(fim).toISOString(), ativa: true,
+  }), campo('agora').checked ? 'Promoção no ar. Já aparece no site.' : 'Promoção agendada.');
+  $('promoPublicar').disabled = false;
+  if (ok) $('dialogoPromo').close();
+});
+
 /* ---------- histórico ---------- */
 
 async function carregarHistorico() {
@@ -574,8 +712,9 @@ document.querySelector('.abas').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   document.querySelectorAll('.abas button').forEach((x) => (x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
-  $('abaProdutos').hidden = b.dataset.aba !== 'produtos';
-  $('abaHistorico').hidden = b.dataset.aba !== 'historico';
+  for (const aba of ['produtos', 'promocoes', 'historico']) {
+    $(`aba${aba[0].toUpperCase()}${aba.slice(1)}`).hidden = b.dataset.aba !== aba;
+  }
   if (b.dataset.aba === 'historico') carregarHistorico();
 });
 

@@ -38,7 +38,16 @@ let dlgOpen=0;
 const cur=()=>P.find(p=>p.id===S.id);
 const bat=(p,ci=0)=>p.cores[ci][3];
 const tag=p=>p.c==='lacrado'?'Lacrado':'Seminovo';
-const msg=(p,ci,gi)=>{const[g,pix]=p.gb[gi];const b=bat(p,ci);return `Olá, LCA Store! Quero reservar o ${p.n} ${gbl(g).replace(' ','')} ${p.cores[ci][0]}, ${p.c}${b?`, bateria ${b}%`:''}, por ${brl(pix)} no Pix. Está disponível?`};
+const msg=(p,ci,gi)=>{const[g,pix]=p.gb[gi];const b=bat(p,ci);return `Olá, LCA Store! Quero reservar o ${p.n} ${gbl(g).replace(' ','')} ${p.cores[ci][0]}, ${p.c}${b?`, bateria ${b}%`:''}, por ${brl(pix)} no Pix${p.gb[gi].de?' (oferta relâmpago)':''}. Está disponível?`};
+/* promoção relâmpago: o banco.js troca o preço de um armazenamento e guarda o original em gb[i].de */
+const pi=p=>p.promo?p.promo.i:0;
+const riscado=(p,i=pi(p))=>p.gb[i].de?`<s class="de">${brl(p.gb[i].de[0])}</s>`:'';
+const selo=p=>p.promo?`<span class="tg oferta" style="--promo:${p.promo.cor}">Oferta · <span data-fim="${p.promo.fim}"></span></span>`:'';
+function restante(ms){
+ const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),z=n=>String(n).padStart(2,'0');
+ return d?`${d}d ${h}h`:h?`${h}h ${z(m)}min`:`${z(m)}:${z(s%60)}`;
+}
+setInterval(()=>document.querySelectorAll('[data-fim]').forEach(e=>{e.textContent=restante(+e.dataset.fim-Date.now())}),1000);
 ['navwa','sheetWa','closeWa','ftWa','mbarWa'].forEach(i=>$(i).href=wa('Olá, LCA Store! Vim pelo site e queria tirar uma dúvida.'));
 
 /* menu do celular */
@@ -52,7 +61,7 @@ sheet.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 /* vitrine por modelo */
 let SF='todos';
 function shelf(){
- $('shelf').innerHTML=P.filter(p=>SF==='todos'||p.c===SF).map(p=>`<button data-go="${p.id}"><div class="th"><img src="${tm(p.g[0])}" alt="" loading="lazy" decoding="async"></div><span class="tg${p.c==='seminovo'?' s':''}">${p.novo?'Novo · ':''}${tag(p)}</span><b>${p.n}</b><span class="pr">a partir de ${brl(p.gb[0][1])}</span></button>`).join('');
+ $('shelf').innerHTML=P.filter(p=>SF==='todos'||p.c===SF).map(p=>`<button data-go="${p.id}"><div class="th"><img src="${tm(p.g[0])}" alt="" loading="lazy" decoding="async"></div>${p.promo?selo(p):`<span class="tg${p.c==='seminovo'?' s':''}">${p.novo?'Novo · ':''}${tag(p)}</span>`}<b>${p.n}</b><span class="pr">${p.promo?riscado(p)+brl(p.gb[pi(p)][1]):'a partir de '+brl(p.gb[0][1])}</span></button>`).join('');
  if(calmo)return;
  $('shelf').scrollLeft=0;
  if(G())gsap.from('#shelf button',{y:20,opacity:0,duration:.6,ease:'expo.out',stagger:.035,clearProps:'transform,opacity'});
@@ -68,11 +77,11 @@ function colLines(){const ls=[...new Set(P.filter(p=>F==='todos'||p.c===F).map(p
 function grid(){
  colLines();
  $('grid').innerHTML=P.filter(p=>(F==='todos'||p.c===F)&&(FL==='todas'||p.ln===FL)).map(p=>`<article class="card">
-  <div class="shot" data-go="${p.id}" role="button" tabindex="0" aria-label="Montar ${p.n}"><img src="${img(p.g[0])}" alt="${p.n}" loading="lazy" decoding="async"><div class="gd" role="group" aria-label="Fotos do ${p.n}">${gdots(p.g)}</div><span class="tg${p.novo?' n':''}">${p.novo?'Novo · ':''}${tag(p)}</span></div>
+  <div class="shot" data-go="${p.id}" role="button" tabindex="0" aria-label="Montar ${p.n}"><img src="${img(p.g[0])}" alt="${p.n}" loading="lazy" decoding="async"><div class="gd" role="group" aria-label="Fotos do ${p.n}">${gdots(p.g)}</div>${p.promo?selo(p):`<span class="tg${p.novo?' n':''}">${p.novo?'Novo · ':''}${tag(p)}</span>`}</div>
   <div class="bd"><div class="dots" role="group" aria-label="Cores">${p.cores.map(([n,h],i)=>`<button data-ci="${i}" style="--c:${h}" title="${n}" aria-label="${n}" aria-pressed="${i===0}"></button>`).join('')}<span class="cn">${p.cores[0][0]}</span></div>
   <h3>${p.n}</h3><p class="d">${p.d}</p>
-  <p class="pr num"><b>${brl(p.gb[0][1])}</b><span>no Pix ou 12x de ${brl2(p.gb[0][2]/12)}</span></p>
-  <div class="ac"><a class="pill" href="${wa(msg(p,0,0))}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar</a><button class="more" data-spec="${p.id}">Especificações</button></div></div>
+  <p class="pr num"><b>${riscado(p)}${brl(p.gb[pi(p)][1])}</b><span>${p.promo?gbl(p.gb[pi(p)][0])+' · ':''}no Pix ou 12x de ${brl2(p.gb[pi(p)][2]/12)}</span></p>
+  <div class="ac"><a class="pill" href="${wa(msg(p,0,pi(p)))}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar</a><button class="more" data-spec="${p.id}">Especificações</button></div></div>
  </article>`).join('');
  arrows();if(calmo)return;$('grid').scrollLeft=0;
  if(G())gsap.from('#grid .card',{y:36,opacity:0,duration:.8,ease:'expo.out',stagger:.06,clearProps:'transform,opacity'});
@@ -117,12 +126,12 @@ function renderModels(){
  const ls=linesOf(OC);if(OL!=='todas'&&!ls.includes(OL))OL='todas';
  $('oCond').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===OC));
  $('oLines').innerHTML=ls.length>1?['todas',...ls].map(l=>`<button data-l="${l}" aria-pressed="${l===OL}">${l==='todas'?'Todas':(l==='Air'?'Air':'iPhone '+l)}</button>`).join(''):'';
- $('oModels').innerHTML=P.filter(x=>x.c===OC&&(OL==='todas'||x.ln===OL)).map(x=>`<button data-id="${x.id}" aria-pressed="${x.id===S.id}"><img src="${tm(x.g[0])}" alt="" decoding="async"><span><b>${x.n}</b><small>${x.c==='lacrado'?'Lacrado':'Seminovo'}${bat(x)?' · bateria '+bat(x)+'%':''}</small></span><span class="pr num"><small>a partir de</small>${brl(x.gb[0][1])}</span></button>`).join('');
+ $('oModels').innerHTML=P.filter(x=>x.c===OC&&(OL==='todas'||x.ln===OL)).map(x=>`<button data-id="${x.id}" aria-pressed="${x.id===S.id}"><img src="${tm(x.g[0])}" alt="" decoding="async"><span><b>${x.n}</b><small>${x.c==='lacrado'?'Lacrado':'Seminovo'}${bat(x)?' · bateria '+bat(x)+'%':''}</small></span><span class="pr num"><small>${x.promo?'oferta':'a partir de'}</small>${riscado(x)}${brl(x.gb[pi(x)][1])}</span></button>`).join('');
 }
 function opts(swap){
  const p=cur(),[g,pix,par]=p.gb[S.gi],cor=p.cores[S.ci],b=bat(p,S.ci);
- $('oBadge').textContent=p.novo?'Novo · lacrado':p.c==='lacrado'?'Lacrado':'Seminovo revisado';
- $('oBadge').className='tg'+(p.c==='seminovo'?' s':'');
+ $('oBadge').textContent=p.gb[S.gi].de?'Oferta relâmpago':p.novo?'Novo · lacrado':p.c==='lacrado'?'Lacrado':'Seminovo revisado';
+ $('oBadge').className='tg'+(p.c==='seminovo'?' s':'')+(p.gb[S.gi].de?' oferta':'');if(p.promo)$('oBadge').style.setProperty('--promo',p.promo.cor);
  $('oName').textContent=p.n;$('oLead').textContent=p.d;
  OC=p.c;renderModels();
  $('oColHint').textContent=p.c==='lacrado'?'Escolha a cor.':(p.cores.length>1?'Escolha a unidade.':'Unidade disponível.');
@@ -132,7 +141,7 @@ function opts(swap){
  $('oGb').innerHTML=p.gb.map(([g,px],i)=>`<button aria-pressed="${i===S.gi}" data-i="${i}">${gbl(g)}<small>${brl(px)}</small></button>`).join('');
  $('oBatWrap').style.display=b?'':'none';
  if(b){$('oBat').textContent=b+'%';$('oBatBar').style.width=b+'%'}
- $('oPix').textContent=brl(pix);$('oPar').textContent=`ou 12x de ${brl2(par/12)}`;
+ $('oPix').innerHTML=riscado(p,S.gi)+brl(pix);$('oPar').textContent=`ou 12x de ${brl2(par/12)}`;
  $('oWa').href=wa(msg(p,S.ci,S.gi));
  $('stCap').textContent=`${p.n} · ${cor[0]}`;$('stDot').style.background=cor[1];
  showImg(img(cor[2][0]),`${p.n} ${cor[0]}`,swap);stThumbs(cor[2][0]);
@@ -164,7 +173,7 @@ function setColor(i){
  showImg(img(cor[2][0]),`${p.n} ${cor[0]}`,true);stThumbs(cor[2][0]);
  if(G())gsap.from('#oColor',{y:6,opacity:0,duration:.35,ease:'power3.out'});
 }
-function pick(id,ci=0){S.id=id;S.ci=ci;S.gi=0;opts(true)}
+function pick(id,ci=0){S.id=id;S.ci=ci;S.gi=pi(P.find(x=>x.id===id));opts(true)}
 function scrollToEl(t){lenis?lenis.scrollTo(t,{offset:-60,duration:1.3}):t.scrollIntoView({behavior:reduce?'auto':'smooth'})}
 const goBuild=(id,ci=0)=>{pick(id,ci);scrollToEl($('monte'))};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();goBuild(b.dataset.go,b._ci||0)}});
@@ -560,9 +569,25 @@ if(window.gsap&&window.ScrollTrigger){
   gsap.from('.close h2,.close p,.close .pill',{y:30,opacity:0,duration:1,ease:'expo.out',stagger:.08,scrollTrigger:{trigger:'.close',start:'top 70%'}});
  });
 }else{shelf();grid();sp.querySelectorAll('.w').forEach(w=>w.style.opacity=1)}
+/* faixa do topo: vira o aviso da promoção relâmpago enquanto ela vale */
+const faixaEl=document.querySelector('.promo'),faixaOriginal=faixaEl.innerHTML;
+function desenharFaixa(f){
+ faixaEl.classList.toggle('relampago',!!f);
+ if(!f){faixaEl.innerHTML=faixaOriginal;faixaEl.style.removeProperty('--promo');return}
+ faixaEl.style.setProperty('--promo',f.cor_destaque);
+ const t=document.createElement('b'),x=document.createElement('span'),r=document.createElement('span'),c=document.createElement('span');
+ t.textContent=f.titulo;x.textContent=f.texto;c.dataset.fim=f.fim;c.textContent=restante(f.fim-Date.now());
+ r.className='rel';r.append('termina em ',c);
+ faixaEl.replaceChildren(t,x,r);
+ if(f.produto_id&&P.some(p=>p.id===f.produto_id)){
+  const b=document.createElement('button');b.type='button';b.textContent='Ver oferta';
+  b.addEventListener('click',()=>goBuild(f.produto_id));faixaEl.append(b);
+ }
+}
 /* catálogo ao vivo: o embutido acima aparece na hora; o do banco substitui assim que chega
    e de novo a cada mudança feita pelo dono no painel */
-function aplicarCatalogo(novo){
+function aplicarCatalogo(novo,faixa){
+ desenharFaixa(faixa);
  if(!novo.length)return;
  P.splice(0,P.length,...novo);P.forEach(p=>p.g=p.cores[0][2]);
  const p=cur();

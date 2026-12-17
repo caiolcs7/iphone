@@ -57,6 +57,11 @@ testes/                    testes automáticos (npm run testar)
 Preço, foto, cor e unidade vendida mudam no banco (pelo painel do dono). O site recebe a mudança
 na hora pelo Realtime do Supabase e a IA passa a usá-la em até 15 segundos.
 
+Promoção relâmpago (criada no painel) troca o preço de um armazenamento, mostra o preço riscado,
+um selo com contagem regressiva no card e a faixa colorida no topo. Ela começa e termina sozinha no
+horário certo: o navegador agenda a virada e o banco só mostra ao público as promoções recentes.
+A IA recebe só o preço e o prazo da oferta, nunca o texto livre do dono.
+
 O catálogo da lista `P` no `js/app.js` continua como primeira pintura e reserva caso o banco não
 responda. Políticas (`DOC`) ainda ficam no código: depois de editar, rode `npm run dados`.
 

@@ -122,3 +122,44 @@ export function descrever({ tabela, acao, antes, depois }, nomeDoModelo = (id) =
 function camposMudados(antes, depois) {
   return Object.keys(ROTULOS).filter((c) => c in antes && JSON.stringify(antes[c]) !== JSON.stringify(depois[c])).map((c) => ROTULOS[c]);
 }
+
+/* ---------- promoções relâmpago ---------- */
+
+// Cores escuras o bastante para o texto branco da faixa ficar legível (contraste AA).
+export const CORES_DE_DESTAQUE = [
+  ['#d70015', 'Vermelho'], ['#c2410c', 'Laranja'], ['#141414', 'Preto'],
+  ['#1f6f3d', 'Verde'], ['#0059b3', 'Azul'], ['#6b2fbf', 'Roxo'],
+];
+
+export const DURACOES = [['1', '1 hora'], ['3', '3 horas'], ['6', '6 horas'], ['24', '24 horas'], ['hoje', 'Até 23:59 de hoje']];
+
+const HORA = 60 * 60 * 1000;
+
+// Fim a partir do início e da duração escolhida. "hoje" fecha às 23:59 do dia em que começa.
+export function fimDaPromocao(inicio, duracao) {
+  if (duracao === 'hoje') {
+    const d = new Date(inicio);
+    d.setHours(23, 59, 0, 0);
+    return d.getTime() > inicio ? d.getTime() : inicio + HORA;
+  }
+  return inicio + Number(duracao) * HORA;
+}
+
+export function estadoDaPromocao(pr, agora = Date.now()) {
+  if (!pr.ativa || Date.parse(pr.fim) <= agora) return 'encerrada';
+  return Date.parse(pr.inicio) > agora ? 'agendada' : 'no ar';
+}
+
+export function restante(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+  const z = (n) => String(n).padStart(2, '0');
+  return d ? `${d}d ${h}h` : h ? `${h}h ${z(m)}min` : `${z(m)}:${z(s % 60)}`;
+}
+
+// Sem preço de cartão próprio, o cartão cai na mesma proporção do Pix (igual ao site).
+export const cartaoProporcional = (pix, pixOriginal, cartaoOriginal) => Math.round((cartaoOriginal * pix) / pixOriginal);
+
+export const desconto = (de, por) => Math.round((1 - por / de) * 100);
+
+export const textoDaOferta = (nomeModelo, gb, pix) => `${nomeModelo} ${nomeGb(gb)} por ${brl(pix)} no Pix`;

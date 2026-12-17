@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { dadosDaLoja, paraCatalogo } from '../api/_lib/catalogo.js';
+import { aplicarPromocoes, dadosDaLoja, paraCatalogo } from '../api/_lib/catalogo.js';
 import doArquivo from '../dados/loja.json' with { type: 'json' };
 
 const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
@@ -32,9 +32,10 @@ test('sem variáveis do banco usa o arquivo; com elas usa o banco, guarda por 15
     const maisBarato = structuredClone(linhas);
     maisBarato.find((l) => l.id === '17p').precos.find((p) => p.armazenamento_gb === 256).pix = '8999.00';
     globalThis.fetch = async (url, opcoes) => {
-      consultas++;
-      assert.ok(url.startsWith('https://exemplo.supabase.co/rest/v1/produtos'));
       assert.equal(opcoes.headers.apikey, 'chave-publica');
+      if (url.startsWith('https://exemplo.supabase.co/rest/v1/promocoes')) return new Response('[]', { status: 200 });
+      assert.ok(url.startsWith('https://exemplo.supabase.co/rest/v1/produtos'));
+      consultas++;
       return new Response(JSON.stringify(maisBarato), { status: 200 });
     };
 
@@ -54,4 +55,24 @@ test('sem variáveis do banco usa o arquivo; com elas usa o banco, guarda por 15
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_CHAVE_PUBLICA;
   }
+});
+
+test('promoção relâmpago muda o preço que a IA vê só enquanto vale', () => {
+  const catalogo = paraCatalogo(linhas);
+  const promo = { produto_id: '17p', armazenamento_gb: 256, preco_pix: '8999.00', preco_cartao: null, ativa: true,
+    inicio: '2026-12-17T12:00:00Z', fim: '2026-12-17T18:00:00Z' };
+  const durante = aplicarPromocoes(catalogo, [promo], Date.parse('2026-12-17T15:00:00Z')).find((m) => m.id === '17p');
+  assert.equal(durante.precos[0].pix, 8999);
+  assert.equal(durante.precos[0].cartao12x, Math.round((10499 * 8999) / 9499), 'cartão cai na mesma proporção');
+  assert.deepEqual(durante.promocao, { armazenamento: '256 GB', de: 9499, por: 8999, ate: '17/12, 15:00' });
+
+  const depois = aplicarPromocoes(catalogo, [promo], Date.parse('2026-12-17T18:00:01Z')).find((m) => m.id === '17p');
+  assert.equal(depois.precos[0].pix, 9499);
+  assert.equal(depois.promocao, undefined);
+
+  const encerrada = aplicarPromocoes(catalogo, [{ ...promo, ativa: false }], Date.parse('2026-12-17T15:00:00Z'));
+  assert.equal(encerrada.find((m) => m.id === '17p').precos[0].pix, 9499);
+
+  const maisCara = aplicarPromocoes(catalogo, [{ ...promo, preco_pix: '9999' }], Date.parse('2026-12-17T15:00:00Z'));
+  assert.equal(maisCara.find((m) => m.id === '17p').precos[0].pix, 9499, 'promoção nunca aumenta preço');
 });

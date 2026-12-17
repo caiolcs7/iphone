@@ -86,3 +86,32 @@ test('histórico em português claro', () => {
   assert.equal(descrever({ tabela: 'cores', acao: 'UPDATE', antes: rosa, depois: { ...rosa, vendido: true } }, nome),
     'iPhone 16 Rosa: marcado como vendido');
 });
+
+import { fimDaPromocao, estadoDaPromocao, restante, cartaoProporcional, desconto, textoDaOferta } from '../js/regras.js';
+
+test('duração da promoção', () => {
+  const inicio = new Date(2026, 11, 17, 15, 30).getTime();
+  assert.equal(fimDaPromocao(inicio, '3'), inicio + 3 * 3600_000);
+  assert.equal(new Date(fimDaPromocao(inicio, 'hoje')).getHours(), 23);
+  const quaseMeiaNoite = new Date(2026, 11, 17, 23, 59, 30).getTime();
+  assert.ok(fimDaPromocao(quaseMeiaNoite, 'hoje') > quaseMeiaNoite, 'nunca termina antes de começar');
+});
+
+test('situação da promoção', () => {
+  const agora = Date.parse('2026-12-17T15:00:00Z');
+  const pr = { ativa: true, inicio: '2026-12-17T14:00:00Z', fim: '2026-12-17T16:00:00Z' };
+  assert.equal(estadoDaPromocao(pr, agora), 'no ar');
+  assert.equal(estadoDaPromocao({ ...pr, inicio: '2026-12-17T15:30:00Z' }, agora), 'agendada');
+  assert.equal(estadoDaPromocao({ ...pr, ativa: false }, agora), 'encerrada');
+  assert.equal(estadoDaPromocao({ ...pr, fim: '2026-12-17T15:00:00Z' }, agora), 'encerrada');
+});
+
+test('contagem regressiva e contas da oferta', () => {
+  assert.equal(restante(65_000), '01:05');
+  assert.equal(restante(2 * 3600_000 + 14 * 60_000), '2h 14min');
+  assert.equal(restante(26 * 3600_000), '1d 2h');
+  assert.equal(restante(-5), '00:00');
+  assert.equal(cartaoProporcional(8999, 9499, 10499), 9946);
+  assert.equal(desconto(9499, 8999), 5);
+  assert.equal(textoDaOferta('iPhone 17 Pro', 256, 8999).replace(/\s/g, ' '), 'iPhone 17 Pro 256 GB por R$ 8.999 no Pix');
+});

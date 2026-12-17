@@ -46,3 +46,22 @@ test('modelo sem unidade ou sem preço não aparece', () => {
   semPreco.precos = [];
   assert.equal(Banco.paraVitrine(semPreco), null);
 });
+
+test('promoção na vitrine: preço riscado, faixa do topo e virada no horário certo', () => {
+  const produtos = embutido.map((p) => Banco.paraVitrine(comoNoBanco(p)));
+  const promo = { id: 1, titulo: 'Relâmpago', texto: 'Só hoje', produto_id: '17p', armazenamento_gb: 512,
+    preco_pix: '9999.00', preco_cartao: '10999.00', cor_destaque: '#d70015', ativa: true,
+    inicio: '2026-12-17T12:00:00Z', fim: '2026-12-17T18:00:00Z' };
+  const agora = Date.parse('2026-12-17T15:00:00Z');
+  const { produtos: comOferta, faixa } = Banco.comPromocoes(produtos, [promo], agora);
+  const p17 = comOferta.find((p) => p.id === '17p');
+  assert.equal(p17.promo.i, 1, 'aponta o armazenamento de 512 GB');
+  assert.deepEqual(semReferencias(p17.gb[1]), [512, 9999, 10999]);
+  assert.deepEqual(semReferencias(p17.gb[1].de), [10999, 12199]);
+  assert.equal(faixa.titulo, 'Relâmpago');
+  assert.equal(produtos.find((p) => p.id === '17p').gb[1][1], 10999, 'catálogo base não é alterado');
+
+  assert.equal(Banco.comPromocoes(produtos, [promo], Date.parse('2026-12-17T18:00:00Z')).faixa, null);
+  assert.equal(Banco.proximaVirada([promo], agora), Date.parse('2026-12-17T18:00:00Z'));
+  assert.equal(Banco.proximaVirada([promo], Date.parse('2026-12-17T10:00:00Z')), Date.parse('2026-12-17T12:00:00Z'));
+});

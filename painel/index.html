@@ -30,6 +30,7 @@
     <div class="topo-marca"><b>LCA Store</b><span id="aoVivo" class="ao-vivo" title="Conexão em tempo real">conectando…</span></div>
     <nav class="abas" aria-label="Seções">
       <button data-aba="produtos" aria-current="page">Produtos</button>
+      <button data-aba="promocoes">Promoções</button>
       <button data-aba="historico">Histórico</button>
     </nav>
     <button id="sair" class="botao discreto">Sair</button>
@@ -47,6 +48,14 @@
     </div>
     <p id="espaco" class="nota"></p>
     <ul id="lista" class="lista"></ul>
+  </section>
+
+  <section id="abaPromocoes" class="aba" hidden>
+    <div class="barra">
+      <p class="nota cresce">Aparece no topo do site e no card do modelo, com contagem regressiva. Sai sozinha no fim do prazo.</p>
+      <button id="novaPromocao" class="botao principal">Nova promoção relâmpago</button>
+    </div>
+    <ul id="promocoes" class="promocoes"></ul>
   </section>
 
   <section id="abaHistorico" class="aba" hidden>
@@ -75,6 +84,28 @@
     <label>Descrição curta<input name="descricao" maxlength="120" placeholder="O que faz esse modelo valer a pena"></label>
     <p class="nota">Ele só aparece no site depois de ter preço e pelo menos uma cor ou unidade.</p>
     <div class="acoes"><button class="botao" value="cancelar" formnovalidate>Cancelar</button><button class="botao principal" value="criar">Criar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dialogoPromo" class="caixa larga">
+  <form id="formPromo" method="dialog" novalidate>
+    <h2>Promoção relâmpago</h2>
+    <div class="grade2">
+      <label>Modelo<select name="produto"></select></label>
+      <label>Armazenamento<select name="gb"></select></label>
+    </div>
+    <div class="grade2" id="promoPrecos">
+      <label>Preço no Pix<input name="pix" inputmode="decimal" class="num" placeholder="8.999"><span class="parcela" id="promoAtual"></span></label>
+      <label>Cartão (total, opcional)<input name="cartao" inputmode="decimal" class="num"><span class="parcela" id="promoCartao"></span></label>
+    </div>
+    <label>Título<input name="titulo" maxlength="80" value="Promoção relâmpago"></label>
+    <label>Texto da faixa<input name="texto" maxlength="200" placeholder="iPhone 17 Pro 256 GB por R$ 8.999 no Pix"></label>
+    <fieldset class="opcoes"><legend>Cor da faixa</legend><div id="promoCores" class="cores"></div></fieldset>
+    <fieldset class="opcoes"><legend>Duração</legend><div id="promoDuracoes" class="chips"></div></fieldset>
+    <label class="chave"><span>Começar agora<small>Desligado, escolha data e hora para agendar.</small></span><input type="checkbox" role="switch" name="agora" checked></label>
+    <label id="promoInicioCampo" hidden>Começa em<input name="inicio" type="datetime-local"></label>
+    <p id="promoErro" class="erro" role="alert"></p>
+    <div class="acoes"><button class="botao" value="cancelar" formnovalidate>Cancelar</button><button id="promoPublicar" class="botao principal" value="publicar">Publicar</button></div>
   </form>
 </dialog>
 

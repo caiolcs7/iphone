@@ -23,6 +23,13 @@ vendor/           supabase-js 2.120.1
 testes/           npm run testar
 ```
 
+## Promoções relâmpago
+
+Aba "Promoções": escolha o modelo e o armazenamento, o preço no Pix (o cartão cai na mesma
+proporção se ficar vazio), o texto da faixa, a cor e a duração (1 h a 24 h ou até 23:59 de hoje),
+agora ou agendada. Uma promoção por modelo: publicar outra encerra a anterior. "Encerrar agora"
+tira do site na hora. Sem modelo, ela vira só um aviso no topo do site.
+
 ## Fotos
 
 Cada foto vira no máximo 2400 px no lado maior, em WebP 92% (JPEG 92% no Safari antigo),

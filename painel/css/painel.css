@@ -151,3 +151,28 @@ dialog::backdrop{background:rgba(0,0,0,.32);backdrop-filter:blur(2px)}
 .aviso.on{opacity:1;transform:translate(-50%,0)}
 .aviso.erro{background:var(--vermelho);color:#fff;min-height:0;margin:0}
 @media (max-width:640px){.aviso{bottom:calc(84px + env(safe-area-inset-bottom))}}
+
+/* promoções */
+.cresce{flex:1 1 260px;margin:0}
+.promocoes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.promocao{background:var(--cartao);border-radius:var(--raio);box-shadow:var(--sombra);padding:14px 16px 14px 20px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;position:relative;overflow:hidden}
+.promocao::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--promo,#d70015)}
+.promocao.encerrada{opacity:.6}
+.promocao b{font-size:1rem}
+.promocao small{color:var(--fraco)}
+.estado{font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px;background:#e8e8ed;color:var(--fraco)}
+.estado.no-ar{background:#e3f5e8;color:var(--verde)}
+.estado.agendada{background:#e6f0fd;color:var(--azul)}
+.caixa.larga{width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+.caixa.larga form{overflow:auto;max-height:calc(100dvh - 24px)}
+.opcoes{border:0;margin:0;padding:0;display:grid;gap:8px}
+.opcoes legend{font-size:.875rem;font-weight:500;color:var(--fraco);padding:0;margin-bottom:6px}
+.cores,.chips{display:flex;flex-wrap:wrap;gap:8px}
+.cores label{display:block;cursor:pointer}
+.cores input,.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.cores span{display:block;width:36px;height:36px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.cores input:checked+span{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--c)}
+.cores input:focus-visible+span,.chips input:focus-visible+span{outline:3px solid color-mix(in srgb,var(--azul) 45%,transparent);outline-offset:3px}
+.chips label{display:block;cursor:pointer}
+.chips span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--linha);background:#fff;font-weight:500;color:var(--texto);font-size:.9rem}
+.chips input:checked+span{background:var(--texto);border-color:var(--texto);color:#fff}
