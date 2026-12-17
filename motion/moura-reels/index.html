@@ -13,6 +13,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
 #main{position:absolute;inset:0;overflow:hidden;background:#000;color:#fff;font-family:var(--font);font-weight:800}
 .scene{position:absolute;inset:0;overflow:hidden}
 .cam{position:absolute;inset:0}
+.sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,236,210,.75) 49%,rgba(255,255,255,.95) 50%,rgba(255,236,210,.6) 51%,transparent 60%) no-repeat;background-size:320% 100%;mix-blend-mode:screen}
 .vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.06) saturate(1.05) brightness(.97)}
 /* foto com tratamento de cor: contraste de cinema, sombras puxadas para o azul da marca */
 .photo{position:absolute;inset:0;background-size:cover;background-position:center;filter:contrast(1.08) saturate(1.06) brightness(.96)}
@@ -47,7 +48,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
 .follow .on{position:absolute;inset:0;border-radius:30px;background:#262626;color:#fff}
 .finger{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,.15) 55%,transparent 70%)}
 .biglogo{position:absolute;left:50%;top:520px;width:480px;height:480px;margin-left:-240px;border-radius:50%;box-shadow:0 0 0 2px rgba(122,164,255,.25),0 80px 160px -40px rgba(28,64,170,.9)}
-.wa{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:1320px;display:flex;align-items:center;gap:22px;padding:30px 46px;border-radius:999px;background:#25D366;color:#062b14;font-size:60px;font-weight:800;letter-spacing:-1px;white-space:pre;box-shadow:0 30px 80px -20px rgba(37,211,102,.6)}
+.wa{position:absolute;left:0;right:0;margin:0 auto;width:fit-content;top:1220px;display:flex;align-items:center;gap:22px;padding:30px 46px;border-radius:999px;background:#25D366;color:#062b14;font-size:60px;font-weight:800;letter-spacing:-1px;white-space:pre;box-shadow:0 30px 80px -20px rgba(37,211,102,.6)}
 .wa svg{width:64px;height:64px}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2' seed='5'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
@@ -59,7 +60,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
   <!-- 1 HOOK 0-72: a torcedora -->
   <section id="s1" class="scene">
     <div id="cam1" class="cam"><video class="vid" src="./assets/gen/cena1.mp4" data-start="0" data-media-start="0.15" muted playsinline preload="auto"></video><div class="lift"></div><div class="grade"></div></div>
-    <div class="cap" id="c1" style="top:1200px">Seu iPhone tá
+    <div class="cap" id="c1" style="top:860px">Seu iPhone tá
 pedindo
 arrego?</div>
   </section>
@@ -67,11 +68,16 @@ arrego?</div>
   <!-- 2 TURN 72-168: estúdio, o velho sai e o novo pousa -->
   <section id="s2" class="scene" style="visibility:hidden">
     <div id="cam2a" class="cam"><div class="photo" style="background-image:url(./assets/ed-usado.jpg);background-position:55% 50%"></div><div class="grade"></div></div>
-    <div class="cap s" id="c2a" style="top:1330px">Traz pra Moura:</div>
+    <div class="cap s" id="c2a" style="top:1060px">Traz pra Moura:</div>
   </section>
-  <section id="s2b" class="scene" style="visibility:hidden;background:radial-gradient(70% 45% at 50% 42%,#3a1d0e,#0d0705 62%,#030202)">
-    <canvas id="gl" style="position:absolute;inset:0;width:1080px;height:1920px"></canvas>
-    <div class="cap" id="c2b" style="top:1500px">entra na troca.</div>
+  <section id="s2b" class="scene" style="visibility:hidden;background:#000">
+    <div id="hm" class="cam"><div class="photo" style="background-image:url(./assets/a-17p-camera.jpg);background-position:28% 0;filter:contrast(1.08) brightness(.92)"></div>
+      <div class="sweep" id="sw1" style="-webkit-mask-image:url(./assets/a-17p-camera-mask.png);mask-image:url(./assets/a-17p-camera-mask.png);-webkit-mask-size:cover;mask-size:cover;-webkit-mask-position:28% 0;mask-position:28% 0"></div></div>
+  </section>
+  <section id="s2c" class="scene" style="visibility:hidden;background:#000">
+    <div id="hr" class="cam"><div class="photo" style="background:url(./assets/a-17p-laranja.jpg) 50% 50%/auto 1240px no-repeat #000;filter:contrast(1.06)"></div>
+      <div class="sweep" id="sw2" style="-webkit-mask-image:url(./assets/a-17p-laranja-mask.png);mask-image:url(./assets/a-17p-laranja-mask.png);-webkit-mask-size:auto 1240px;mask-size:auto 1240px;-webkit-mask-position:50% 50%;mask-position:50% 50%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat"></div></div>
+    <div class="cap" id="c2b" style="top:190px">entra na troca.</div>
     <div class="grain"></div>
   </section>
 
@@ -86,14 +92,14 @@ arrego?</div>
   <!-- 4 PROOF: o rapaz (vídeo a partir de 1,3 s) -->
   <section id="s4" class="scene" style="visibility:hidden">
     <div id="cam4" class="cam"><video class="vid" src="./assets/gen/cena2.mp4" data-start="10.2" data-media-start="1.3" muted playsinline preload="auto"></video><div class="lift"></div><div class="grade"></div></div>
-    <div class="cap" id="c4" style="top:1460px">Seminovo com
+    <div class="cap" id="c4" style="top:1000px">Seminovo com
 1 ano de garantia.</div>
   </section>
 
   <!-- 5 PROOF: entrega, iPhone real à noite -->
   <section id="s5" class="scene" style="visibility:hidden">
     <div id="cam5" class="cam"><div class="photo" style="background-image:url(./assets/ed-noite.jpg);background-position:50% 50%"></div><div class="grade"></div></div>
-    <div class="cap" id="c5" style="top:1260px">Entrega em
+    <div class="cap" id="c5" style="top:1000px">Entrega em
 todo o RJ.</div>
     <div class="grain"></div>
   </section>
@@ -140,35 +146,18 @@ M.cut(138, { hide: ['#s1'], show: ['#s2'] });
 M.camera('#cam2a', [[138, { scale: 1.18, x: 20 }], [180, { scale: 1.08, x: -20 }]], { origin: '540px 900px', ease: 'glide' });
 M.words('#c2a', { at: 142, mech: 'rise', dist: 50, gaps: [4, 4], accent: { color: A, frames: 24, word: -1 } });
 M.cut(180, { hide: ['#s2'], show: ['#s2b'] });
-M.words('#c2b', { at: 222, mech: 'rise', dist: 50, gaps: [4, 5], accent: { color: A, frames: 30, word: -1 } });
-/* o herói: iPhone 17 Pro laranja em 3D, de costas -> gira e mostra a tela */
-const OR = '#d9662b';
-const body = { material: 'satin', color: OR, materialParams: { metalness: .82, roughness: .3, clearcoat: .35, clearcoatRoughness: .25, sheen: 0 } };
-const ring = { material: 'satin', color: '#c45a24', materialParams: { metalness: .95, roughness: .18, clearcoat: .6, sheen: 0 } };
-const lens = { material: 'chrome', color: '#07080c', materialParams: { metalness: .3, roughness: .06, clearcoat: 1, clearcoatRoughness: .02 } };
-const objs = [{ id: 'ip', kind: 'group' },
-  { id: 'body', parent: 'ip', kind: 'phone', dimensions: [1, 2.09, .12], cornerRadius: .17, screen: './assets/screen17.jpg', screenIntensity: .95, ...body },
-  { id: 'plat', parent: 'ip', kind: 'phone', dimensions: [.95, .5, .05], cornerRadius: .15, screenIntensity: 0, position: [0, .78, -.08], material: 'satin', color: '#e47838', materialParams: { metalness: .7, roughness: .2, clearcoat: .8, clearcoatRoughness: .1, sheen: 0 } }];
-[[.27, .905], [.27, .655], [.05, .78]].forEach(([x, y], i) => {
-  objs.push({ id: 'r' + i, parent: 'ip', kind: 'coin', radius: .112, thickness: .05, position: [x, y, -.105], rotation: [0, Math.PI, 0], ...ring });
-  objs.push({ id: 'g' + i, parent: 'ip', kind: 'coin', radius: .078, thickness: .056, position: [x, y, -.112], rotation: [0, Math.PI, 0], ...lens });
-});
-objs.push({ id: 'fl', parent: 'ip', kind: 'coin', radius: .045, thickness: .03, position: [-.29, .905, -.1], material: 'satin', color: '#f2ead8', materialParams: { metalness: 0, roughness: .5, sheen: 0 } });
-objs.push({ id: 'ld', parent: 'ip', kind: 'coin', radius: .038, thickness: .03, position: [-.29, .655, -.1], ...lens });
-M.hero3d('#gl', { envMap: 'studio', toneMapping: 'neutral',
-  key: { position: [-5, 6, 5], intensity: 3.4 }, rim: { position: [6, 3, -6], intensity: 7 }, exposure: 1.35, ground: { y: -1.35, opacity: .4 },
-  camera: { fov: 28, position: [0, .1, 8.2], target: [0, 0, 0] },
-  objects: objs,
-  state: (t, o, { key }) => ({
-    camera: { position: key(t, [[6.0, [0, .5, 9.4]], [8.4, [0, .1, 7.9], 'glide']]), target: [0, 0, 0], fov: 28 },
-    objects: { ip: {
-      rotation: key(t, [[6.0, [.35, Math.PI + 1.0, .18]], [6.9, [.12, Math.PI + .25, .05], 'softLand'], [7.25, [.08, Math.PI + .12, .03]], [8.0, [.05, .05, -.02], 'whip'], [8.4, [.03, -.06, -.02], 'softLand']]),
-      position: key(t, [[6.0, [0, .9, 0]], [6.8, [0, .08, 0], 'softLand'], [8.4, [0, 0, 0]]]) } },
-    keyPosition: key(t, [[6.0, [-7, 6, 4]], [7.3, [6, 5, 4], 'softInOut'], [8.4, [-2, 6, 6]]]),
-    keyIntensity: 3.6 }) });
+/* o herói: macro real das câmeras com luz varrendo -> mergulho na lente -> revela o 17 Pro inteiro */
+M.kf('#hm', 'scale', [[180, 1.35], [204, 1.12, 'glide']]);
+M.kf('#sw1', 'backgroundPosition', [[182, 130], [204, -30, 'softInOut']], { fmt: v => v + '% 0%' });
+const wH = M.wrap('#hm');
+M.dive(wH, { at: 204, frames: 8, perStep: 1.28, origin: [330, 330] });
+M.cut(212, { hide: ['#s2b'], show: ['#s2c'] });
+M.kf('#hr', 'scale', [[212, 1.9], [226, 1.06, 'snapSettle'], [252, 1.0]]);
+M.kf('#sw2', 'backgroundPosition', [[222, 140], [246, -40, 'softInOut']], { fmt: v => v + '% 0%' });
+M.words('#c2b', { at: 226, mech: 'rise', dist: 50, gaps: [4, 5], accent: { color: A, frames: 30, word: -1 } });
 
 /* 3 PROOF 252-306: 18x */
-M.cut(252, { hide: ['#s2b'], show: ['#s3'] });
+M.cut(252, { hide: ['#s2c'], show: ['#s3'] });
 M.drift('#cam3', { prop: 'scale', from: 1.1, to: 1.0, start: 252, end: 330 });
 M.words('#c3a', { at: 256, mech: 'rise', dist: 50, gaps: [3, 3] });
 M.kf('#rows', 'y', [[252, 274], [262, 90, 'softLand'], [280, -590, 'softInOut'], [294, -1150, 'crashIn']]);

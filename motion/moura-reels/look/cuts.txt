@@ -1,11 +1,12 @@
 # cuts from events final.mp4.events.json (time s, frame, timecode, source)
 4.600	frame 138	0:04.60	event cut 'hide #s1 show #s2'
 6.000	frame 180	0:06.00	event cut 'hide #s2 show #s2b'
-8.400	frame 252	0:08.40	event cut 'hide #s2b show #s3'
+7.067	frame 212	0:07.07	event cut 'hide #s2b show #s2c'
+8.400	frame 252	0:08.40	event cut 'hide #s2c show #s3'
 11.000	frame 330	0:11.00	event cut 'hide #s3 show #s4'
 14.800	frame 444	0:14.80	event cut 'hide #s4 show #s5'
 17.800	frame 534	0:17.80	event cut 'hide #s5 show #s6'
 18.833	frame 565	0:18.83	event show '#fon'
 20.200	frame 606	0:20.20	event cut 'hide #s6 show #s7'
 # detected but not in events:
-7.567	frame 227	0:07.57	pixel spike x5.4 diff 20.2 corr 0.51 scene 0.01
+22.733	frame 682	0:22.73	pixel spike x2.6 diff 9.0 corr 0.59 scene 0.08

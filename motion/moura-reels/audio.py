@@ -45,7 +45,7 @@ add(thud(.45),f(330)); add(whoosh(.3,.3),f(442)); add(whoosh(.3,.3),f(532))
 add(tick(.6),f(562)); add(flip(),f(565),.8)
 add(thud(1.0),f(608)); add(chord([146.8,220,277.2,329.6,440],3.6,g=.09,a=.01),f(608))
 add(flip(),f(682),1.2); add(tick(.4),f(682))
-add(whoosh(.5,.35),f(180)); add(thud(.5),f(204)); add(whoosh(.35,.4),f(218))
+add(whoosh(.8,.3),f(180)); add(whoosh(.45,.45),f(200)); add(thud(.7),f(212)); add(whoosh(.4,.3,False),f(222))
 mix=np.stack([L,R],1)
 # fade de segurança só no último quadro, normaliza para -1.5 dBFS de pico
 mix[-int(.05*SR):]*=np.linspace(1,0,int(.05*SR))[:,None]
