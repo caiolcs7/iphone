@@ -1,4 +1,5 @@
 import * as R from './regras.js';
+import { ligarVoz } from './voz.js';
 
 const URL_BANCO = 'https://mndmbokyptnpzhvsigvp.supabase.co';
 const CHAVE_PUBLICA = 'sb_publishable_eEXzmbKW6LrekUtFkGHaTQ_GHLgoQN0';
@@ -108,6 +109,8 @@ async function verificarInatividade() {
 
 async function sair(motivo) {
   $('telaPainel').hidden = true;
+  $('botaoVoz').hidden = true;
+  if ($('voz').open) $('voz').close();
   if (canal) { banco.removeChannel(canal); canal = null; }
   await banco.auth.signOut();
   localStorage.removeItem(CHAVE_ULTIMO_USO);
@@ -164,7 +167,10 @@ async function abrirPainel() {
   $('telaPainel').hidden = false;
   await carregar();
   escutarMudancas();
+  if (!vozLigada) { vozLigada = true; ligarVoz({ banco, el, avisar, mensagemDeErro }); }
+  $('botaoVoz').hidden = false;
 }
+let vozLigada = false;
 
 /* ---------- dados ---------- */
 

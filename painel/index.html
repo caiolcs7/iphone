@@ -117,6 +117,19 @@
   </form>
 </dialog>
 
+<button id="botaoVoz" class="botao-voz" hidden aria-label="Falar com o assistente">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a.9.9 0 1 0-1.8 0 4.2 4.2 0 0 1-8.4 0 .9.9 0 1 0-1.8 0 6 6 0 0 0 5.1 5.93V20H8.6a.9.9 0 1 0 0 1.8h6.8a.9.9 0 1 0 0-1.8h-2.5v-2.57A6 6 0 0 0 18 11.5Z"/></svg>
+</button>
+
+<dialog id="voz" class="folha-voz" aria-labelledby="vozTitulo">
+  <div class="voz-topo"><h2 id="vozTitulo">Assistente de voz</h2><button class="botao discreto" id="vozFechar">Fechar</button></div>
+  <div id="vozCorpo" class="voz-corpo"></div>
+  <form id="vozDigitar" class="voz-digitar">
+    <input id="vozTexto" maxlength="300" placeholder="ou digite o pedido" aria-label="Digite o pedido" autocomplete="off">
+    <button class="botao pequeno">Enviar</button>
+  </form>
+</dialog>
+
 <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 </body>
 </html>

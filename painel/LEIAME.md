@@ -30,6 +30,24 @@ proporção se ficar vazio), o texto da faixa, a cor e a duração (1 h a 24 h o
 agora ou agendada. Uma promoção por modelo: publicar outra encerra a anterior. "Encerrar agora"
 tira do site na hora. Sem modelo, ela vira só um aviso no topo do site.
 
+## Assistente de voz
+
+O botão de microfone (canto de baixo) abre o assistente. O dono fala ("baixa o 17 Pro de 256 pra 8.999",
+"vendi o 16 rosa", "relâmpago no Air por 7.499 até o fim do dia", "encerra a promoção do Air") ou digita.
+
+1. O áudio é convertido no navegador para WAV mono 16 kHz e vai para `/api/voz` (a Vercel repassa
+   para o projeto do site, onde fica a chave do Gemini).
+2. O servidor confere o login (token do Supabase + tabela `admins`), limita 40 pedidos a cada
+   10 minutos, e pede ao Gemini que escolha uma de 6 ações fechadas. A resposta é conferida contra o
+   catálogo real (modelo existe, valor positivo, promoção menor que o preço de hoje).
+3. O painel mostra um cartão com o antes e depois. Nada muda sem o toque em Confirmar; mudança acima
+   de 30% pede um segundo toque.
+4. A gravação usa a função `aplicar_por_voz` do banco, que segue as mesmas regras de admin e marca a
+   alteração como "por voz" no histórico. Logo depois aparece o botão Desfazer.
+5. A resposta é falada com a voz em português do próprio aparelho.
+
+Troca de foto continua pelo editor do modelo: a voz não envia imagem.
+
 ## Fotos
 
 Cada foto vira no máximo 2400 px no lado maior, em WebP 92% (JPEG 92% no Safari antigo),

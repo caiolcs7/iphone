@@ -1,0 +1,99 @@
+// Rota /api/voz: o dono fala um pedido no painel e recebe uma proposta para confirmar.
+// Só aceita o painel como origem e só quem está logado como admin no Supabase.
+// Não grava nada: a gravação é feita pelo painel, com a sessão do dono, depois do toque.
+import { registrarMensagem } from './_lib/limites.js';
+import { gerarConteudo } from './_lib/gemini.js';
+import { FERRAMENTAS, montarInstrucoesDeVoz, validarComando } from './_lib/comandos-de-voz.js';
+
+const ORIGEM_DO_PAINEL = process.env.PAINEL_ORIGEM || 'https://lca-store-painel.vercel.app';
+const MAXIMO_DO_CORPO_EM_BYTES = 2_500_000; // ~60 s de fala em WAV 16 kHz
+const MAXIMO_DE_TEXTO = 300;
+const JANELAS_DA_VOZ = [
+  { nome: 'curta', segundos: 10 * 60, maximo: 40 },
+  { nome: 'dia', segundos: 24 * 60 * 60, maximo: 300 },
+];
+
+function cabecalhosDoBanco(token) {
+  return { apikey: process.env.SUPABASE_CHAVE_PUBLICA, Authorization: `Bearer ${token}` };
+}
+
+async function lerDoBanco(caminho, token) {
+  const resposta = await fetch(process.env.SUPABASE_URL + caminho, { headers: cabecalhosDoBanco(token), signal: AbortSignal.timeout(5000) });
+  if (!resposta.ok) throw new Error(`banco respondeu ${resposta.status}`);
+  return resposta.json();
+}
+
+// O token é conferido pelo próprio Supabase; a tabela admins responde só se ele for admin (RLS).
+async function adminDoToken(token) {
+  const resposta = await fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, { headers: cabecalhosDoBanco(token), signal: AbortSignal.timeout(5000) });
+  if (!resposta.ok) return null;
+  const usuario = await resposta.json();
+  const admins = await lerDoBanco('/rest/v1/admins?select=usuario', token);
+  return admins.some((a) => a.usuario === usuario.id) ? usuario.id : null;
+}
+
+async function catalogoDoAdmin(token) {
+  const agora = new Date().toISOString();
+  const [produtos, promocoes] = await Promise.all([
+    lerDoBanco('/rest/v1/produtos?select=id,nome,condicao,visivel,precos(armazenamento_gb,pix,cartao),cores(id,nome,bateria,vendido,ordem)&order=ordem', token),
+    lerDoBanco(`/rest/v1/promocoes?select=id,titulo,produto_id,armazenamento_gb,preco_pix&ativa=is.true&fim=gt.${agora}&inicio=lte.${agora}`, token),
+  ]);
+  for (const p of produtos) {
+    p.precos.sort((a, b) => a.armazenamento_gb - b.armazenamento_gb);
+    p.cores.sort((a, b) => a.ordem - b.ordem);
+  }
+  return { produtos, promocoes };
+}
+
+// Aceita { audio: base64 de WAV } ou { texto } (campo de digitar do painel).
+function lerPedido(corpo) {
+  if (typeof corpo?.audio === 'string' && /^[A-Za-z0-9+/]+=*$/.test(corpo.audio.slice(0, 100)) && corpo.audio.length > 1000) {
+    return { inlineData: { mimeType: 'audio/wav', data: corpo.audio } };
+  }
+  if (typeof corpo?.texto === 'string' && corpo.texto.trim()) {
+    return { text: `<fala_do_dono>${corpo.texto.trim().slice(0, MAXIMO_DE_TEXTO)}</fala_do_dono>` };
+  }
+  return null;
+}
+
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') return res.status(405).json({ erro: 'metodo' });
+  if (req.headers.origin !== ORIGEM_DO_PAINEL) return res.status(403).json({ erro: 'origem' });
+  if (Buffer.byteLength(JSON.stringify(req.body ?? '')) > MAXIMO_DO_CORPO_EM_BYTES) return res.status(413).json({ erro: 'muito_grande' });
+
+  const token = /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')?.[1];
+  if (!token || !process.env.SUPABASE_URL) return res.status(401).json({ erro: 'sem_login' });
+  const admin = await adminDoToken(token).catch(() => null);
+  if (!admin) return res.status(401).json({ erro: 'sem_login' });
+
+  const limite = await registrarMensagem(admin, Date.now(), { prefixo: 'voz', janelas: JANELAS_DA_VOZ });
+  if (!limite.liberado) return res.status(429).json({ erro: 'limite' });
+
+  const pedido = lerPedido(req.body);
+  if (!pedido) return res.status(400).json({ erro: 'sem_audio' });
+
+  const chave = process.env.GEMINI_API_KEY;
+  if (!chave) return res.status(503).json({ erro: 'sem_chave' });
+
+  try {
+    const { produtos, promocoes } = await catalogoDoAdmin(token);
+    const dados = await gerarConteudo({
+      chave,
+      modelo: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
+      limiteEmMs: 20000,
+      corpo: {
+        systemInstruction: { parts: [{ text: montarInstrucoesDeVoz(produtos, promocoes) }] },
+        contents: [{ role: 'user', parts: [pedido, { text: 'Escolha a ferramenta para esse pedido do dono.' }] }],
+        tools: [{ functionDeclarations: FERRAMENTAS }],
+        toolConfig: { functionCallingConfig: { mode: 'ANY' } },
+        generationConfig: { temperature: 0.1, maxOutputTokens: 400 },
+      },
+    });
+    const chamada = dados.candidates?.[0]?.content?.parts?.find((p) => p.functionCall)?.functionCall;
+    return res.json(validarComando(chamada, produtos, promocoes));
+  } catch (erro) {
+    console.error('[voz] falha:', erro.message);
+    return res.status(502).json({ erro: 'ia_indisponivel' });
+  }
+}

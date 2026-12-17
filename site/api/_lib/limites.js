@@ -33,11 +33,12 @@ function incrementarNaMemoria(chave, segundos, agora) {
   return atual.total;
 }
 
-export async function registrarMensagem(ip, agora = Date.now()) {
+// quem: IP no chat do site, id do usuário no assistente de voz do painel.
+export async function registrarMensagem(quem, agora = Date.now(), { prefixo = 'chat', janelas = JANELAS } = {}) {
   const usarRedis = Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
   let restantes = Infinity;
-  for (const janela of JANELAS) {
-    const chave = `chat:${janela.nome}:${ip}`;
+  for (const janela of janelas) {
+    const chave = `${prefixo}:${janela.nome}:${quem}`;
     const total = usarRedis
       ? await incrementarNoRedis(chave, janela.segundos)
       : incrementarNaMemoria(chave, janela.segundos, agora);

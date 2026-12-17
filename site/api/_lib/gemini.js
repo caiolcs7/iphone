@@ -9,11 +9,18 @@ const ESPERAS_EM_MS = [700, 1800];
 
 const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
 
-export async function perguntarAoGemini(pedido) {
+// Chamada crua ao generateContent, com as novas tentativas. Devolve o JSON da resposta.
+export async function gerarConteudo({ corpo, chave, modelo, limiteEmMs = 15000 }) {
   for (let tentativa = 0; ; tentativa++) {
-    const resposta = await enviar(pedido);
-    if (resposta.ok || !ERROS_PASSAGEIROS.has(resposta.status) || tentativa === ESPERAS_EM_MS.length) {
-      return lerResposta(resposta);
+    const resposta = await fetch(`${ENDERECO}/${modelo}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(limiteEmMs),
+    });
+    if (resposta.ok) return resposta.json();
+    if (!ERROS_PASSAGEIROS.has(resposta.status) || tentativa === ESPERAS_EM_MS.length) {
+      throw new Error(`Gemini respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
     }
     await esperar(ESPERAS_EM_MS[tentativa]);
   }
@@ -21,25 +28,19 @@ export async function perguntarAoGemini(pedido) {
 
 // historico: [{ papel: 'cliente' | 'loja', texto, nota? }], do mais antigo ao mais novo.
 // A nota é do próprio site e fica fora das tags, separada do que o cliente digitou.
-function enviar({ instrucoes, historico, chave, modelo }) {
-  return fetch(`${ENDERECO}/${modelo}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-    body: JSON.stringify({
+export async function perguntarAoGemini({ instrucoes, historico, chave, modelo }) {
+  const dados = await gerarConteudo({
+    chave,
+    modelo,
+    corpo: {
       systemInstruction: { parts: [{ text: instrucoes }] },
       contents: historico.map(({ papel, texto, nota = '' }) => ({
         role: papel === 'cliente' ? 'user' : 'model',
         parts: [{ text: papel === 'cliente' ? `<mensagem_do_cliente>${texto}</mensagem_do_cliente>${nota}` : texto }],
       })),
       generationConfig: { maxOutputTokens: LIMITE_DE_RESPOSTA_EM_TOKENS, temperature: 0.7 },
-    }),
-    signal: AbortSignal.timeout(15000),
+    },
   });
-}
-
-async function lerResposta(resposta) {
-  if (!resposta.ok) throw new Error(`Gemini respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
-  const dados = await resposta.json();
   const texto = dados.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
   if (!texto.trim()) throw new Error(`Gemini não devolveu texto (motivo: ${dados.candidates?.[0]?.finishReason ?? dados.promptFeedback?.blockReason ?? 'desconhecido'})`);
   return texto;

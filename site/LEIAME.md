@@ -17,6 +17,8 @@ api/_lib/limites.js        limite de mensagens por pessoa
 api/_lib/respostas-prontas.js  perguntas frequentes respondidas sem chamar a IA
 api/_lib/prompt.js         instruções da IA e leitura dos modelos citados
 api/_lib/gemini.js         chamada ao Gemini
+api/voz.js                 rota /api/voz do assistente de voz do painel (só admin)
+api/_lib/comandos-de-voz.js  ferramentas do Gemini e conferência dos comandos de voz
 api/_lib/catalogo.js       catálogo da IA lido do Supabase (memória de 15 s)
 supabase/                  estrutura do banco, regras de acesso e carga inicial
 scripts/gerar-dados.mjs    gera dados/loja.json a partir do index.html
@@ -50,6 +52,7 @@ testes/                    testes automáticos (npm run testar)
 | `CHAT_SEGREDO` | não | segredo das assinaturas do histórico. Sem ela, é derivado da `GEMINI_API_KEY` |
 | `ORIGENS_PERMITIDAS` | não | domínios que podem usar o chat, separados por vírgula. Sem ela, só o próprio domínio do site |
 | `SUPABASE_URL` e `SUPABASE_CHAVE_PUBLICA` | não | endereço e chave publicável do banco. Sem elas, a IA usa o `dados/loja.json` |
+| `PAINEL_ORIGEM` | não | endereço do painel que pode usar /api/voz; padrão `https://lca-store-painel.vercel.app` |
 | `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` | não | guardam o limite de mensagens num Redis gratuito da Upstash. Sem elas, o limite fica na memória do servidor e zera quando a Vercel reinicia a função |
 
 ## Mudou preço, modelo ou política?
