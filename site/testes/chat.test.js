@@ -102,3 +102,16 @@ test('handler: outra origem é bloqueada', async () => {
   const r = await chamar({ mensagens: [{ papel: 'cliente', texto: 'oi' }] }, { origin: 'https://site-de-outra-pessoa.com' });
   assert.equal(r.status, 403);
 });
+
+test('handler: Gemini sobrecarregado (503) é tentado de novo', async () => {
+  process.env.GEMINI_API_KEY = 'teste';
+  let chamadas = 0;
+  globalThis.fetch = async () => {
+    chamadas++;
+    if (chamadas < 3) return { ok: false, status: 503, text: async () => 'alta demanda' };
+    return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: 'Temos sim!' }] } }] }) };
+  };
+  const r = await chamar({ mensagens: [{ papel: 'cliente', texto: 'qual iphone vocês recomendam pra jogar?' }] });
+  assert.equal(chamadas, 3);
+  assert.equal(r.dados.texto, 'Temos sim!');
+});
