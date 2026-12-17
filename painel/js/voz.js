@@ -1,174 +1,271 @@
-// Assistente de voz do painel: o dono fala, o servidor entende e devolve uma proposta,
-// o dono confirma num toque e só então o banco muda (marcado como "voz" no histórico).
+// Assistente de voz do painel, em formato de conversa.
+// Caminho rápido: o próprio navegador transcreve enquanto o dono fala (as palavras aparecem na hora)
+// e só o texto vai para a IA. Sem esse recurso, grava o áudio e manda quando ele para de falar.
+// Nada muda no banco sem o toque em Confirmar; mudança grande pede um segundo toque.
 import { abrirMicrofone, paraWavBase64, falar, DURACAO_MAXIMA_MS } from './audio.js';
-import { planoDeDesfazer } from './regras.js';
 
-const EXEMPLOS = [
+const SUGESTOES = [
   'Baixa o 17 Pro de 256 pra 8.999',
   'Vendi o iPhone 16 rosa',
-  'Relâmpago no Air de 256 por 7.499 até o fim do dia',
-  'Encerra a promoção do Air',
+  'Relâmpago no Air por 7.499 até o fim do dia',
   'Quanto tá o 16 Pro Max?',
 ];
 
 const ERROS = {
   401: 'Sua sessão terminou. Entre de novo no painel.',
-  413: 'O áudio ficou longo demais. Fale um pedido curto.',
+  413: 'O áudio ficou longo demais. Fale um pedido mais curto.',
   429: 'Muitos pedidos seguidos. Espere alguns minutos.',
-  503: 'O assistente de voz ainda não foi ligado no servidor.',
+  503: 'O assistente ainda não foi ligado no servidor.',
 };
 
-const MICROFONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a.9.9 0 1 0-1.8 0 4.2 4.2 0 0 1-8.4 0 .9.9 0 1 0-1.8 0 6 6 0 0 0 5.1 5.93V20H8.6a.9.9 0 1 0 0 1.8h6.8a.9.9 0 1 0 0-1.8h-2.5v-2.57A6 6 0 0 0 18 11.5Z"/></svg>';
+const TIPOS = {
+  alterar_preco: ['i-etiqueta', 'Mudança de preço'],
+  marcar_vendido: ['i-caixa', 'Estoque'],
+  visibilidade: ['i-olho', 'Aparece no site'],
+  criar_promocao: ['i-raio', 'Promoção relâmpago'],
+  encerrar_promocao: ['i-raio', 'Encerrar promoção'],
+};
 
-export function ligarVoz({ banco, el, avisar, mensagemDeErro }) {
+const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, aoMudar }) {
   const $ = (id) => document.getElementById(id);
   const dialogo = $('voz');
-  const corpo = $('vozCorpo');
-  let gravacao = null;
-  let animacao = 0;
-  let limite = 0;
+  const conversa = $('conversa');
+  const mic = $('vozMic');
+  const estadoTexto = $('vozEstado');
+  let ouvindo = null; // { parar(), cancelar() }
+  let ocupado = false;
 
-  $('botaoVoz').hidden = false;
-  $('botaoVoz').addEventListener('click', () => { inicio(); dialogo.showModal(); });
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-abrir-voz]')) abrir(true); });
   $('vozFechar').addEventListener('click', () => dialogo.close());
-  dialogo.addEventListener('close', () => { cancelarGravacao(); window.speechSynthesis?.cancel(); });
+  dialogo.addEventListener('close', () => { ouvindo?.cancelar(); window.speechSynthesis?.cancel(); });
+  mic.addEventListener('click', () => (ouvindo ? ouvindo.parar() : ouvir()));
+  $('vozTeclado').addEventListener('click', () => {
+    const mostrar = $('vozDigitar').hidden;
+    $('vozDigitar').hidden = !mostrar;
+    $('vozTeclado').setAttribute('aria-pressed', String(mostrar));
+    if (mostrar) { ouvindo?.cancelar(); $('vozTexto').focus(); }
+  });
   $('vozDigitar').addEventListener('submit', (e) => {
     e.preventDefault();
     const texto = $('vozTexto').value.trim();
-    if (!texto) return;
+    if (!texto || ocupado) return;
     $('vozTexto').value = '';
-    entender({ texto });
+    balao('dono', texto);
+    enviar({ texto });
   });
 
-  const mostrar = (...filhos) => corpo.replaceChildren(...filhos.flat().filter(Boolean));
+  function abrir(comecarOuvindo) {
+    if (!dialogo.open) dialogo.showModal();
+    if (!conversa.children.length) {
+      balao('ia', 'Oi! O que você quer mudar na loja?');
+      conversa.append(el('div', { class: 'sugestoes' }, SUGESTOES.map((t) => el('button', { type: 'button', onclick: () => { if (ocupado) return; balao('dono', t); enviar({ texto: t }); } }, t))));
+    }
+    if (comecarOuvindo && !ouvindo && !ocupado && $('vozDigitar').hidden) ouvir();
+  }
 
-  function botaoMicrofone(gravando) {
-    const b = el('button', { class: `microfone${gravando ? ' gravando' : ''}`, 'aria-label': gravando ? 'Parar e enviar' : 'Começar a falar' });
-    b.innerHTML = MICROFONE; // SVG fixo do próprio painel, sem dado externo
-    b.addEventListener('click', gravando ? enviarGravacao : gravar);
+  function rolar() { requestAnimationFrame(() => { conversa.scrollTop = conversa.scrollHeight; }); }
+  function balao(quem, texto, parcial = false) {
+    const b = el('div', { class: `fala ${quem}${parcial ? ' parcial' : ''}` }, texto);
+    conversa.append(b);
+    rolar();
     return b;
   }
-
-  function inicio(dica = 'Toque e fale o que você quer mudar.') {
-    mostrar(botaoMicrofone(false), el('p', { class: 'voz-dica' }, dica),
-      el('ul', { class: 'voz-exemplos', 'aria-label': 'Exemplos' }, EXEMPLOS.map((t) => el('li', {}, t))));
+  function estado(texto, modo) {
+    estadoTexto.textContent = texto;
+    mic.classList.toggle('ouvindo', modo === 'ouvindo' || modo === 'ouvindo-sem-nivel');
+    mic.classList.toggle('sem-nivel', modo === 'ouvindo-sem-nivel');
+    mic.classList.toggle('ocupado', modo === 'ocupado');
+    mic.setAttribute('aria-label', modo?.startsWith('ouvindo') ? 'Parar e enviar' : 'Falar');
   }
 
-  async function gravar() {
-    try {
-      gravacao = await abrirMicrofone();
-    } catch (erro) {
-      inicio(erro.name === 'NotAllowedError'
-        ? 'O microfone está bloqueado. Libere nas configurações do navegador ou digite o pedido abaixo.'
-        : 'Não consegui usar o microfone. Digite o pedido abaixo.');
+  /* ---------- ouvir ---------- */
+
+  function ouvir() {
+    if (ocupado) return;
+    window.speechSynthesis?.cancel();
+    if (Reconhecimento) ouvirComTranscricao();
+    else ouvirGravando();
+  }
+
+  // Transcrição do próprio navegador: rápida e mostra as palavras enquanto ele fala.
+  function ouvirComTranscricao() {
+    const r = new Reconhecimento();
+    r.lang = 'pt-BR';
+    r.interimResults = true;
+    r.continuous = false;
+    r.maxAlternatives = 1;
+    let parcial = null;
+    let final = '';
+    let cancelado = false;
+    let falhou = null;
+    r.onresult = (e) => {
+      let texto = '';
+      final = '';
+      for (const res of e.results) { texto += res[0].transcript; if (res.isFinal) final += res[0].transcript; }
+      if (!parcial) parcial = balao('dono', '', true);
+      parcial.textContent = texto;
+      rolar();
+    };
+    r.onerror = (e) => { falhou = e.error; };
+    r.onend = () => {
+      ouvindo = null;
+      estado('Toque para falar');
+      const texto = (final || parcial?.textContent || '').trim();
+      if (cancelado) { parcial?.remove(); return; }
+      if (texto) { parcial.classList.remove('parcial'); parcial.textContent = texto; enviar({ texto }); return; }
+      parcial?.remove();
+      if (falhou === 'not-allowed' || falhou === 'service-not-allowed') { balao('ia', 'O microfone está bloqueado. Libere nas configurações do navegador ou toque no teclado para digitar.'); return; }
+      if (falhou === 'network' || falhou === 'language-not-supported') { ouvirGravando(); return; }
+      balao('ia', 'Não ouvi nada. Toque no microfone e fale perto do celular.');
+    };
+    try { r.start(); } catch { ouvirGravando(); return; }
+    estado('Ouvindo… pode falar', 'ouvindo-sem-nivel');
+    if (navigator.vibrate) navigator.vibrate(12);
+    ouvindo = { parar: () => r.stop(), cancelar: () => { cancelado = true; r.abort(); } };
+  }
+
+  // Sem transcrição no navegador: grava, e envia sozinho depois de ~1 s de silêncio.
+  async function ouvirGravando() {
+    let g;
+    try { g = await abrirMicrofone(); }
+    catch (erro) {
+      balao('ia', erro.name === 'NotAllowedError' ? 'O microfone está bloqueado. Libere nas configurações do navegador ou toque no teclado para digitar.' : 'Não consegui usar o microfone. Toque no teclado para digitar.');
       return;
     }
-    const inicioEm = Date.now();
-    const tempo = el('p', { class: 'voz-dica num' }, 'Ouvindo… toque para enviar');
-    const botao = botaoMicrofone(true);
-    mostrar(botao, tempo);
-    const quadro = () => {
-      if (!gravacao) return;
-      botao.style.setProperty('--nivel', gravacao.volume().toFixed(2));
-      tempo.textContent = `Ouvindo… ${Math.floor((Date.now() - inicioEm) / 1000)} s · toque para enviar`;
-      animacao = requestAnimationFrame(quadro);
+    estado('Ouvindo… pode falar', 'ouvindo');
+    const inicio = Date.now();
+    let falou = false;
+    let silencioDesde = 0;
+    let quadro = 0;
+    let fim = false;
+    const terminar = async (enviarAudio) => {
+      if (fim) return;
+      fim = true;
+      cancelAnimationFrame(quadro);
+      ouvindo = null;
+      const blob = await g.parar();
+      estado('Toque para falar');
+      if (!enviarAudio) return;
+      if (!falou || Date.now() - inicio < 700) { balao('ia', 'Não ouvi nada. Toque no microfone e fale perto do celular.'); return; }
+      const aguarde = balao('dono', 'Áudio enviado', true);
+      try {
+        const { base64 } = await paraWavBase64(blob);
+        aguarde.remove();
+        enviar({ audio: base64 }, true);
+      } catch {
+        aguarde.remove();
+        balao('ia', 'Não consegui ler o áudio. Tente de novo ou digite.');
+      }
     };
-    quadro();
-    limite = setTimeout(enviarGravacao, DURACAO_MAXIMA_MS);
+    const animar = () => {
+      const v = g.volume();
+      mic.style.setProperty('--nivel', v.toFixed(2));
+      if (v > 0.08) { falou = true; silencioDesde = 0; } else if (falou && !silencioDesde) silencioDesde = Date.now();
+      if (falou && silencioDesde && Date.now() - silencioDesde > 1100) { terminar(true); return; }
+      if (Date.now() - inicio > DURACAO_MAXIMA_MS) { terminar(true); return; }
+      quadro = requestAnimationFrame(animar);
+    };
+    animar();
+    ouvindo = { parar: () => terminar(true), cancelar: () => terminar(false) };
   }
 
-  function cancelarGravacao() {
-    cancelAnimationFrame(animacao);
-    clearTimeout(limite);
-    gravacao?.parar();
-    gravacao = null;
-  }
+  /* ---------- entender ---------- */
 
-  async function enviarGravacao() {
-    if (!gravacao) return;
-    const atual = gravacao;
-    gravacao = null;
-    cancelAnimationFrame(animacao);
-    clearTimeout(limite);
-    mostrar(el('div', { class: 'carregando', role: 'progressbar', 'aria-label': 'Entendendo' }), el('p', { class: 'voz-dica' }, 'Entendendo…'));
+  async function enviar(pedido, foiAudio = false) {
+    ocupado = true;
+    estado('Entendendo…', 'ocupado');
+    const pensando = el('div', { class: 'pensando', 'aria-label': 'Entendendo' }, el('i'), el('i'), el('i'));
+    conversa.append(pensando);
+    rolar();
+    let r;
     try {
-      const { base64, segundos } = await paraWavBase64(await atual.parar());
-      if (segundos < 0.6) { inicio('Não deu para ouvir. Segure um pouco mais e fale perto do microfone.'); return; }
-      entender({ audio: base64 });
-    } catch {
-      inicio('Não consegui ler o áudio. Tente de novo ou digite o pedido abaixo.');
-    }
-  }
-
-  async function entender(pedido) {
-    mostrar(el('div', { class: 'carregando', role: 'progressbar', 'aria-label': 'Entendendo' }), el('p', { class: 'voz-dica' }, 'Entendendo…'));
-    const { data } = await banco.auth.getSession();
-    let resposta;
-    try {
-      resposta = await fetch('/api/voz', {
+      const { data } = await banco.auth.getSession();
+      const resposta = await fetch('/api/voz', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
         body: JSON.stringify(pedido),
       });
-    } catch {
-      inicio('Sem conexão. Confira a internet e tente de novo.');
+      if (!resposta.ok) throw Object.assign(new Error('http'), { status: resposta.status });
+      r = await resposta.json();
+    } catch (erro) {
+      pensando.remove();
+      balao('ia', ERROS[erro.status] ?? (erro.status ? 'A IA não respondeu agora. Tente de novo.' : 'Sem conexão. Confira a internet e tente de novo.'));
+      ocupado = false;
+      estado('Toque para falar');
       return;
     }
-    if (!resposta.ok) { inicio(ERROS[resposta.status] ?? 'A IA não respondeu agora. Tente de novo.'); return; }
-    const r = await resposta.json();
-    const ouvido = r.ouvi && el('p', { class: 'ouvido' }, 'Você disse: ', el('q', {}, r.ouvi));
+    pensando.remove();
+    ocupado = false;
+    estado('Toque para falar');
+    if (foiAudio && r.ouvi) balao('dono', r.ouvi);
     falar(r.fala);
-    if (r.tipo !== 'proposta') {
-      mostrar(ouvido, el('p', { class: 'proposta' }, el('b', {}, r.fala)), botaoMicrofone(false));
-      return;
-    }
-    mostrarProposta(r, ouvido);
+    if (r.tipo === 'proposta') ticket(r);
+    else balao('ia', r.fala);
   }
 
-  function mostrarProposta(r, ouvido) {
+  /* ---------- proposta ---------- */
+
+  function ticket(r) {
+    const [nomeIcone, rotulo] = TIPOS[r.acao] ?? ['i-check', 'Alteração'];
+    const tipo = el('div', { class: 'ticket-tipo' }, icone(nomeIcone), rotulo);
+    const confirmar = el('button', { class: 'botao primario' }, icone('i-check'), 'Confirmar');
+    const cancelar = el('button', { class: 'botao secundario' }, 'Cancelar');
+    const acoes = el('div', { class: 'ticket-acoes' }, cancelar, confirmar);
+    const cartao = el('div', { class: `ticket${r.grande ? ' grande' : ''}` },
+      tipo,
+      el('div', { class: 'ticket-resumo' }, r.resumo),
+      r.grande && el('div', { class: 'ticket-alerta' }, icone('i-alerta'), 'Mudança acima de 30%. Confira os valores.'),
+      acoes);
+    conversa.append(cartao);
+    rolar();
+
     let segundaVez = false;
-    const confirmar = el('button', { class: 'botao principal' }, 'Confirmar');
+    cancelar.addEventListener('click', () => {
+      window.speechSynthesis?.cancel();
+      cartao.classList.add('fechado');
+      tipo.lastChild.textContent = `${rotulo} · cancelado`;
+      acoes.remove();
+      cartao.querySelector('.ticket-alerta')?.remove();
+    });
     confirmar.addEventListener('click', async () => {
       if (r.grande && !segundaVez) {
         segundaVez = true;
-        confirmar.textContent = 'Sim, tenho certeza';
+        confirmar.replaceChildren(icone('i-check'), 'Sim, tenho certeza');
         falar('Mudança grande. Toque de novo para confirmar.');
         return;
       }
-      confirmar.disabled = true;
-      await aplicar(r);
-    });
-    mostrar(ouvido,
-      el('div', { class: `proposta${r.grande ? ' grande' : ''}` },
-        el('b', {}, r.resumo),
-        r.grande && el('p', { class: 'alerta' }, 'Mudança acima de 30%. Confira os valores.'),
-        el('div', { class: 'voz-acoes' },
-          el('button', { class: 'botao', onclick: () => { window.speechSynthesis?.cancel(); inicio('Cancelado. Nada foi mudado.'); } }, 'Cancelar'),
-          confirmar)));
-  }
-
-  // Grava pelo banco (função aplicar_por_voz) e guarda o que mudou para o botão Desfazer.
-  async function aplicar(r) {
-    const ultima = await banco.from('alteracoes').select('id').order('id', { ascending: false }).limit(1);
-    const desde = ultima.data?.[0]?.id ?? 0;
-    const { error } = await banco.rpc('aplicar_por_voz', { acao: r.acao, dados: r.dados });
-    if (error) { avisar(mensagemDeErro(error), 'erro'); inicio('Não deu certo. Nada foi mudado.'); return; }
-    const feitas = (await banco.from('alteracoes').select('*').eq('origem', 'voz').gt('id', desde).order('id', { ascending: false })).data ?? [];
-    falar('Pronto. Já está no site.');
-    const desfazer = el('button', { class: 'botao', onclick: async () => {
-      desfazer.disabled = true;
-      for (const a of feitas) {
-        const plano = planoDeDesfazer(a);
-        if (!plano) continue;
-        const t = banco.from(plano.tabela);
-        const { error: e } = await (plano.tipo === 'atualizar' ? t.update(plano.valores).match(plano.filtro)
-          : plano.tipo === 'apagar' ? t.delete().match(plano.filtro) : t.insert(plano.valores));
-        if (e) { avisar(mensagemDeErro(e), 'erro'); return; }
+      confirmar.classList.add('carregando');
+      cancelar.disabled = true;
+      const ultima = await banco.from('alteracoes').select('id').order('id', { ascending: false }).limit(1);
+      const desde = ultima.data?.[0]?.id ?? 0;
+      const { error } = await banco.rpc('aplicar_por_voz', { acao: r.acao, dados: r.dados });
+      if (error) {
+        confirmar.classList.remove('carregando');
+        cancelar.disabled = false;
+        aviso(mensagemDeErro(error), { tipo: 'erro' });
+        return;
       }
-      falar('Desfeito.');
-      inicio('Desfeito. O site voltou ao que era.');
-    } }, 'Desfazer');
-    mostrar(el('div', { class: 'proposta' }, el('b', {}, 'Pronto. Já está no site.'), el('span', { class: 'voz-dica' }, r.resumo)),
-      el('div', { class: 'voz-acoes' }, desfazer, el('button', { class: 'botao principal', onclick: () => inicio() }, 'Falar outro pedido')));
+      const feitas = ((await banco.from('alteracoes').select('id').eq('origem', 'voz').gt('id', desde).order('id', { ascending: false })).data ?? []).map((a) => a.id);
+      if (navigator.vibrate) navigator.vibrate([10, 40, 10]);
+      falar('Pronto. Já está no site.');
+      cartao.classList.remove('grande');
+      cartao.classList.add('feito');
+      cartao.querySelector('.ticket-alerta')?.remove();
+      tipo.replaceChildren(icone('i-check'), 'Feito · já está no site');
+      const desfazerBotao = el('button', { class: 'botao secundario' }, icone('i-desfazer'), 'Desfazer');
+      desfazerBotao.addEventListener('click', async () => {
+        desfazerBotao.classList.add('carregando');
+        if (await desfazer(feitas)) {
+          cartao.classList.remove('feito');
+          cartao.classList.add('fechado');
+          tipo.replaceChildren(icone('i-desfazer'), 'Desfeito');
+          desfazerBotao.remove();
+        } else desfazerBotao.classList.remove('carregando');
+      });
+      acoes.replaceChildren(desfazerBotao, el('button', { class: 'botao primario', onclick: () => ouvir() }, icone('i-mic'), 'Outro pedido'));
+      aoMudar?.();
+    });
   }
 }

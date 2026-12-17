@@ -134,3 +134,23 @@ test('rota de voz: áudio vai ao Gemini com ferramentas obrigatórias e volta pr
     for (const k of ['SUPABASE_URL', 'SUPABASE_CHAVE_PUBLICA', 'GEMINI_API_KEY']) delete process.env[k];
   }
 });
+
+import { gerarConteudo } from '../api/_lib/gemini.js';
+
+test('modelo que não aceita ajuste de raciocínio: repete sem ele', async () => {
+  const original = globalThis.fetch;
+  const corpos = [];
+  globalThis.fetch = async (_url, opcoes) => {
+    const corpo = JSON.parse(opcoes.body);
+    corpos.push(corpo);
+    if (corpo.generationConfig.thinkingConfig) return new Response('{"error":{"message":"thinking_level is not supported"}}', { status: 400 });
+    return new Response('{"candidates":[]}', { status: 200 });
+  };
+  try {
+    await gerarConteudo({ chave: 'k', modelo: 'm', corpo: { generationConfig: { temperature: 0.1, thinkingConfig: { thinkingLevel: 'minimal' } } } });
+    assert.equal(corpos.length, 2);
+    assert.deepEqual(corpos[1].generationConfig, { temperature: 0.1 });
+  } finally {
+    globalThis.fetch = original;
+  }
+});

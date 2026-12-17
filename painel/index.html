@@ -4,132 +4,159 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#f5f5f7">
-<title>Painel · LCA Store</title>
+<meta name="theme-color" content="#f5f4f2">
+<meta name="color-scheme" content="light">
+<title>Balcão · LCA Store</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230e0e0f'/%3E%3Cpath fill='%23e2c08f' d='M14 18h5v22c0 1.5 1.2 2.7 2.7 2.7H34V48H21.7C17.4 48 14 44.6 14 40.3Z'/%3E%3Cpath fill='%23fff' d='M36 24a6 6 0 0 1 6-6h8l-3 5h-5a1.5 1.5 0 0 0-1.5 1.5v16A1.5 1.5 0 0 0 42 42h3l-3 5a6 6 0 0 1-6-6Z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/painel.css">
 <script src="vendor/supabase-2.120.1.js" defer></script>
 <script type="module" src="js/painel.js"></script>
 </head>
 <body>
 
+<svg class="sprite" aria-hidden="true">
+  <symbol id="lca" viewBox="0 0 520 180"><path d="M0 0h36v128c0 9 7 16 16 16h74v36H52C23 180 0 157 0 128Z"/><path d="M150 52c0-29 23-52 52-52h112l-21 36h-91c-9 0-16 7-16 16v76c0 9 7 16 16 16h62l-21 36h-41c-29 0-52-23-52-52Z"/><path fill-rule="evenodd" d="M270 180 374 0h36l110 180h-40l-24-40h-62l16-28h30l-48-80-88 148Z"/></symbol>
+  <symbol id="i-balcao" viewBox="0 0 24 24"><path d="M3.5 9.5 5 4.5h14l1.5 5"/><path d="M3.5 9.5a2.8 2.8 0 0 0 5.6 0 2.8 2.8 0 0 0 5.8 0 2.8 2.8 0 0 0 5.6 0"/><path d="M5 12.2V19.5h14v-7.3"/><path d="M10 19.5v-4.5h4v4.5"/></symbol>
+  <symbol id="i-catalogo" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 5.6h3"/><path d="M11 18.2h2"/></symbol>
+  <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13.4h5.6l-.9 7.8 7.7-10.6h-5.6z"/></symbol>
+  <symbol id="i-historico" viewBox="0 0 24 24"><path d="M4.2 12a7.8 7.8 0 1 0 2.3-5.5"/><path d="M3.8 3.8v3.9h3.9"/><path d="M12 8v4.4l3 1.8"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.8 11a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.2V21"/><path d="M9 21h6"/></symbol>
+  <symbol id="i-teclado" viewBox="0 0 24 24"><rect x="2.8" y="6" width="18.4" height="12" rx="2.4"/><path d="M6.5 9.5h.01M10 9.5h.01M14 9.5h.01M17.5 9.5h.01M6.5 12.5h.01M17.5 12.5h.01M10 12.5h4M8 15.2h8"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.7 4.7"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-flecha" viewBox="0 0 24 24"><path d="M5 12h13.5M13.5 6.5 19 12l-5.5 5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.3L19 7.2"/></symbol>
+  <symbol id="i-desfazer" viewBox="0 0 24 24"><path d="M9 14.5 4.5 10 9 5.5"/><path d="M4.5 10h10a5 5 0 0 1 0 10H12"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.5 8.5a2 2 0 0 1 2-2h2.2l1.5-2h5.6l1.5 2h2.2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.6"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l.9 13h9.2l.9-13"/><path d="M10.2 10.5v5.5M13.8 10.5v5.5"/></symbol>
+  <symbol id="i-olho" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-olho-off" viewBox="0 0 24 24"><path d="M4 4l16 16"/><path d="M10 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.4M6.4 7.4C3.9 9.2 2.5 12 2.5 12s3.5 6.5 9.5 6.5a9 9 0 0 0 3.9-.9"/><path d="M10 10.1a2.8 2.8 0 0 0 3.9 3.9"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M14 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H14"/><path d="M10.5 12h10M17 8.5l3.5 3.5-3.5 3.5"/></symbol>
+  <symbol id="i-etiqueta" viewBox="0 0 24 24"><path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1l8 8a1.4 1.4 0 0 1 0 2l-7.1 7.1a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.4"/></symbol>
+  <symbol id="i-caixa" viewBox="0 0 24 24"><path d="M3.8 7.6 12 3.5l8.2 4.1v8.8L12 20.5l-8.2-4.1z"/><path d="M3.8 7.6 12 11.7l8.2-4.1M12 11.7v8.8"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L16 4.8a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z"/><path d="M14 6.8l3.2 3.2"/></symbol>
+  <symbol id="i-loja" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M17.5 13.5v4a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h4"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17h.01"/></symbol>
+  <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.3 10.5V7.8a3.7 3.7 0 0 1 7.4 0v2.7"/></symbol>
+</svg>
+
 <main id="telaEntrar" class="entrar" hidden>
-  <form id="formEntrar" class="cartao-entrar" novalidate>
-    <p class="marca">LCA Store</p>
-    <h1>Painel da loja</h1>
-    <label>E-mail<input id="email" type="email" autocomplete="username" required></label>
-    <label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+  <section class="entrar-arte" aria-hidden="true">
+    <svg class="entrar-logo"><use href="#lca"/></svg>
+    <img class="entrar-foto" src="https://lca-store.vercel.app/img/a-17p-laranja.webp" alt="" decoding="async">
+    <div class="entrar-texto">
+      <p class="entrar-lema">O balcão da loja,<br>no seu bolso.</p>
+      <p class="entrar-sub">Preço, estoque e promoção que mudam o site na mesma hora.</p>
+    </div>
+  </section>
+  <form id="formEntrar" class="entrar-form" novalidate>
+    <div class="entrar-topo">
+      <svg class="entrar-logo-mini" aria-hidden="true"><use href="#lca"/></svg>
+      <span>Balcão</span>
+    </div>
+    <h1>Entrar</h1>
+    <p class="entrar-nota">Área do dono da LCA Store.</p>
+    <label class="campo">
+      <span>E-mail</span>
+      <input id="email" type="email" autocomplete="username" inputmode="email" required>
+    </label>
+    <label class="campo">
+      <span>Senha</span>
+      <span class="campo-senha">
+        <input id="senha" type="password" autocomplete="current-password" required>
+        <button type="button" id="verSenha" class="icone-botao" aria-label="Mostrar senha" aria-pressed="false"><svg><use href="#i-olho"/></svg></button>
+      </span>
+      <small id="capsLock" class="dica-campo" hidden>Caps Lock ligado</small>
+    </label>
     <div id="captcha" class="captcha"></div>
     <p id="erroEntrar" class="erro" role="alert"></p>
-    <button id="botaoEntrar" class="botao principal largo" type="submit">Entrar</button>
-    <p class="nota">Por segurança, a sessão termina depois de 2 dias sem uso.</p>
+    <button id="botaoEntrar" class="botao primario largo" type="submit">Entrar</button>
+    <p class="entrar-rodape"><svg aria-hidden="true"><use href="#i-cadeado"/></svg>A sessão termina depois de 2 dias sem uso.</p>
   </form>
 </main>
 
-<div id="telaPainel" hidden>
-  <header class="topo">
-    <div class="topo-marca"><b>LCA Store</b><span id="aoVivo" class="ao-vivo" title="Conexão em tempo real">conectando…</span></div>
-    <nav class="abas" aria-label="Seções">
-      <button data-aba="produtos" aria-current="page">Produtos</button>
-      <button data-aba="promocoes">Promoções</button>
-      <button data-aba="historico">Histórico</button>
+<div id="telaPainel" class="app" hidden>
+  <aside class="lateral" aria-label="Navegação">
+    <a class="lateral-marca" href="#/inicio" aria-label="Balcão, início">
+      <svg aria-hidden="true"><use href="#lca"/></svg><span>Balcão</span>
+    </a>
+    <nav class="lateral-nav">
+      <a href="#/inicio" data-rota="inicio"><svg aria-hidden="true"><use href="#i-balcao"/></svg>Início</a>
+      <a href="#/catalogo" data-rota="catalogo"><svg aria-hidden="true"><use href="#i-catalogo"/></svg>Catálogo<span class="contagem" data-contagem="catalogo"></span></a>
+      <a href="#/promocoes" data-rota="promocoes"><svg aria-hidden="true"><use href="#i-raio"/></svg>Promoções<span class="contagem viva" data-contagem="promocoes"></span></a>
+      <a href="#/historico" data-rota="historico"><svg aria-hidden="true"><use href="#i-historico"/></svg>Histórico</a>
     </nav>
-    <button id="sair" class="botao discreto">Sair</button>
+    <button class="lateral-voz" data-abrir-voz><svg aria-hidden="true"><use href="#i-mic"/></svg><span><b>Falar com o assistente</b><small>preço, estoque, promoção</small></span></button>
+    <div class="lateral-pe">
+      <span class="status-site" data-ao-vivo><i></i><span>conectando</span></span>
+      <a class="lateral-link" href="https://lca-store.vercel.app" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-loja"/></svg>Ver o site</a>
+      <button class="lateral-link" data-sair><svg aria-hidden="true"><use href="#i-sair"/></svg>Sair</button>
+    </div>
+  </aside>
+
+  <header class="topo-movel">
+    <svg class="topo-logo" aria-hidden="true"><use href="#lca"/></svg>
+    <span class="status-site" data-ao-vivo><i></i><span>conectando</span></span>
+    <button class="icone-botao" data-sair aria-label="Sair"><svg><use href="#i-sair"/></svg></button>
   </header>
 
-  <section id="abaProdutos" class="aba">
-    <div class="barra">
-      <input id="busca" type="search" placeholder="Buscar modelo" aria-label="Buscar modelo">
-      <div id="filtro" class="segmento" role="group" aria-label="Condição">
-        <button data-c="todos" aria-pressed="true">Todos</button>
-        <button data-c="lacrado" aria-pressed="false">Lacrados</button>
-        <button data-c="seminovo" aria-pressed="false">Seminovos</button>
-      </div>
-      <button id="novoModelo" class="botao principal">Novo modelo</button>
-    </div>
-    <p id="espaco" class="nota"></p>
-    <ul id="lista" class="lista"></ul>
-  </section>
+  <main id="conteudo" class="conteudo" tabindex="-1"></main>
 
-  <section id="abaPromocoes" class="aba" hidden>
-    <div class="barra">
-      <p class="nota cresce">Aparece no topo do site e no card do modelo, com contagem regressiva. Sai sozinha no fim do prazo.</p>
-      <button id="novaPromocao" class="botao principal">Nova promoção relâmpago</button>
-    </div>
-    <ul id="promocoes" class="promocoes"></ul>
-  </section>
+  <nav class="dock" aria-label="Navegação">
+    <a href="#/inicio" data-rota="inicio"><svg aria-hidden="true"><use href="#i-balcao"/></svg><span>Início</span></a>
+    <a href="#/catalogo" data-rota="catalogo"><svg aria-hidden="true"><use href="#i-catalogo"/></svg><span>Catálogo</span></a>
+    <button class="dock-voz" data-abrir-voz aria-label="Falar com o assistente"><svg aria-hidden="true"><use href="#i-mic"/></svg></button>
+    <a href="#/promocoes" data-rota="promocoes"><svg aria-hidden="true"><use href="#i-raio"/></svg><span>Promoções</span></a>
+    <a href="#/historico" data-rota="historico"><svg aria-hidden="true"><use href="#i-historico"/></svg><span>Histórico</span></a>
+  </nav>
 
-  <section id="abaHistorico" class="aba" hidden>
-    <p class="nota">Tudo que muda no catálogo fica registrado aqui. "Desfazer" volta exatamente ao que era antes.</p>
-    <ul id="historico" class="historico"></ul>
-  </section>
+  <div id="barraSalvar" class="barra-salvar" role="region" aria-label="Alterações não salvas" hidden>
+    <span id="barraSalvarTexto"></span>
+    <button class="botao fantasma pequeno" id="descartar">Descartar</button>
+    <button class="botao primario pequeno" id="salvarTudo">Salvar</button>
+  </div>
 </div>
 
-<dialog id="editor" class="folha">
-  <header class="folha-topo">
-    <button class="botao discreto" data-fechar>Fechar</button>
-    <h2 id="editorTitulo"></h2>
-    <span></span>
+<dialog id="voz" class="assistente" aria-labelledby="vozTitulo">
+  <header class="assistente-topo">
+    <span class="assistente-selo" aria-hidden="true"><svg><use href="#i-mic"/></svg></span>
+    <div><h2 id="vozTitulo">Assistente</h2><small>Fale como falaria com um funcionário</small></div>
+    <button class="icone-botao" id="vozFechar" aria-label="Fechar"><svg><use href="#i-fechar"/></svg></button>
   </header>
-  <div id="editorCorpo" class="folha-corpo"></div>
-</dialog>
-
-<dialog id="dialogoNovo" class="caixa">
-  <form id="formNovo" method="dialog">
-    <h2>Novo modelo</h2>
-    <label>Nome<input name="nome" required placeholder="iPhone 17 Pro Max" maxlength="60"></label>
-    <label>Linha<input name="linha" required placeholder="17" maxlength="10"></label>
-    <label>Condição
-      <select name="condicao"><option value="lacrado">Lacrado</option><option value="seminovo">Seminovo</option></select>
-    </label>
-    <label>Descrição curta<input name="descricao" maxlength="120" placeholder="O que faz esse modelo valer a pena"></label>
-    <p class="nota">Ele só aparece no site depois de ter preço e pelo menos uma cor ou unidade.</p>
-    <div class="acoes"><button class="botao" value="cancelar" formnovalidate>Cancelar</button><button class="botao principal" value="criar">Criar</button></div>
-  </form>
-</dialog>
-
-<dialog id="dialogoPromo" class="caixa larga">
-  <form id="formPromo" method="dialog" novalidate>
-    <h2>Promoção relâmpago</h2>
-    <div class="grade2">
-      <label>Modelo<select name="produto"></select></label>
-      <label>Armazenamento<select name="gb"></select></label>
+  <div id="conversa" class="conversa" aria-live="polite"></div>
+  <footer class="assistente-pe">
+    <form id="vozDigitar" class="voz-digitar" hidden>
+      <input id="vozTexto" maxlength="300" placeholder="Ex.: baixa o 17 Pro de 256 pra 8.999" aria-label="Digite o pedido" autocomplete="off" enterkeyhint="send">
+      <button class="icone-botao cheio" aria-label="Enviar"><svg><use href="#i-seta"/></svg></button>
+    </form>
+    <div class="voz-controles">
+      <button class="icone-botao" id="vozTeclado" aria-label="Digitar em vez de falar" aria-pressed="false"><svg><use href="#i-teclado"/></svg></button>
+      <button id="vozMic" class="mic-grande" aria-label="Falar"><span class="mic-anel" aria-hidden="true"></span><svg aria-hidden="true"><use href="#i-mic"/></svg></button>
+      <span class="voz-estado" id="vozEstado">Toque para falar</span>
     </div>
-    <div class="grade2" id="promoPrecos">
-      <label>Preço no Pix<input name="pix" inputmode="decimal" class="num" placeholder="8.999"><span class="parcela" id="promoAtual"></span></label>
-      <label>Cartão (total, opcional)<input name="cartao" inputmode="decimal" class="num"><span class="parcela" id="promoCartao"></span></label>
-    </div>
-    <label>Título<input name="titulo" maxlength="80" value="Promoção relâmpago"></label>
-    <label>Texto da faixa<input name="texto" maxlength="200" placeholder="iPhone 17 Pro 256 GB por R$ 8.999 no Pix"></label>
-    <fieldset class="opcoes"><legend>Cor da faixa</legend><div id="promoCores" class="cores"></div></fieldset>
-    <fieldset class="opcoes"><legend>Duração</legend><div id="promoDuracoes" class="chips"></div></fieldset>
-    <label class="chave"><span>Começar agora<small>Desligado, escolha data e hora para agendar.</small></span><input type="checkbox" role="switch" name="agora" checked></label>
-    <label id="promoInicioCampo" hidden>Começa em<input name="inicio" type="datetime-local"></label>
-    <p id="promoErro" class="erro" role="alert"></p>
-    <div class="acoes"><button class="botao" value="cancelar" formnovalidate>Cancelar</button><button id="promoPublicar" class="botao principal" value="publicar">Publicar</button></div>
-  </form>
+  </footer>
 </dialog>
 
-<dialog id="dialogoConfirmar" class="caixa">
+<dialog id="folha" class="folha" aria-labelledby="folhaTitulo">
+  <header class="folha-topo">
+    <h2 id="folhaTitulo"></h2>
+    <button class="icone-botao" data-fechar-folha aria-label="Fechar"><svg><use href="#i-fechar"/></svg></button>
+  </header>
+  <div id="folhaCorpo" class="folha-corpo"></div>
+</dialog>
+
+<dialog id="dialogoConfirmar" class="confirmar">
   <form method="dialog">
+    <span class="confirmar-icone" aria-hidden="true"><svg><use href="#i-alerta"/></svg></span>
     <h2 id="confirmarTitulo"></h2>
     <p id="confirmarTexto"></p>
-    <div class="acoes"><button class="botao" value="nao">Cancelar</button><button id="confirmarSim" class="botao principal" value="sim">Confirmar</button></div>
+    <div class="confirmar-acoes"><button class="botao fantasma" value="nao">Cancelar</button><button id="confirmarSim" class="botao primario" value="sim">Confirmar</button></div>
   </form>
 </dialog>
 
-<button id="botaoVoz" class="botao-voz" hidden aria-label="Falar com o assistente">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a.9.9 0 1 0-1.8 0 4.2 4.2 0 0 1-8.4 0 .9.9 0 1 0-1.8 0 6 6 0 0 0 5.1 5.93V20H8.6a.9.9 0 1 0 0 1.8h6.8a.9.9 0 1 0 0-1.8h-2.5v-2.57A6 6 0 0 0 18 11.5Z"/></svg>
-</button>
-
-<dialog id="voz" class="folha-voz" aria-labelledby="vozTitulo">
-  <div class="voz-topo"><h2 id="vozTitulo">Assistente de voz</h2><button class="botao discreto" id="vozFechar">Fechar</button></div>
-  <div id="vozCorpo" class="voz-corpo"></div>
-  <form id="vozDigitar" class="voz-digitar">
-    <input id="vozTexto" maxlength="300" placeholder="ou digite o pedido" aria-label="Digite o pedido" autocomplete="off">
-    <button class="botao pequeno">Enviar</button>
-  </form>
-</dialog>
-
-<div id="aviso" class="aviso" role="status" aria-live="polite"></div>
+<div id="avisos" class="avisos" aria-live="polite"></div>
 </body>
 </html>

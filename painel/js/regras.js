@@ -53,74 +53,120 @@ export function caminhoNoBucket(url, base) {
   return url.startsWith(prefixo) ? decodeURIComponent(url.slice(prefixo.length)) : null;
 }
 
-// Chave de cada tabela, para achar a linha certa ao desfazer.
-const CHAVES = { produtos: ['id'], precos: ['produto_id', 'armazenamento_gb'], cores: ['id'], promocoes: ['id'] };
-// Colunas que o banco preenche sozinho e não podem ser escritas de volta.
-const AUTOMATICAS = { produtos: ['atualizado_em'], cores: ['id'], promocoes: ['id', 'criada_em'] };
+/* ---------- histórico ---------- */
 
-const escolher = (linha, campos) => Object.fromEntries(campos.map((c) => [c, linha[c]]));
-const semAutomaticas = (tabela, linha) =>
-  Object.fromEntries(Object.entries(linha).filter(([c]) => !(AUTOMATICAS[tabela] ?? []).includes(c)));
+const pixDe = (v) => (v == null ? null : brl(v));
 
-// O que fazer para voltar ao estado anterior a uma alteração do histórico.
-export function planoDeDesfazer({ tabela, acao, antes, depois }) {
-  const chaves = CHAVES[tabela];
-  if (!chaves) return null;
-  if (acao === 'INSERT') return { tabela, tipo: 'apagar', filtro: escolher(depois, chaves) };
-  if (acao === 'DELETE') return { tabela, tipo: 'inserir', valores: semAutomaticas(tabela, antes) };
-  if (acao === 'UPDATE') {
-    const mudou = Object.keys(antes).filter((c) => JSON.stringify(antes[c]) !== JSON.stringify(depois[c]));
-    const valores = semAutomaticas(tabela, escolher(antes, mudou));
-    if (!Object.keys(valores).length) return null;
-    return { tabela, tipo: 'atualizar', filtro: escolher(antes, chaves), valores };
+// Uma alteração do banco vira uma entrada legível: o que mudou, onde, de quanto para quanto.
+// modelo(id) devolve { nome, condicao } do catálogo atual (ou undefined se o modelo sumiu).
+export function entradaDoHistorico(a, modelo = () => undefined) {
+  const linha = a.depois ?? a.antes ?? {};
+  const antes = a.antes ?? {};
+  const depois = a.depois ?? {};
+  const nome = (id) => modelo(id)?.nome ?? id;
+  const base = { id: a.id, origem: a.origem, quando: new Date(a.criada_em), desfeita: Boolean(a.desfeita_em), mudancas: [] };
+  const mudou = (c) => JSON.stringify(antes[c]) !== JSON.stringify(depois[c]);
+
+  if (a.tabela === 'precos') {
+    const alvo = `${nome(linha.produto_id)} ${nomeGb(linha.armazenamento_gb)}`;
+    if (a.acao === 'INSERT') return { ...base, tipo: 'preco', alvo, acao: 'Armazenamento adicionado', mudancas: [{ rotulo: 'Pix', para: pixDe(depois.pix) }] };
+    if (a.acao === 'DELETE') return { ...base, tipo: 'preco', alvo, acao: 'Armazenamento removido', mudancas: [{ rotulo: 'Pix', de: pixDe(antes.pix) }] };
+    const mudancas = [];
+    if (Number(antes.pix) !== Number(depois.pix)) mudancas.push({ rotulo: 'Pix', de: pixDe(antes.pix), para: pixDe(depois.pix) });
+    if (Number(antes.cartao) !== Number(depois.cartao)) mudancas.push({ rotulo: 'Cartão', de: pixDe(antes.cartao), para: pixDe(depois.cartao) });
+    const subiu = Number(depois.pix) > Number(antes.pix);
+    return { ...base, tipo: 'preco', alvo, acao: subiu ? 'Preço subiu' : 'Preço baixou', mudancas };
   }
-  return null;
-}
 
-const ROTULOS = {
-  nome: 'nome', linha: 'linha', descricao: 'descrição', ficha: 'ficha técnica', visivel: 'visibilidade',
-  lancamento: 'selo de lançamento', tamanho: 'tamanho', ordem: 'ordem', notas_quiz: 'notas do quiz',
-  hex: 'cor', fotos: 'fotos', bateria: 'bateria', vendido: 'vendido',
-};
-
-// Frase curta para o histórico, ex.: "iPhone 17 Pro 256 GB: Pix R$ 9.499 → R$ 8.999".
-export function descrever({ tabela, acao, antes, depois }, nomeDoModelo = (id) => id) {
-  const linha = depois ?? antes;
-  if (tabela === 'precos') {
-    const alvo = `${nomeDoModelo(linha.produto_id)} ${nomeGb(linha.armazenamento_gb)}`;
-    if (acao === 'INSERT') return `${alvo}: preço criado (Pix ${brl(depois.pix)})`;
-    if (acao === 'DELETE') return `${alvo}: opção de armazenamento removida`;
-    const partes = [];
-    if (Number(antes.pix) !== Number(depois.pix)) partes.push(`Pix ${brl(antes.pix)} → ${brl(depois.pix)}`);
-    if (Number(antes.cartao) !== Number(depois.cartao)) partes.push(`cartão ${brl(antes.cartao)} → ${brl(depois.cartao)}`);
-    return `${alvo}: ${partes.join(', ') || 'sem mudança'}`;
-  }
-  if (tabela === 'cores') {
-    const alvo = `${nomeDoModelo(linha.produto_id)} ${linha.nome}`;
-    if (acao === 'INSERT') return `${alvo}: unidade adicionada`;
-    if (acao === 'DELETE') return `${alvo}: unidade removida`;
-    if (antes.vendido !== depois.vendido) return `${alvo}: ${depois.vendido ? 'marcado como vendido' : 'voltou para a vitrine'}`;
-    if (antes.fotos.length !== depois.fotos.length) {
-      return `${alvo}: ${depois.fotos.length > antes.fotos.length ? 'foto adicionada' : 'foto removida'}`;
+  if (a.tabela === 'cores') {
+    const seminovo = modelo(linha.produto_id)?.condicao === 'seminovo';
+    const alvo = `${nome(linha.produto_id)} · ${linha.nome}`;
+    const coisa = seminovo ? 'Unidade' : 'Cor';
+    if (a.acao === 'INSERT') return { ...base, tipo: 'estoque', alvo, acao: `${coisa} adicionada` };
+    if (a.acao === 'DELETE') return { ...base, tipo: 'estoque', alvo, acao: `${coisa} removida` };
+    if (mudou('vendido')) return { ...base, tipo: 'estoque', alvo, acao: depois.vendido ? 'Vendido' : 'Voltou para a vitrine' };
+    if (mudou('fotos')) {
+      const n = (depois.fotos?.length ?? 0) - (antes.fotos?.length ?? 0);
+      return { ...base, tipo: 'estoque', alvo, acao: n > 0 ? (n > 1 ? `${n} fotos adicionadas` : 'Foto adicionada') : n < 0 ? 'Foto removida' : 'Capa trocada' };
     }
-    return `${alvo}: ${camposMudados(antes, depois).join(', ')} alterado`;
+    const mudancas = [];
+    if (mudou('nome')) mudancas.push({ rotulo: 'Nome', de: antes.nome, para: depois.nome });
+    if (mudou('bateria')) mudancas.push({ rotulo: 'Bateria', de: antes.bateria && `${antes.bateria}%`, para: depois.bateria && `${depois.bateria}%` });
+    if (mudou('hex')) mudancas.push({ rotulo: 'Cor', de: antes.hex, para: depois.hex, cor: true });
+    return { ...base, tipo: 'estoque', alvo, acao: 'Detalhes editados', mudancas };
   }
-  if (tabela === 'produtos') {
-    if (acao === 'INSERT') return `${linha.nome}: modelo criado`;
-    if (acao === 'DELETE') return `${linha.nome}: modelo apagado`;
-    if (antes.visivel !== depois.visivel) return `${linha.nome}: ${depois.visivel ? 'voltou a aparecer no site' : 'escondido do site'}`;
-    return `${linha.nome}: ${camposMudados(antes, depois).join(', ')} alterado`;
+
+  if (a.tabela === 'produtos') {
+    const alvo = linha.nome;
+    if (a.acao === 'INSERT') return { ...base, tipo: 'modelo', alvo, acao: 'Modelo criado' };
+    if (a.acao === 'DELETE') return { ...base, tipo: 'modelo', alvo, acao: 'Modelo apagado' };
+    if (mudou('visivel')) return { ...base, tipo: 'modelo', alvo, acao: depois.visivel ? 'Voltou para o site' : 'Escondido do site' };
+    if (mudou('lancamento')) return { ...base, tipo: 'modelo', alvo, acao: depois.lancamento ? 'Selo de lançamento ligado' : 'Selo de lançamento desligado' };
+    const mudancas = [];
+    if (mudou('nome')) mudancas.push({ rotulo: 'Nome', de: antes.nome, para: depois.nome });
+    if (mudou('descricao')) mudancas.push({ rotulo: 'Descrição', para: depois.descricao });
+    if (mudou('ficha')) mudancas.push({ rotulo: 'Ficha técnica', para: 'atualizada' });
+    if (mudou('tamanho') || mudou('linha')) mudancas.push({ rotulo: 'Classificação', para: 'atualizada' });
+    return { ...base, tipo: 'modelo', alvo, acao: 'Detalhes editados', mudancas };
   }
-  if (tabela === 'promocoes') {
-    if (acao === 'INSERT') return `Promoção "${linha.titulo}" criada`;
-    if (acao === 'DELETE') return `Promoção "${linha.titulo}" apagada`;
-    return `Promoção "${linha.titulo}" alterada`;
+
+  if (a.tabela === 'promocoes') {
+    const alvo = linha.produto_id ? `${nome(linha.produto_id)} ${linha.armazenamento_gb ? nomeGb(linha.armazenamento_gb) : ''}`.trim() : linha.titulo;
+    if (a.acao === 'INSERT') {
+      return { ...base, tipo: 'promocao', alvo, acao: 'Promoção criada', mudancas: depois.preco_pix ? [{ rotulo: 'Pix', para: pixDe(depois.preco_pix) }] : [] };
+    }
+    if (a.acao === 'DELETE') return { ...base, tipo: 'promocao', alvo, acao: 'Promoção apagada' };
+    if (antes.ativa && !depois.ativa) return { ...base, tipo: 'promocao', alvo, acao: 'Promoção encerrada' };
+    return { ...base, tipo: 'promocao', alvo, acao: 'Promoção alterada' };
   }
-  return `${tabela}: ${acao}`;
+
+  return { ...base, tipo: 'modelo', alvo: a.tabela, acao: a.acao };
 }
 
-function camposMudados(antes, depois) {
-  return Object.keys(ROTULOS).filter((c) => c in antes && JSON.stringify(antes[c]) !== JSON.stringify(depois[c])).map((c) => ROTULOS[c]);
+const DIA = 24 * 60 * 60 * 1000;
+const inicioDoDia = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); };
+
+export function rotuloDoDia(data, agora = Date.now()) {
+  const dias = Math.round((inicioDoDia(agora) - inicioDoDia(data)) / DIA);
+  if (dias === 0) return 'Hoje';
+  if (dias === 1) return 'Ontem';
+  const texto = new Date(data).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+export function haQuanto(data, agora = Date.now()) {
+  const s = Math.max(0, Math.round((agora - data) / 1000));
+  if (s < 45) return 'agora';
+  if (s < 3600) return `há ${Math.max(1, Math.round(s / 60))} min`;
+  if (s < 6 * 3600) return `há ${Math.round(s / 3600)} h`;
+  return new Date(data).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+}
+
+// Dias, e dentro de cada dia, lotes: mudanças seguidas no mesmo item, pela mesma origem,
+// com menos de 3 minutos entre uma e outra (ex.: salvar os 3 preços de um modelo).
+export function agruparHistorico(entradas, agora = Date.now()) {
+  const dias = [];
+  for (const e of [...entradas].sort((a, b) => b.quando - a.quando)) {
+    const rotulo = rotuloDoDia(e.quando, agora);
+    let dia = dias.at(-1);
+    if (!dia || dia.rotulo !== rotulo) dias.push((dia = { rotulo, lotes: [] }));
+    const lote = dia.lotes.at(-1);
+    const ultimo = lote?.itens.at(-1);
+    const mesmoAlvo = lote && lote.alvoBase === e.alvo.split(' · ')[0].replace(/ \d+ (GB|TB)$/, '') && lote.origem === e.origem && lote.tipo === e.tipo;
+    if (mesmoAlvo && ultimo.quando - e.quando < 3 * 60 * 1000) lote.itens.push(e);
+    else dia.lotes.push({ alvoBase: e.alvo.split(' · ')[0].replace(/ \d+ (GB|TB)$/, ''), origem: e.origem, tipo: e.tipo, itens: [e] });
+  }
+  return dias;
+}
+
+export const FILTROS_DO_HISTORICO = [
+  ['todos', 'Tudo'], ['preco', 'Preços'], ['estoque', 'Estoque'], ['promocao', 'Promoções'], ['modelo', 'Modelos'], ['voz', 'Por voz'],
+];
+
+export function filtrarHistorico(entradas, filtro = 'todos', busca = '') {
+  const termo = busca.trim().toLowerCase();
+  return entradas.filter((e) => (filtro === 'todos' || (filtro === 'voz' ? e.origem === 'voz' : e.tipo === filtro))
+    && (!termo || `${e.alvo} ${e.acao}`.toLowerCase().includes(termo)));
 }
 
 /* ---------- promoções relâmpago ---------- */

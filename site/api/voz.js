@@ -23,26 +23,24 @@ async function lerDoBanco(caminho, token) {
   return resposta.json();
 }
 
-// O token é conferido pelo próprio Supabase; a tabela admins responde só se ele for admin (RLS).
-async function adminDoToken(token) {
-  const resposta = await fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, { headers: cabecalhosDoBanco(token), signal: AbortSignal.timeout(5000) });
-  if (!resposta.ok) return null;
-  const usuario = await resposta.json();
-  const admins = await lerDoBanco('/rest/v1/admins?select=usuario', token);
-  return admins.some((a) => a.usuario === usuario.id) ? usuario.id : null;
-}
-
-async function catalogoDoAdmin(token) {
+// Login, admin e catálogo saem juntos, numa ida só ao banco. O token é conferido pelo próprio
+// Supabase; a tabela admins só responde a linha se ele for admin (RLS). Nada do catálogo é usado
+// antes dessas duas confirmações.
+async function dadosDoAdmin(token) {
   const agora = new Date().toISOString();
-  const [produtos, promocoes] = await Promise.all([
-    lerDoBanco('/rest/v1/produtos?select=id,nome,condicao,visivel,precos(armazenamento_gb,pix,cartao),cores(id,nome,bateria,vendido,ordem)&order=ordem', token),
-    lerDoBanco(`/rest/v1/promocoes?select=id,titulo,produto_id,armazenamento_gb,preco_pix&ativa=is.true&fim=gt.${agora}&inicio=lte.${agora}`, token),
+  const [usuario, admins, produtos, promocoes] = await Promise.all([
+    fetch(`${process.env.SUPABASE_URL}/auth/v1/user`, { headers: cabecalhosDoBanco(token), signal: AbortSignal.timeout(5000) })
+      .then((r) => (r.ok ? r.json() : null)),
+    lerDoBanco('/rest/v1/admins?select=usuario', token).catch(() => []),
+    lerDoBanco('/rest/v1/produtos?select=id,nome,condicao,visivel,precos(armazenamento_gb,pix,cartao),cores(id,nome,bateria,vendido,ordem)&order=ordem', token).catch(() => null),
+    lerDoBanco(`/rest/v1/promocoes?select=id,titulo,produto_id,armazenamento_gb,preco_pix&ativa=is.true&fim=gt.${agora}&inicio=lte.${agora}`, token).catch(() => []),
   ]);
+  if (!usuario?.id || !admins.some((a) => a.usuario === usuario.id) || !produtos) return null;
   for (const p of produtos) {
     p.precos.sort((a, b) => a.armazenamento_gb - b.armazenamento_gb);
     p.cores.sort((a, b) => a.ordem - b.ordem);
   }
-  return { produtos, promocoes };
+  return { admin: usuario.id, produtos, promocoes };
 }
 
 // Aceita { audio: base64 de WAV } ou { texto } (campo de digitar do painel).
@@ -62,10 +60,13 @@ export default async function handler(req, res) {
   if (req.headers.origin !== ORIGEM_DO_PAINEL) return res.status(403).json({ erro: 'origem' });
   if (Buffer.byteLength(JSON.stringify(req.body ?? '')) > MAXIMO_DO_CORPO_EM_BYTES) return res.status(413).json({ erro: 'muito_grande' });
 
+  const inicio = Date.now();
   const token = /^Bearer (\S+)$/.exec(req.headers.authorization ?? '')?.[1];
   if (!token || !process.env.SUPABASE_URL) return res.status(401).json({ erro: 'sem_login' });
-  const admin = await adminDoToken(token).catch(() => null);
-  if (!admin) return res.status(401).json({ erro: 'sem_login' });
+  const dados = await dadosDoAdmin(token).catch(() => null);
+  if (!dados) return res.status(401).json({ erro: 'sem_login' });
+  const { admin, produtos, promocoes } = dados;
+  const noBanco = Date.now() - inicio;
 
   const limite = await registrarMensagem(admin, Date.now(), { prefixo: 'voz', janelas: JANELAS_DA_VOZ });
   if (!limite.liberado) return res.status(429).json({ erro: 'limite' });
@@ -77,8 +78,7 @@ export default async function handler(req, res) {
   if (!chave) return res.status(503).json({ erro: 'sem_chave' });
 
   try {
-    const { produtos, promocoes } = await catalogoDoAdmin(token);
-    const dados = await gerarConteudo({
+    const resposta = await gerarConteudo({
       chave,
       modelo: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       limiteEmMs: 20000,
@@ -87,10 +87,12 @@ export default async function handler(req, res) {
         contents: [{ role: 'user', parts: [pedido, { text: 'Escolha a ferramenta para esse pedido do dono.' }] }],
         tools: [{ functionDeclarations: FERRAMENTAS }],
         toolConfig: { functionCallingConfig: { mode: 'ANY' } },
-        generationConfig: { temperature: 0.1, maxOutputTokens: 400 },
+        // Comando curto não precisa de raciocínio longo; é o que mais pesa no tempo de resposta.
+        generationConfig: { temperature: 0.1, maxOutputTokens: 400, thinkingConfig: { thinkingLevel: 'minimal' } },
       },
     });
-    const chamada = dados.candidates?.[0]?.content?.parts?.find((p) => p.functionCall)?.functionCall;
+    const chamada = resposta.candidates?.[0]?.content?.parts?.find((p) => p.functionCall)?.functionCall;
+    console.log(`[voz] ${pedido.inlineData ? 'áudio' : 'texto'} · banco ${noBanco} ms · IA ${Date.now() - inicio - noBanco} ms · total ${Date.now() - inicio} ms`);
     return res.json(validarComando(chamada, produtos, promocoes));
   } catch (erro) {
     console.error('[voz] falha:', erro.message);

@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   sessaoExpirada, INATIVIDADE_MAXIMA_MS, mudancaGrande, lerPreco, textoLimpo, idDoModelo,
-  textoDaFicha, fichaDoTexto, miniaturaDe, caminhoNoBucket, planoDeDesfazer, descrever,
+  textoDaFicha, fichaDoTexto, miniaturaDe, caminhoNoBucket,
+  entradaDoHistorico, agruparHistorico, filtrarHistorico, rotuloDoDia, haQuanto,
 } from '../js/regras.js';
 
 test('sessão expira só depois de 2 dias sem uso', () => {
@@ -52,39 +53,51 @@ test('fotos do bucket: miniatura e caminho para apagar', () => {
   assert.equal(caminhoNoBucket('https://outro.com/fotos/x.webp', base), null);
 });
 
-test('desfazer mudança de preço volta só o que mudou', () => {
-  const plano = planoDeDesfazer({
-    tabela: 'precos', acao: 'UPDATE',
+const modelo = (id) => ({ '17p': { nome: 'iPhone 17 Pro', condicao: 'lacrado' }, '16': { nome: 'iPhone 16', condicao: 'seminovo' } })[id];
+const espacos = (t) => t?.replace(/\s/g, ' ');
+
+test('histórico: preço vira "Preço baixou" com de/para', () => {
+  const e = entradaDoHistorico({ id: 1, tabela: 'precos', acao: 'UPDATE', origem: 'voz', criada_em: '2026-12-17T18:05:00Z',
     antes: { produto_id: '17p', armazenamento_gb: 256, pix: 9499, cartao: 10499 },
-    depois: { produto_id: '17p', armazenamento_gb: 256, pix: 8999, cartao: 10499 },
-  });
-  assert.deepEqual(plano, { tabela: 'precos', tipo: 'atualizar', filtro: { produto_id: '17p', armazenamento_gb: 256 }, valores: { pix: 9499 } });
+    depois: { produto_id: '17p', armazenamento_gb: 256, pix: 8999, cartao: 9946 } }, modelo);
+  assert.equal(e.tipo, 'preco');
+  assert.equal(e.alvo, 'iPhone 17 Pro 256 GB');
+  assert.equal(e.acao, 'Preço baixou');
+  assert.deepEqual(e.mudancas.map((m) => [m.rotulo, espacos(m.de), espacos(m.para)]), [['Pix', 'R$ 9.499', 'R$ 8.999'], ['Cartão', 'R$ 10.499', 'R$ 9.946']]);
+  assert.equal(e.desfeita, false);
 });
 
-test('desfazer unidade apagada recria sem o id automático; desfazer criação apaga', () => {
-  const unidade = { id: 7, produto_id: '16', nome: 'Rosa', hex: '#f1b5cf', fotos: [], bateria: 96, vendido: false, ordem: 2 };
-  const recriar = planoDeDesfazer({ tabela: 'cores', acao: 'DELETE', antes: unidade, depois: null });
-  assert.equal(recriar.tipo, 'inserir');
-  assert.equal('id' in recriar.valores, false);
-  assert.deepEqual(planoDeDesfazer({ tabela: 'cores', acao: 'INSERT', antes: null, depois: unidade }),
-    { tabela: 'cores', tipo: 'apagar', filtro: { id: 7 } });
+test('histórico: unidade de seminovo, vendido, fotos e promoção encerrada', () => {
+  const rosa = { produto_id: '16', nome: 'Rosa', fotos: ['a'], vendido: false, bateria: 96 };
+  const vendido = entradaDoHistorico({ tabela: 'cores', acao: 'UPDATE', antes: rosa, depois: { ...rosa, vendido: true }, criada_em: 0 }, modelo);
+  assert.deepEqual([vendido.tipo, vendido.alvo, vendido.acao], ['estoque', 'iPhone 16 · Rosa', 'Vendido']);
+  assert.equal(entradaDoHistorico({ tabela: 'cores', acao: 'INSERT', depois: rosa, criada_em: 0 }, modelo).acao, 'Unidade adicionada');
+  assert.equal(entradaDoHistorico({ tabela: 'cores', acao: 'UPDATE', antes: rosa, depois: { ...rosa, fotos: ['a', 'b', 'c'] }, criada_em: 0 }, modelo).acao, '2 fotos adicionadas');
+  const promo = { produto_id: '17p', armazenamento_gb: 256, titulo: 'X', ativa: true };
+  assert.equal(entradaDoHistorico({ tabela: 'promocoes', acao: 'UPDATE', antes: promo, depois: { ...promo, ativa: false }, criada_em: 0 }, modelo).acao, 'Promoção encerrada');
+  assert.equal(entradaDoHistorico({ tabela: 'precos', acao: 'UPDATE', antes: {}, depois: {}, criada_em: 0, desfeita_em: '2026-12-17' }, modelo).desfeita, true);
 });
 
-test('desfazer ignora mudança só da data automática', () => {
-  assert.equal(planoDeDesfazer({ tabela: 'produtos', acao: 'UPDATE',
-    antes: { id: '16', atualizado_em: 'a' }, depois: { id: '16', atualizado_em: 'b' } }), null);
+test('histórico: dias e lotes', () => {
+  const agora = new Date(2026, 11, 17, 15, 0).getTime();
+  const e = (min, alvo, tipo = 'preco', origem = 'painel') => ({ alvo, tipo, origem, acao: 'x', quando: new Date(agora - min * 60_000) });
+  const dias = agruparHistorico([
+    e(1, 'iPhone 17 Pro 256 GB'), e(2, 'iPhone 17 Pro 512 GB'), e(3, 'iPhone 17 Pro 1 TB'),
+    e(10, 'iPhone 16 · Rosa', 'estoque'), e(60 * 24, 'iPhone Air 256 GB'),
+  ], agora);
+  assert.deepEqual(dias.map((d) => d.rotulo), ['Hoje', 'Ontem']);
+  assert.deepEqual(dias[0].lotes.map((l) => l.itens.length), [3, 1], 'os 3 preços do 17 Pro viram um lote');
+  assert.equal(rotuloDoDia(new Date(2026, 11, 15), agora), 'Terça-feira, 15 de dezembro');
+  assert.equal(haQuanto(agora - 20_000, agora), 'agora');
+  assert.equal(haQuanto(agora - 5 * 60_000, agora), 'há 5 min');
 });
 
-test('histórico em português claro', () => {
-  const espacos = (t) => t.replace(/\s/g, ' ');
-  const nome = (id) => ({ '17p': 'iPhone 17 Pro', '16': 'iPhone 16' })[id];
-  assert.equal(espacos(descrever({ tabela: 'precos', acao: 'UPDATE',
-    antes: { produto_id: '17p', armazenamento_gb: 256, pix: 9499, cartao: 10499 },
-    depois: { produto_id: '17p', armazenamento_gb: 256, pix: 8999, cartao: 10499 } }, nome)),
-  'iPhone 17 Pro 256 GB: Pix R$ 9.499 → R$ 8.999');
-  const rosa = { produto_id: '16', nome: 'Rosa', fotos: ['a'], vendido: false };
-  assert.equal(descrever({ tabela: 'cores', acao: 'UPDATE', antes: rosa, depois: { ...rosa, vendido: true } }, nome),
-    'iPhone 16 Rosa: marcado como vendido');
+test('histórico: filtros e busca', () => {
+  const lista = [{ tipo: 'preco', origem: 'voz', alvo: 'iPhone 17 Pro', acao: 'Preço baixou' }, { tipo: 'estoque', origem: 'painel', alvo: 'iPhone 16 · Rosa', acao: 'Vendido' }];
+  assert.equal(filtrarHistorico(lista, 'voz').length, 1);
+  assert.equal(filtrarHistorico(lista, 'estoque').length, 1);
+  assert.equal(filtrarHistorico(lista, 'todos', 'rosa').length, 1);
+  assert.equal(filtrarHistorico(lista, 'todos', 'vendido')[0].alvo, 'iPhone 16 · Rosa');
 });
 
 import { fimDaPromocao, estadoDaPromocao, restante, cartaoProporcional, desconto, textoDaOferta } from '../js/regras.js';

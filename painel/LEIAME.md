@@ -35,8 +35,10 @@ tira do site na hora. Sem modelo, ela vira só um aviso no topo do site.
 O botão de microfone (canto de baixo) abre o assistente. O dono fala ("baixa o 17 Pro de 256 pra 8.999",
 "vendi o 16 rosa", "relâmpago no Air por 7.499 até o fim do dia", "encerra a promoção do Air") ou digita.
 
-1. O áudio é convertido no navegador para WAV mono 16 kHz e vai para `/api/voz` (a Vercel repassa
-   para o projeto do site, onde fica a chave do Gemini).
+1. Caminho rápido: o próprio navegador transcreve enquanto o dono fala (as palavras aparecem na
+   tela) e só o texto vai para `/api/voz`. Sem esse recurso, o áudio é gravado, convertido para WAV
+   mono 16 kHz e enviado sozinho depois de ~1 s de silêncio. A Vercel repassa `/api/voz` para o
+   projeto do site (São Paulo, gru1), onde fica a chave do Gemini.
 2. O servidor confere o login (token do Supabase + tabela `admins`), limita 40 pedidos a cada
    10 minutos, e pede ao Gemini que escolha uma de 6 ações fechadas. A resposta é conferida contra o
    catálogo real (modelo existe, valor positivo, promoção menor que o preço de hoje).
@@ -47,6 +49,13 @@ O botão de microfone (canto de baixo) abre o assistente. O dono fala ("baixa o 
 5. A resposta é falada com a voz em português do próprio aparelho.
 
 Troca de foto continua pelo editor do modelo: a voz não envia imagem.
+
+## Histórico
+
+Agrupado por dia e por lote (mudanças seguidas no mesmo item viram um cartão só), com filtros
+(Preços, Estoque, Promoções, Modelos, Por voz), busca e chips de antes → depois. "Desfazer" chama a
+função `desfazer_alteracao` do banco, que volta a linha exatamente ao estado anterior e marca a
+alteração como desfeita (o botão some e aparece "Desfeito").
 
 ## Fotos
 

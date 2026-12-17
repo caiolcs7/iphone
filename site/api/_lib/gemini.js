@@ -12,18 +12,30 @@ const esperar = (ms) => new Promise((pronto) => setTimeout(pronto, ms));
 // Chamada crua ao generateContent, com as novas tentativas. Devolve o JSON da resposta.
 export async function gerarConteudo({ corpo, chave, modelo, limiteEmMs = 15000 }) {
   for (let tentativa = 0; ; tentativa++) {
-    const resposta = await fetch(`${ENDERECO}/${modelo}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
-      body: JSON.stringify(corpo),
-      signal: AbortSignal.timeout(limiteEmMs),
-    });
+    const resposta = await postar({ corpo, chave, modelo, limiteEmMs });
     if (resposta.ok) return resposta.json();
+    const erro = await resposta.text();
+    // Modelo que não aceita ajuste de raciocínio: repete a chamada sem ele.
+    if (resposta.status === 400 && corpo.generationConfig?.thinkingConfig && /thinking/i.test(erro)) {
+      const { thinkingConfig, ...resto } = corpo.generationConfig;
+      corpo = { ...corpo, generationConfig: resto };
+      tentativa--;
+      continue;
+    }
     if (!ERROS_PASSAGEIROS.has(resposta.status) || tentativa === ESPERAS_EM_MS.length) {
-      throw new Error(`Gemini respondeu ${resposta.status}: ${(await resposta.text()).slice(0, 300)}`);
+      throw new Error(`Gemini respondeu ${resposta.status}: ${erro.slice(0, 300)}`);
     }
     await esperar(ESPERAS_EM_MS[tentativa]);
   }
+}
+
+function postar({ corpo, chave, modelo, limiteEmMs }) {
+  return fetch(`${ENDERECO}/${modelo}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
+    body: JSON.stringify(corpo),
+    signal: AbortSignal.timeout(limiteEmMs),
+  });
 }
 
 // historico: [{ papel: 'cliente' | 'loja', texto, nota? }], do mais antigo ao mais novo.
