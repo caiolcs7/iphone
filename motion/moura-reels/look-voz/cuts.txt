@@ -1,7 +1,10 @@
 # cuts from detected scene>=0.3 | scene>=0.12+structure | pixel spike (time s, frame, timecode, source)
-2.400	frame 72	0:02.40	scene 0.66
-5.600	frame 168	0:05.60	scene 0.28 + corr 0.07 spike x4.9
-8.400	frame 252	0:08.40	scene 0.57
-11.400	frame 342	0:11.40	scene 0.53
-13.800	frame 414	0:13.80	scene 0.69
-16.867	frame 506	0:16.87	scene 0.17 + corr 0.60 spike x2.5
+4.600	frame 138	0:04.60	scene 0.54
+6.000	frame 180	0:06.00	scene 0.75
+7.067	frame 212	0:07.07	scene 0.44
+8.400	frame 252	0:08.40	scene 0.47
+11.000	frame 330	0:11.00	scene 0.42
+14.800	frame 444	0:14.80	scene 0.63
+17.800	frame 534	0:17.80	scene 0.18 + corr 0.43 spike x9.9
+20.267	frame 608	0:20.27	scene 0.15 + corr 0.64 spike x2.6
+22.733	frame 682	0:22.73	pixel spike x2.6 diff 9.0 corr 0.58 scene 0.08
