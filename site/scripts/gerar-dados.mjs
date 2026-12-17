@@ -1,16 +1,16 @@
-// Lê o catálogo (P) e as páginas institucionais (DOC) direto do index.html
+// Lê o catálogo (P) e as páginas institucionais (DOC) direto do js/app.js
 // e grava dados/loja.json, que é o que o servidor usa para responder.
 // Rode de novo sempre que mudar preço, modelo ou política no site:
 //   node scripts/gerar-dados.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
 
 function trecho(inicio, fim) {
   const a = html.indexOf(inicio);
   const b = html.indexOf(fim, a);
-  if (a < 0 || b < 0) throw new Error(`não achei "${inicio}" no index.html`);
+  if (a < 0 || b < 0) throw new Error(`não achei "${inicio}" no js/app.js`);
   return html.slice(a, b + fim.length);
 }
 

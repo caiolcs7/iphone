@@ -5,7 +5,9 @@ Site estático com um chat de vendas que usa o Gemini. A chave do Gemini fica s�
 ## Estrutura
 
 ```
-index.html                 página inteira (visual, catálogo e o chat no navegador)
+index.html                 estrutura da página
+css/site.css               visual
+js/app.js                  comportamento, catálogo (lista P) e o chat no navegador
 img/                       fotos
 dados/loja.json            catálogo, políticas e dados da loja que a IA usa
 api/chat.js                rota /api/chat
@@ -32,7 +34,7 @@ testes/                    testes automáticos (npm run testar)
 ## Segurança do site
 
 - A chave do Gemini existe só na Vercel. Não aparece no HTML, no JavaScript nem no Git.
-- `vercel.json` envia cabeçalhos de segurança: CSP (só scripts do próprio site, cdnjs e jsdelivr), bloqueio de iframe (clickjacking), nosniff, Referrer-Policy e Permissions-Policy.
+- `vercel.json` envia cabeçalhos de segurança: CSP rígida (só scripts em arquivo do próprio site, do cdnjs e do jsdelivr; nenhum script escrito dentro da página roda, então um XSS injetado não executa), bloqueio de iframe (clickjacking), nosniff, Referrer-Policy e Permissions-Policy.
 - Os scripts do CDN (GSAP, Lenis) têm verificação de integridade (SRI). Se o CDN for adulterado, o navegador não roda o arquivo.
 - `.vercelignore` tira do ar o LEIAME, os testes e os scripts.
 
@@ -48,7 +50,7 @@ testes/                    testes automáticos (npm run testar)
 
 ## Mudou preço, modelo ou política?
 
-Edite o `index.html` e rode `npm run dados` para atualizar o `dados/loja.json` que a IA usa.
+Edite o `js/app.js` (lista `P` e objeto `DOC`) e rode `npm run dados` para atualizar o `dados/loja.json` que a IA usa.
 
 ## Nova pergunta frequente
 
@@ -57,3 +59,5 @@ Inclua um item na lista `PERGUNTAS_FREQUENTES` em `api/_lib/respostas-prontas.js
 ## Vendendo o site para outra loja
 
 Troque o objeto `loja` em `scripts/gerar-dados.mjs`, o WhatsApp no `index.html` e rode `npm run dados`.
+
+Não escreva `<script>` com código dentro do `index.html` nem atributos como `onclick="..."`: a CSP bloqueia. Coloque o código em `js/app.js`.
