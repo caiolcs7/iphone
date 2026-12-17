@@ -1,13 +1,12 @@
-import { readFileSync } from 'node:fs';
 import { limparEntrada, limparSaida, pareceInjecao } from './_lib/protecao.js';
 import { registrarMensagem } from './_lib/limites.js';
 import { buscarRespostaPronta } from './_lib/respostas-prontas.js';
 import { montarInstrucoes, modelosCitados, notaDosModelos } from './_lib/prompt.js';
 import { perguntarAoGemini } from './_lib/gemini.js';
+import dados from '../dados/loja.json' with { type: 'json' };
+import fichasDeReferencia from '../dados/referencia.json' with { type: 'json' };
 
-const lerJson = (caminho) => JSON.parse(readFileSync(new URL(caminho, import.meta.url), 'utf8'));
-const dados = lerJson('../dados/loja.json');
-const referencia = lerJson('../dados/referencia.json').modelos;
+const referencia = fichasDeReferencia.modelos;
 const instrucoes = montarInstrucoes(dados, referencia);
 const MAXIMO_DE_MENSAGENS_NO_HISTORICO = 10;
 
