@@ -1,0 +1,573 @@
+{
+  "loja": {
+    "nome": "LCA Store",
+    "cidade": "Itaguaí",
+    "uf": "RJ",
+    "regiao": "Itaguaí e região",
+    "whatsapp": "(21) 97154-0785",
+    "whatsappLink": "https://wa.me/5521971540785"
+  },
+  "catalogo": [
+    {
+      "id": "18p",
+      "nome": "iPhone 18 Pro",
+      "condicao": "lacrado, lançamento",
+      "descricao": "Câmera principal com abertura variável e chip A20 Pro.",
+      "precos": [
+        {
+          "armazenamento": "256 GB",
+          "pix": 11499,
+          "cartao12x": 12649
+        },
+        {
+          "armazenamento": "512 GB",
+          "pix": 12999,
+          "cartao12x": 14299
+        },
+        {
+          "armazenamento": "1 TB",
+          "pix": 14999,
+          "cartao12x": 16499
+        }
+      ],
+      "cores": [
+        "Bordô",
+        "Glacial",
+        "Prateado",
+        "Preto"
+      ],
+      "ficha": [
+        "Tela: 6,3\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A20 Pro",
+        "Câmeras traseiras: 48 MP Fusion principal com abertura variável, 48 MP ultra-angular, 48 MP teleobjetiva 4x (zoom de até 8x com qualidade óptica)",
+        "Câmera frontal: 18 MP Center Stage",
+        "Vídeo: 4K a 120 qps com Dolby Vision, ProRes RAW",
+        "Bateria: até 34 h de reprodução de vídeo",
+        "Material: alumínio unibody, Ceramic Shield 2",
+        "Conector: USB-C (USB 3)",
+        "Resistência: IP68 (até 6 m por 30 min)",
+        "Extra: Apple Intelligence com Siri AI, Controle da Câmera"
+      ]
+    },
+    {
+      "id": "18pm",
+      "nome": "iPhone 18 Pro Max",
+      "condicao": "lacrado, lançamento",
+      "descricao": "Tela de 6,9\" e até 43 h de reprodução de vídeo.",
+      "precos": [
+        {
+          "armazenamento": "256 GB",
+          "pix": 12999,
+          "cartao12x": 14299
+        },
+        {
+          "armazenamento": "512 GB",
+          "pix": 14499,
+          "cartao12x": 15949
+        },
+        {
+          "armazenamento": "1 TB",
+          "pix": 16499,
+          "cartao12x": 18149
+        }
+      ],
+      "cores": [
+        "Bordô",
+        "Glacial",
+        "Prateado",
+        "Preto"
+      ],
+      "ficha": [
+        "Tela: 6,9\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A20 Pro",
+        "Câmeras traseiras: 48 MP Fusion principal com abertura variável, 48 MP ultra-angular, 48 MP teleobjetiva 4x (zoom de até 8x com qualidade óptica)",
+        "Câmera frontal: 18 MP Center Stage",
+        "Vídeo: 4K a 120 qps com Dolby Vision, ProRes RAW",
+        "Bateria: até 43 h de reprodução de vídeo",
+        "Material: alumínio unibody, Ceramic Shield 2",
+        "Conector: USB-C (USB 3)",
+        "Resistência: IP68 (até 6 m por 30 min)",
+        "Extra: Apple Intelligence com Siri AI, Controle da Câmera"
+      ]
+    },
+    {
+      "id": "17p",
+      "nome": "iPhone 17 Pro",
+      "condicao": "lacrado",
+      "descricao": "Câmeras de 48 MP nas três lentes e chip A19 Pro.",
+      "precos": [
+        {
+          "armazenamento": "256 GB",
+          "pix": 9499,
+          "cartao12x": 10499
+        },
+        {
+          "armazenamento": "512 GB",
+          "pix": 10999,
+          "cartao12x": 12199
+        },
+        {
+          "armazenamento": "1 TB",
+          "pix": 12999,
+          "cartao12x": 14399
+        }
+      ],
+      "cores": [
+        "Laranja-cósmico",
+        "Azul-profundo",
+        "Prateado"
+      ],
+      "ficha": [
+        "Tela: 6,3\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A19 Pro",
+        "Câmeras traseiras: 48 MP Fusion, 48 MP ultra-angular, 48 MP teleobjetiva (zoom de até 8x com qualidade óptica)",
+        "Câmera frontal: 18 MP Center Stage",
+        "Vídeo: 4K a 120 qps com Dolby Vision",
+        "Bateria: até 31 h de reprodução de vídeo",
+        "Material: alumínio unibody, vidro Ceramic Shield 2",
+        "Conector: USB-C (USB 3)",
+        "Resistência: IP68",
+        "Segurança: Face ID"
+      ]
+    },
+    {
+      "id": "air",
+      "nome": "iPhone Air",
+      "condicao": "lacrado",
+      "descricao": "O iPhone mais fino até hoje. Leve no bolso, tela grande.",
+      "precos": [
+        {
+          "armazenamento": "256 GB",
+          "pix": 7999,
+          "cartao12x": 8899
+        },
+        {
+          "armazenamento": "512 GB",
+          "pix": 9499,
+          "cartao12x": 10499
+        }
+      ],
+      "cores": [
+        "Azul-céu",
+        "Dourado-claro",
+        "Branco-nuvem",
+        "Preto-espacial"
+      ],
+      "ficha": [
+        "Tela: 6,5\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A19 Pro",
+        "Câmera traseira: 48 MP Fusion",
+        "Câmera frontal: 18 MP Center Stage",
+        "Espessura: 5,6 mm",
+        "Bateria: até 27 h de reprodução de vídeo",
+        "Material: titânio, Ceramic Shield 2",
+        "Conector: USB-C",
+        "SIM: só eSIM",
+        "Resistência: IP68"
+      ]
+    },
+    {
+      "id": "16pm",
+      "nome": "iPhone 16 Pro Max",
+      "condicao": "seminovo revisado",
+      "descricao": "Tela de 6,9\" e a bateria mais longa da linha 16.",
+      "precos": [
+        {
+          "armazenamento": "256 GB",
+          "pix": 6299,
+          "cartao12x": 6999
+        }
+      ],
+      "cores": [
+        "Titânio deserto (bateria 95%)",
+        "Titânio preto (bateria 92%)"
+      ],
+      "ficha": [
+        "Tela: 6,9\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A18 Pro",
+        "Câmeras traseiras: 48 MP Fusion, 48 MP ultra-angular, 12 MP teleobjetiva 5x",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 120 qps com Dolby Vision",
+        "Bateria: até 33 h de reprodução de vídeo",
+        "Material: titânio",
+        "Conector: USB-C (USB 3)",
+        "Resistência: IP68",
+        "Extra: Controle da Câmera, Botão de Ação"
+      ]
+    },
+    {
+      "id": "16p",
+      "nome": "iPhone 16 Pro",
+      "condicao": "seminovo revisado",
+      "descricao": "Controle da Câmera e zoom óptico de 5x num tamanho confortável.",
+      "precos": [
+        {
+          "armazenamento": "128 GB",
+          "pix": 5399,
+          "cartao12x": 5999
+        }
+      ],
+      "cores": [
+        "Titânio natural (bateria 93%)",
+        "Titânio branco (bateria 90%)"
+      ],
+      "ficha": [
+        "Tela: 6,3\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A18 Pro",
+        "Câmeras traseiras: 48 MP Fusion, 48 MP ultra-angular, 12 MP teleobjetiva 5x",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 120 qps com Dolby Vision",
+        "Bateria: até 27 h de reprodução de vídeo",
+        "Material: titânio",
+        "Conector: USB-C (USB 3)",
+        "Resistência: IP68",
+        "Extra: Controle da Câmera, Botão de Ação"
+      ]
+    },
+    {
+      "id": "16",
+      "nome": "iPhone 16",
+      "condicao": "seminovo revisado",
+      "descricao": "Câmera de 48 MP, Controle da Câmera e chip A18.",
+      "precos": [
+        {
+          "armazenamento": "128 GB",
+          "pix": 4199,
+          "cartao12x": 4699
+        }
+      ],
+      "cores": [
+        "Ultramarino (bateria 97%)",
+        "Preto (bateria 94%)",
+        "Rosa (bateria 96%)"
+      ],
+      "ficha": [
+        "Tela: 6,1\" Super Retina XDR OLED, 60 Hz",
+        "Chip: A18",
+        "Câmeras traseiras: 48 MP Fusion, 12 MP ultra-angular",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps com Dolby Vision",
+        "Bateria: até 22 h de reprodução de vídeo",
+        "Material: alumínio",
+        "Conector: USB-C",
+        "Resistência: IP68",
+        "Extra: Controle da Câmera, Botão de Ação, Dynamic Island"
+      ]
+    },
+    {
+      "id": "16e",
+      "nome": "iPhone 16e",
+      "condicao": "seminovo revisado",
+      "descricao": "Chip A18 e bateria que vai longe, pelo menor preço da linha 16.",
+      "precos": [
+        {
+          "armazenamento": "128 GB",
+          "pix": 3299,
+          "cartao12x": 3699
+        }
+      ],
+      "cores": [
+        "Branco (bateria 99%)",
+        "Preto (bateria 98%)"
+      ],
+      "ficha": [
+        "Tela: 6,1\" Super Retina XDR OLED, 60 Hz",
+        "Chip: A18",
+        "Câmera traseira: 48 MP Fusion",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps com Dolby Vision",
+        "Bateria: até 26 h de reprodução de vídeo",
+        "Material: alumínio",
+        "Conector: USB-C",
+        "Resistência: IP68",
+        "Extra: Botão de Ação, Face ID"
+      ]
+    },
+    {
+      "id": "15p",
+      "nome": "iPhone 15 Pro",
+      "condicao": "seminovo revisado",
+      "descricao": "Titânio, câmera Pro e USB-C por preço de seminovo.",
+      "precos": [
+        {
+          "armazenamento": "256 GB",
+          "pix": 5199,
+          "cartao12x": 5799
+        }
+      ],
+      "cores": [
+        "Titânio natural (bateria 92%)",
+        "Titânio azul (bateria 89%)",
+        "Titânio preto (bateria 90%)"
+      ],
+      "ficha": [
+        "Tela: 6,1\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A17 Pro",
+        "Câmeras traseiras: 48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps, ProRes",
+        "Bateria: até 23 h de reprodução de vídeo",
+        "Material: titânio",
+        "Conector: USB-C (USB 3)",
+        "Resistência: IP68",
+        "Extra: Botão de Ação, Dynamic Island"
+      ]
+    },
+    {
+      "id": "14pm",
+      "nome": "iPhone 14 Pro Max",
+      "condicao": "seminovo revisado",
+      "descricao": "Tela de 6,7\" e bateria que segura o dia inteiro.",
+      "precos": [
+        {
+          "armazenamento": "256 GB",
+          "pix": 4499,
+          "cartao12x": 4999
+        }
+      ],
+      "cores": [
+        "Preto-espacial (bateria 87%)",
+        "Dourado (bateria 89%)"
+      ],
+      "ficha": [
+        "Tela: 6,7\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A16 Bionic",
+        "Câmeras traseiras: 48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps, ProRes",
+        "Bateria: até 29 h de reprodução de vídeo",
+        "Material: aço inoxidável",
+        "Conector: Lightning",
+        "Resistência: IP68",
+        "Extra: Dynamic Island"
+      ]
+    },
+    {
+      "id": "14p",
+      "nome": "iPhone 14 Pro",
+      "condicao": "seminovo revisado",
+      "descricao": "Dynamic Island e câmera de 48 MP.",
+      "precos": [
+        {
+          "armazenamento": "128 GB",
+          "pix": 3899,
+          "cartao12x": 4349
+        }
+      ],
+      "cores": [
+        "Roxo-profundo (bateria 90%)",
+        "Prateado (bateria 88%)"
+      ],
+      "ficha": [
+        "Tela: 6,1\" Super Retina XDR OLED, ProMotion 120 Hz, sempre ativa",
+        "Chip: A16 Bionic",
+        "Câmeras traseiras: 48 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps, ProRes",
+        "Bateria: até 23 h de reprodução de vídeo",
+        "Material: aço inoxidável",
+        "Conector: Lightning",
+        "Resistência: IP68",
+        "Extra: Dynamic Island"
+      ]
+    },
+    {
+      "id": "13p",
+      "nome": "iPhone 13 Pro",
+      "condicao": "seminovo revisado",
+      "descricao": "Três câmeras e tela de 120 Hz. Ainda na caixa.",
+      "precos": [
+        {
+          "armazenamento": "128 GB",
+          "pix": 3199,
+          "cartao12x": 3599
+        }
+      ],
+      "cores": [
+        "Azul-sierra (bateria 96%)",
+        "Grafite (bateria 91%)"
+      ],
+      "ficha": [
+        "Tela: 6,1\" Super Retina XDR OLED, ProMotion 120 Hz",
+        "Chip: A15 Bionic",
+        "Câmeras traseiras: 12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 3x",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps, modo Cinema",
+        "Bateria: até 22 h de reprodução de vídeo",
+        "Material: aço inoxidável",
+        "Conector: Lightning",
+        "Resistência: IP68",
+        "Segurança: Face ID"
+      ]
+    },
+    {
+      "id": "13",
+      "nome": "iPhone 13",
+      "condicao": "seminovo revisado",
+      "descricao": "O básico bem feito, com câmera dupla e Face ID.",
+      "precos": [
+        {
+          "armazenamento": "128 GB",
+          "pix": 2399,
+          "cartao12x": 2699
+        }
+      ],
+      "cores": [
+        "Rosa (bateria 88%)",
+        "Meia-noite (bateria 90%)",
+        "Azul (bateria 86%)"
+      ],
+      "ficha": [
+        "Tela: 6,1\" Super Retina XDR OLED, 60 Hz",
+        "Chip: A15 Bionic",
+        "Câmeras traseiras: 12 MP principal, 12 MP ultra-angular",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps, modo Cinema",
+        "Bateria: até 19 h de reprodução de vídeo",
+        "Material: alumínio",
+        "Conector: Lightning",
+        "Resistência: IP68",
+        "Segurança: Face ID"
+      ]
+    },
+    {
+      "id": "12pm",
+      "nome": "iPhone 12 Pro Max",
+      "condicao": "seminovo revisado",
+      "descricao": "Tela de 6,7\", LiDAR e MagSafe por preço de entrada.",
+      "precos": [
+        {
+          "armazenamento": "128 GB",
+          "pix": 2299,
+          "cartao12x": 2599
+        }
+      ],
+      "cores": [
+        "Azul-pacífico (bateria 86%)",
+        "Grafite (bateria 84%)"
+      ],
+      "ficha": [
+        "Tela: 6,7\" Super Retina XDR OLED, 60 Hz",
+        "Chip: A14 Bionic",
+        "Câmeras traseiras: 12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2,5x, scanner LiDAR",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps com Dolby Vision",
+        "Bateria: até 20 h de reprodução de vídeo",
+        "Material: aço inoxidável",
+        "Conector: Lightning",
+        "Resistência: IP68",
+        "Extra: MagSafe, 5G"
+      ]
+    },
+    {
+      "id": "12p",
+      "nome": "iPhone 12 Pro",
+      "condicao": "seminovo revisado",
+      "descricao": "Três câmeras, LiDAR e acabamento em aço inoxidável.",
+      "precos": [
+        {
+          "armazenamento": "128 GB",
+          "pix": 1999,
+          "cartao12x": 2299
+        }
+      ],
+      "cores": [
+        "Dourado (bateria 85%)",
+        "Prateado (bateria 87%)"
+      ],
+      "ficha": [
+        "Tela: 6,1\" Super Retina XDR OLED, 60 Hz",
+        "Chip: A14 Bionic",
+        "Câmeras traseiras: 12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2x, scanner LiDAR",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps com Dolby Vision",
+        "Bateria: até 17 h de reprodução de vídeo",
+        "Material: aço inoxidável",
+        "Conector: Lightning",
+        "Resistência: IP68",
+        "Extra: MagSafe, 5G"
+      ]
+    },
+    {
+      "id": "12",
+      "nome": "iPhone 12",
+      "condicao": "seminovo revisado",
+      "descricao": "Tela OLED, 5G e MagSafe pelo menor preço.",
+      "precos": [
+        {
+          "armazenamento": "64 GB",
+          "pix": 1399,
+          "cartao12x": 1599
+        }
+      ],
+      "cores": [
+        "Azul (bateria 87%)",
+        "Preto (bateria 85%)",
+        "Branco (bateria 89%)"
+      ],
+      "ficha": [
+        "Tela: 6,1\" Super Retina XDR OLED, 60 Hz",
+        "Chip: A14 Bionic",
+        "Câmeras traseiras: 12 MP principal, 12 MP ultra-angular",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps com Dolby Vision",
+        "Bateria: até 17 h de reprodução de vídeo",
+        "Material: alumínio",
+        "Conector: Lightning",
+        "Resistência: IP68",
+        "Extra: MagSafe, 5G"
+      ]
+    },
+    {
+      "id": "11p",
+      "nome": "iPhone 11 Pro",
+      "condicao": "seminovo revisado",
+      "descricao": "Compacto, três câmeras, o mais em conta da loja.",
+      "precos": [
+        {
+          "armazenamento": "64 GB",
+          "pix": 1499,
+          "cartao12x": 1699
+        }
+      ],
+      "cores": [
+        "Verde-meia-noite (bateria 84%)",
+        "Cinza-espacial (bateria 82%)"
+      ],
+      "ficha": [
+        "Tela: 5,8\" Super Retina XDR OLED, 60 Hz",
+        "Chip: A13 Bionic",
+        "Câmeras traseiras: 12 MP principal, 12 MP ultra-angular, 12 MP teleobjetiva 2x",
+        "Câmera frontal: 12 MP",
+        "Vídeo: 4K a 60 qps",
+        "Bateria: até 18 h de reprodução de vídeo",
+        "Material: aço inoxidável",
+        "Conector: Lightning",
+        "Resistência: IP68",
+        "Segurança: Face ID"
+      ]
+    }
+  ],
+  "politicas": [
+    {
+      "titulo": "Sobre a LCA",
+      "texto": "A LCA Store vende iPhones lacrados e seminovos revisados, com atendimento feito por pessoas e entrega rápida em Itaguaí e região. Cada seminovo passa por revisão de funcionamento antes de ir para a vitrine, e a saúde da bateria aparece no anúncio."
+    },
+    {
+      "titulo": "Termos de uso",
+      "texto": "1. Sobre o site Este site apresenta produtos da LCA Store e facilita o contato pelo WhatsApp. Preços e estoque são confirmados no atendimento antes da venda. 2. Preços Os valores podem mudar sem aviso. O preço válido é o confirmado na conversa com a loja. 3. Pedidos A reserva é feita pelo WhatsApp e só é concluída após a confirmação do pagamento. 4. Propriedade Textos e layout deste site pertencem à LCA Store. Apple e iPhone são marcas da Apple Inc."
+    },
+    {
+      "titulo": "Política de privacidade",
+      "texto": "Dados que coletamos Nome, telefone e endereço de entrega, informados por você no atendimento. Para que usamos Para concluir a venda, emitir nota fiscal, entregar o produto e prestar suporte de garantia. Compartilhamento Só com transportadoras e meios de pagamento, quando necessário para a compra. Seus direitos (LGPD) Você pode pedir acesso, correção ou exclusão dos seus dados a qualquer momento pelo WhatsApp."
+    },
+    {
+      "titulo": "Garantia",
+      "texto": "Lacrados 1 ano de garantia Apple a partir da data da nota fiscal. Seminovos 90 dias de garantia da loja para defeitos de funcionamento. Não cobre quedas, contato com líquidos ou mau uso. Como acionar Chame no WhatsApp com o número da nota. Respondemos no mesmo dia útil."
+    },
+    {
+      "titulo": "Trocas e devoluções",
+      "texto": "Compras feitas à distância podem ser devolvidas em até 7 dias corridos após o recebimento, conforme o Código de Defesa do Consumidor. O aparelho deve voltar nas mesmas condições, com acessórios e nota fiscal. O reembolso é feito pelo mesmo meio de pagamento."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "lca-store-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dados": "node scripts/gerar-dados.mjs",
+    "testar": "node --test testes/*.test.js"
+  }
+}
