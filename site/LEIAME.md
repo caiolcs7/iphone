@@ -7,7 +7,8 @@ Site estático com um chat de vendas que usa o Gemini. A chave do Gemini fica s�
 ```
 index.html                 estrutura da página
 css/site.css               visual
-js/app.js                  comportamento, catálogo (lista P) e o chat no navegador
+js/app.js                  comportamento, catálogo embutido (lista P) e o chat no navegador
+js/banco.js                lê o catálogo do Supabase e escuta mudanças em tempo real
 img/                       fotos
 dados/loja.json            catálogo, políticas e dados da loja que a IA usa
 api/chat.js                rota /api/chat
@@ -16,6 +17,8 @@ api/_lib/limites.js        limite de mensagens por pessoa
 api/_lib/respostas-prontas.js  perguntas frequentes respondidas sem chamar a IA
 api/_lib/prompt.js         instruções da IA e leitura dos modelos citados
 api/_lib/gemini.js         chamada ao Gemini
+api/_lib/catalogo.js       catálogo da IA lido do Supabase (memória de 15 s)
+supabase/                  estrutura do banco, regras de acesso e carga inicial
 scripts/gerar-dados.mjs    gera dados/loja.json a partir do index.html
 testes/                    testes automáticos (npm run testar)
 ```
@@ -46,11 +49,16 @@ testes/                    testes automáticos (npm run testar)
 | `GEMINI_MODEL` | não | modelo do Gemini; padrão `gemini-3.5-flash-lite` |
 | `CHAT_SEGREDO` | não | segredo das assinaturas do histórico. Sem ela, é derivado da `GEMINI_API_KEY` |
 | `ORIGENS_PERMITIDAS` | não | domínios que podem usar o chat, separados por vírgula. Sem ela, só o próprio domínio do site |
+| `SUPABASE_URL` e `SUPABASE_CHAVE_PUBLICA` | não | endereço e chave publicável do banco. Sem elas, a IA usa o `dados/loja.json` |
 | `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN` | não | guardam o limite de mensagens num Redis gratuito da Upstash. Sem elas, o limite fica na memória do servidor e zera quando a Vercel reinicia a função |
 
 ## Mudou preço, modelo ou política?
 
-Edite o `js/app.js` (lista `P` e objeto `DOC`) e rode `npm run dados` para atualizar o `dados/loja.json` que a IA usa.
+Preço, foto, cor e unidade vendida mudam no banco (pelo painel do dono). O site recebe a mudança
+na hora pelo Realtime do Supabase e a IA passa a usá-la em até 15 segundos.
+
+O catálogo da lista `P` no `js/app.js` continua como primeira pintura e reserva caso o banco não
+responda. Políticas (`DOC`) ainda ficam no código: depois de editar, rode `npm run dados`.
 
 ## Nova pergunta frequente
 

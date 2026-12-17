@@ -4,11 +4,17 @@ import { buscarRespostaPronta } from './_lib/respostas-prontas.js';
 import { montarInstrucoes, modelosCitados, notaDosModelos } from './_lib/prompt.js';
 import { perguntarAoGemini } from './_lib/gemini.js';
 import { assinar, assinaturaValida } from './_lib/assinatura.js';
-import dados from '../dados/loja.json' with { type: 'json' };
+import { dadosDaLoja } from './_lib/catalogo.js';
 import fichasDeReferencia from '../dados/referencia.json' with { type: 'json' };
 
 const referencia = fichasDeReferencia.modelos;
-const instrucoes = montarInstrucoes(dados, referencia);
+
+// As instruções só são remontadas quando o catálogo muda (preço novo, unidade vendida...).
+let instrucoesGuardadas = { dados: null, texto: '' };
+function instrucoesPara(dados) {
+  if (instrucoesGuardadas.dados !== dados) instrucoesGuardadas = { dados, texto: montarInstrucoes(dados, referencia) };
+  return instrucoesGuardadas.texto;
+}
 const MAXIMO_DE_MENSAGENS_NO_HISTORICO = 10;
 const MAXIMO_DO_CORPO_EM_BYTES = 20_000;
 
@@ -74,6 +80,7 @@ export default async function handler(req, res) {
     return responder(res, { texto: RECUSA_DE_INJECAO, origem: 'protecao', restantes: limite.restantes });
   }
 
+  const dados = await dadosDaLoja();
   const pronta = buscarRespostaPronta(pergunta.texto, dados.loja);
   if (pronta) {
     const opcoes = pronta.opcoes.length ? `\n@@opcoes: ${pronta.opcoes.join(' | ')}` : '';
@@ -87,7 +94,7 @@ export default async function handler(req, res) {
   pergunta.nota = notaDosModelos(citados);
   try {
     const texto = await perguntarAoGemini({
-      instrucoes,
+      instrucoes: instrucoesPara(dados),
       historico,
       chave,
       modelo: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',

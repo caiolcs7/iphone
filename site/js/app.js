@@ -7,8 +7,10 @@ const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const G=()=>window.gsap&&!reduce;
 const gbl=g=>g>=1024?'1 TB':g+' GB';
-const img=f=>`img/${f}.webp`,tm=f=>`img/t-${f}.webp`;
+const daLoja=f=>/^https:\/\//.test(f);
+const img=f=>daLoja(f)?f:`img/${f}.webp`,tm=f=>daLoja(f)?f:`img/t-${f}.webp`;
 let lenis=null;
+let calmo=false; // true enquanto o catálogo se atualiza sozinho: sem animação nem rolagem
 
 /* catálogo. cores: [nome, hex, foto, bateria (seminovo)] */
 const P=[
@@ -51,6 +53,7 @@ sheet.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
 let SF='todos';
 function shelf(){
  $('shelf').innerHTML=P.filter(p=>SF==='todos'||p.c===SF).map(p=>`<button data-go="${p.id}"><div class="th"><img src="${tm(p.g[0])}" alt="" loading="lazy" decoding="async"></div><span class="tg${p.c==='seminovo'?' s':''}">${p.novo?'Novo · ':''}${tag(p)}</span><b>${p.n}</b><span class="pr">a partir de ${brl(p.gb[0][1])}</span></button>`).join('');
+ if(calmo)return;
  $('shelf').scrollLeft=0;
  if(G())gsap.from('#shelf button',{y:20,opacity:0,duration:.6,ease:'expo.out',stagger:.035,clearProps:'transform,opacity'});
 }
@@ -71,7 +74,7 @@ function grid(){
   <p class="pr num"><b>${brl(p.gb[0][1])}</b><span>no Pix ou 12x de ${brl2(p.gb[0][2]/12)}</span></p>
   <div class="ac"><a class="pill" href="${wa(msg(p,0,0))}" target="_blank" rel="noopener"><svg><use href="#wa"/></svg>Reservar</a><button class="more" data-spec="${p.id}">Especificações</button></div></div>
  </article>`).join('');
- $('grid').scrollLeft=0;arrows();
+ arrows();if(calmo)return;$('grid').scrollLeft=0;
  if(G())gsap.from('#grid .card',{y:36,opacity:0,duration:.8,ease:'expo.out',stagger:.06,clearProps:'transform,opacity'});
 }
 segBind('colSeg',v=>{F=v;grid()});
@@ -287,7 +290,8 @@ qrender();
 /* avaliador do usado */
 const U=[['iPhone 16 Pro Max',4600],['iPhone 16 Pro',4000],['iPhone 16',3000],['iPhone 15 Pro Max',3700],['iPhone 15 Pro',3100],['iPhone 15',2400],['iPhone 14 Pro Max',2900],['iPhone 14 Pro',2500],['iPhone 14',1800],['iPhone 13 Pro Max',2100],['iPhone 13 Pro',1800],['iPhone 13',1450],['iPhone 12',1050],['iPhone 11',750]];
 $('uM').innerHTML=U.map(([n],i)=>`<option value="${i}"${i===11?' selected':''}>${n}</option>`).join('');
-$('uT').innerHTML=P.map(p=>`<option value="${p.id}">${p.n} · ${brl(p.gb[0][1])}</option>`).join('');
+const opcoesDeTroca=()=>{$('uT').innerHTML=P.map(p=>`<option value="${p.id}">${p.n} · ${brl(p.gb[0][1])}</option>`).join('')};
+opcoesDeTroca();
 const st={s:0};
 function trade(){
  const[n,base]=U[+$('uM').value],gb=[1,1.08,1.15][+$('uG').value],b=+$('uB').value;
@@ -556,6 +560,21 @@ if(window.gsap&&window.ScrollTrigger){
   gsap.from('.close h2,.close p,.close .pill',{y:30,opacity:0,duration:1,ease:'expo.out',stagger:.08,scrollTrigger:{trigger:'.close',start:'top 70%'}});
  });
 }else{shelf();grid();sp.querySelectorAll('.w').forEach(w=>w.style.opacity=1)}
+/* catálogo ao vivo: o embutido acima aparece na hora; o do banco substitui assim que chega
+   e de novo a cada mudança feita pelo dono no painel */
+function aplicarCatalogo(novo){
+ if(!novo.length)return;
+ P.splice(0,P.length,...novo);P.forEach(p=>p.g=p.cores[0][2]);
+ const p=cur();
+ if(!p){S.id=P[0].id;S.ci=0;S.gi=0}
+ else{if(!p.cores[S.ci])S.ci=0;if(!p.gb[S.gi])S.gi=0}
+ const troca=$('uT').value;
+ calmo=true;
+ try{shelf();grid();opts();opcoesDeTroca();$('uT').value=P.some(x=>x.id===troca)?troca:P[0].id;trade()}
+ finally{calmo=false}
+}
+if(typeof Banco!=='undefined')Banco.acompanhar(aplicarCatalogo);
+
 })();
 
 // botões que fecham o diálogo em que estão
