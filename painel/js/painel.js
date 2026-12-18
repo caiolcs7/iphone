@@ -10,7 +10,6 @@ const TURNSTILE_SITE_KEY = '';
 const LADO_MAXIMO_DA_FOTO = 2400;
 const LADO_DA_MINIATURA = 640;
 const LIMITE_POR_ARQUIVO = 5 * 1024 * 1024;
-const LIMITE_DA_PASTA = 700 * 1024 * 1024;
 const CHAVE_ULTIMO_USO = 'lca-painel-ultimo-uso';
 const ARMAZENAMENTOS = [64, 128, 256, 512, 1024, 2048];
 
@@ -19,17 +18,17 @@ const $ = (id) => document.getElementById(id);
 const conteudo = $('conteudo');
 
 const estado = {
-  produtos: [], promocoes: [], alteracoes: [], espaco: 0, carregado: false,
-  filtroCatalogo: 'todos', buscaCatalogo: '',
-  filtroHistorico: 'todos', buscaHistorico: '', limiteHistorico: 120,
+  produtos: [], promocoes: [], alteracoes: [], carregado: false, erro: null,
+  busca: '', limiteHistorico: 150,
+  selecionados: new Set(),
+  rascunhoPrecos: new Map(), // "id|gb" -> { pix, cartao }
 };
-let editor = null; // rascunho do modelo aberto
+let gaveta = null; // { tipo: 'produto', id, aba, rascunho } | { tipo: 'novo' } | { tipo: 'promo' }
 let canal = null;
 
-/* ================= utilidades de tela ================= */
+/* ================= utilidades ================= */
 
-// Monta elementos sem innerHTML: texto do banco nunca vira HTML.
-export function el(tag, props = {}, ...filhos) {
+function el(tag, props = {}, ...filhos) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
     if (v == null || v === false) continue;
@@ -43,30 +42,30 @@ export function el(tag, props = {}, ...filhos) {
   return e;
 }
 
-export function icone(nome, classe) {
+function icone(nome) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('aria-hidden', 'true');
-  if (classe) svg.setAttribute('class', classe);
+  svg.setAttribute('class', 'ico');
   const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
   use.setAttribute('href', `#${nome}`);
   svg.append(use);
   return svg;
 }
 
-export function aviso(texto, { tipo = 'ok', acao } = {}) {
+function aviso(texto, { tipo = 'ok', acao } = {}) {
   const caixa = $('avisos');
   caixa.replaceChildren();
   const item = el('div', { class: `aviso ${tipo}`, role: tipo === 'erro' ? 'alert' : 'status' },
     icone(tipo === 'erro' ? 'i-alerta' : 'i-check'), el('span', {}, texto),
     acao && el('button', { onclick: () => { fechar(); acao.fn(); } }, acao.rotulo));
   caixa.append(item);
-  let tempo = setTimeout(fechar, acao ? 7000 : tipo === 'erro' ? 6500 : 3800);
+  let tempo = setTimeout(fechar, acao ? 8000 : tipo === 'erro' ? 6500 : 3500);
   item.addEventListener('pointerenter', () => clearTimeout(tempo));
   item.addEventListener('pointerleave', () => { tempo = setTimeout(fechar, 2500); });
-  function fechar() { clearTimeout(tempo); item.classList.add('sai'); setTimeout(() => item.remove(), 260); }
+  function fechar() { clearTimeout(tempo); item.classList.add('sai'); setTimeout(() => item.remove(), 240); }
 }
 
-export function confirmar(titulo, texto, rotulo = 'Confirmar', perigo = false) {
+function confirmar(titulo, texto, rotulo = 'Confirmar', perigo = false) {
   const d = $('dialogoConfirmar');
   $('confirmarTitulo').textContent = titulo;
   $('confirmarTexto').textContent = texto;
@@ -77,14 +76,14 @@ export function confirmar(titulo, texto, rotulo = 'Confirmar', perigo = false) {
   return new Promise((ok) => d.addEventListener('close', () => ok(d.returnValue === 'sim'), { once: true }));
 }
 
-export function mensagemDeErro(erro) {
+function mensagemDeErro(erro) {
   const m = String(erro?.message ?? erro);
-  if (/texto_limpo/.test(m)) return 'Não use os sinais < ou > nos textos.';
+  if (/texto_limpo/.test(m)) return 'Os textos não podem ter os sinais < ou >.';
   if (/já foi desfeita/.test(m)) return 'Essa alteração já tinha sido desfeita.';
-  if (/duplicate key|already exists/.test(m)) return 'Isso já existe.';
-  if (/row-level security|permission|sem permissão/i.test(m)) return 'Sua conta não tem permissão. Entre de novo.';
-  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Sem conexão. Confira a internet e tente de novo.';
-  return 'Não deu certo: ' + m;
+  if (/duplicate key|already exists/.test(m)) return 'Isso já está cadastrado.';
+  if (/row-level security|permission|sem permissão/i.test(m)) return 'Sua conta não tem permissão para isso. Entre de novo.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Sem conexão com a internet. Tente de novo em instantes.';
+  return `Não deu certo: ${m}`;
 }
 
 async function rodar(acao) {
@@ -99,7 +98,7 @@ async function rodar(acao) {
   }
 }
 
-// Executa e oferece "Desfazer" no aviso: as alterações geradas são desfeitas pelo próprio banco.
+// Executa e oferece "Desfazer" no aviso; quem desfaz é o próprio banco.
 async function comDesfazer(acao, texto) {
   const ultima = await banco.from('alteracoes').select('id').order('id', { ascending: false }).limit(1);
   const desde = ultima.data?.[0]?.id ?? 0;
@@ -107,35 +106,78 @@ async function comDesfazer(acao, texto) {
   if (!ok) return false;
   const novas = (await banco.from('alteracoes').select('id').gt('id', desde).neq('origem', 'desfazer').order('id', { ascending: false })).data ?? [];
   aviso(texto, novas.length ? { acao: { rotulo: 'Desfazer', fn: () => desfazer(novas.map((a) => a.id)) } } : {});
+  carregar();
   return true;
 }
 
-export async function desfazer(ids) {
+async function desfazer(ids) {
   for (const id of ids) {
     const { error } = await banco.rpc('desfazer_alteracao', { alteracao_id: id });
     if (error && !/já foi desfeita/.test(error.message)) { aviso(mensagemDeErro(error), { tipo: 'erro' }); return false; }
   }
-  aviso('Desfeito. O site já voltou ao que era.');
+  aviso('Desfeito. O site voltou ao que era.');
   await carregar();
   return true;
 }
 
-const fotoParaTela = (f, mini = true) =>
-  R.fotoEnviada(f) ? (mini ? R.miniaturaDe(f) : f) : `${SITE}/img/${mini ? 't-' : ''}${f}.webp`;
+const fotoParaTela = (f, mini = true) => (R.fotoEnviada(f) ? (mini ? R.miniaturaDe(f) : f) : `${SITE}/img/${mini ? 't-' : ''}${f}.webp`);
 const produto = (id) => estado.produtos.find((p) => p.id === id);
 const capaDe = (p) => (p.cores.find((c) => !c.vendido && c.fotos.length) ?? p.cores.find((c) => c.fotos.length))?.fotos[0];
 const disponiveis = (p) => p.cores.filter((c) => !c.vendido);
-const noSite = (p) => p.visivel && p.precos.length && disponiveis(p).length;
+const noSite = (p) => p.visivel && p.precos.length > 0 && disponiveis(p).length > 0;
 const promoDe = (id) => estado.promocoes.find((x) => x.produto_id === id && R.estadoDaPromocao(x) === 'no ar');
-const corDaBateria = (b) => (b >= 90 ? 'var(--ok)' : b >= 80 ? 'var(--latao)' : 'var(--erro)');
+const corDaBateria = (b) => (b >= 90 ? 'var(--color-ok)' : b >= 80 ? 'var(--color-warn)' : 'var(--color-err)');
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
-function miniatura(f, alt = '') {
-  return el('span', { class: 'miniatura' }, f ? el('img', { src: fotoParaTela(f), alt, loading: 'lazy', decoding: 'async' }) : icone('i-catalogo'));
+function fotoMini(f, alt = '') {
+  return el('span', { class: 'foto-mini' }, f ? el('img', { src: fotoParaTela(f), alt, loading: 'lazy', decoding: 'async', width: 40, height: 40 }) : icone('i-catalogo'));
 }
 
-function amostras(p, maximo = 6) {
-  const lista = p.cores.slice(0, maximo).map((c) => el('i', { class: `amostra${c.vendido ? ' vendida' : ''}`, style: { '--c': c.hex }, title: `${c.nome}${c.vendido ? ' (vendido)' : ''}` }));
-  return el('span', { class: 'amostras' }, lista, p.cores.length > maximo && el('span', { class: 'mais' }, `+${p.cores.length - maximo}`));
+function situacaoDoProduto(p) {
+  if (!p.visivel) return ['neutra', 'Escondido'];
+  if (!p.precos.length) return ['erro', 'Sem preço'];
+  if (!disponiveis(p).length) return ['erro', 'Esgotado'];
+  if (p.condicao === 'seminovo' && disponiveis(p).length === 1) return ['alerta', 'Última unidade'];
+  return ['ok', 'No site'];
+}
+const situ = ([tipo, texto], extra) => el('span', { class: `situ ${tipo}`, ...extra }, texto);
+
+function procurar(valor, aoMudar, rotulo = 'Buscar modelo') {
+  return el('label', { class: 'procurar' }, icone('i-busca'),
+    el('input', { type: 'search', placeholder: rotulo, 'aria-label': rotulo, value: valor, oninput: (e) => aoMudar(e.target.value) }));
+}
+
+function sulco(opcoes, atual, aoEscolher, rotulo) {
+  const g = el('div', { class: 'sulco', role: 'group', 'aria-label': rotulo });
+  for (const [valor, texto, n] of opcoes) {
+    g.append(el('button', { 'aria-pressed': String(valor === atual), onclick: () => {
+      g.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === valor)));
+      aoEscolher(valor);
+    }, 'data-v': valor }, texto, n != null && el('span', { class: 'fig' }, String(n))));
+  }
+  return g;
+}
+
+function chave(rotulo, ajuda, ligada, aoMudar) {
+  const input = el('input', { type: 'checkbox', role: 'switch', checked: ligada, 'aria-label': rotulo });
+  input.addEventListener('change', async () => {
+    input.disabled = true;
+    const ok = await aoMudar(input.checked);
+    input.disabled = false;
+    if (!ok) input.checked = !input.checked;
+  });
+  if (!rotulo) return input;
+  return el('label', { class: 'chave' }, el('span', {}, el('b', {}, rotulo), ajuda && el('small', {}, ajuda)), input);
+}
+
+/* ================= barra de ações (lote ou salvar) ================= */
+
+function mostrarBarra(...filhos) {
+  const barra = $('barraAcoes');
+  if (!filhos.length) { barra.hidden = true; barra.replaceChildren(); document.body.classList.remove('com-barra'); return; }
+  barra.replaceChildren(...filhos);
+  barra.hidden = false;
+  document.body.classList.add('com-barra');
 }
 
 /* ================= sessão ================= */
@@ -151,7 +193,7 @@ function registrarAtividade() {
 async function verificarInatividade() {
   const { data } = await banco.auth.getSession();
   if (data.session && R.sessaoExpirada(Number(localStorage.getItem(CHAVE_ULTIMO_USO)))) {
-    await sair('Sua sessão terminou depois de 2 dias sem uso. Entre de novo.');
+    await sair('A sessão terminou porque o painel ficou 2 dias sem uso. Entre de novo.');
     return true;
   }
   return false;
@@ -163,7 +205,8 @@ async function sair(motivo) {
   if (canal) { banco.removeChannel(canal); canal = null; }
   await banco.auth.signOut();
   localStorage.removeItem(CHAVE_ULTIMO_USO);
-  editor = null;
+  estado.rascunhoPrecos.clear();
+  mostrarBarra();
   mostrarEntrar(motivo);
 }
 
@@ -171,7 +214,7 @@ let tokenDoCaptcha = null;
 function mostrarEntrar(motivo = '') {
   $('telaEntrar').hidden = false;
   $('erroEntrar').textContent = motivo;
-  document.title = 'Entrar · Balcão';
+  document.title = 'Entrar, painel da LCA Store';
   if (TURNSTILE_SITE_KEY && !window.turnstile) {
     window.aoCarregarTurnstile = () => window.turnstile.render('#captcha', {
       sitekey: TURNSTILE_SITE_KEY, language: 'pt-br',
@@ -185,13 +228,11 @@ function mostrarEntrar(motivo = '') {
 $('verSenha').addEventListener('click', () => {
   const ver = $('senha').type === 'password';
   $('senha').type = ver ? 'text' : 'password';
-  $('verSenha').setAttribute('aria-pressed', ver);
+  $('verSenha').setAttribute('aria-pressed', String(ver));
   $('verSenha').setAttribute('aria-label', ver ? 'Esconder senha' : 'Mostrar senha');
   $('verSenha').querySelector('use').setAttribute('href', ver ? '#i-olho-off' : '#i-olho');
 });
-['keydown', 'keyup'].forEach((t) => $('senha').addEventListener(t, (e) => {
-  if (e.getModifierState) $('capsLock').hidden = !e.getModifierState('CapsLock');
-}));
+['keydown', 'keyup'].forEach((t) => $('senha').addEventListener(t, (e) => { if (e.getModifierState) $('capsLock').hidden = !e.getModifierState('CapsLock'); }));
 
 $('formEntrar').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -199,18 +240,16 @@ $('formEntrar').addEventListener('submit', async (e) => {
   const erro = $('erroEntrar');
   const email = $('email').value.trim();
   erro.textContent = '';
-  if (!email || !$('senha').value) { erro.textContent = 'Preencha e-mail e senha.'; return; }
-  if (TURNSTILE_SITE_KEY && !tokenDoCaptcha) { erro.textContent = 'Confirme que você não é um robô.'; return; }
+  if (!email || !$('senha').value) { erro.textContent = 'Preencha o e-mail e a senha.'; return; }
+  if (TURNSTILE_SITE_KEY && !tokenDoCaptcha) { erro.textContent = 'Marque a verificação antes de entrar.'; return; }
   botao.classList.add('carregando');
-  const { error } = await banco.auth.signInWithPassword({
-    email, password: $('senha').value, options: tokenDoCaptcha ? { captchaToken: tokenDoCaptcha } : undefined,
-  });
+  const { error } = await banco.auth.signInWithPassword({ email, password: $('senha').value, options: tokenDoCaptcha ? { captchaToken: tokenDoCaptcha } : undefined });
   botao.classList.remove('carregando');
   if (window.turnstile) { window.turnstile.reset('#captcha'); tokenDoCaptcha = null; }
   if (error) {
     erro.textContent = /invalid login/i.test(error.message) ? 'E-mail ou senha incorretos.'
-      : error.status === 429 ? 'Muitas tentativas. Espere alguns minutos e tente de novo.'
-      : /captcha/i.test(error.message) ? 'A verificação de robô falhou. Tente de novo.'
+      : error.status === 429 ? 'Muitas tentativas seguidas. Espere alguns minutos.'
+      : /captcha/i.test(error.message) ? 'A verificação falhou. Tente de novo.'
       : 'Não foi possível entrar agora. Tente de novo.';
     $('formEntrar').classList.remove('tremer');
     void $('formEntrar').offsetWidth;
@@ -235,32 +274,42 @@ async function abrirPainel() {
   escutarMudancas();
   if (!vozLigada) {
     vozLigada = true;
-    ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, aoMudar: carregar, produtos: () => estado.produtos });
+    ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, aoMudar: carregar });
   }
 }
 
 /* ================= dados ================= */
 
+let carregando = null;
 async function carregar() {
-  const [{ data, error }, espaco, promos, alteracoes] = await Promise.all([
-    banco.from('produtos').select('*, precos(*), cores(*)').order('ordem'),
-    banco.rpc('espaco_das_fotos'),
-    banco.from('promocoes').select('*').order('inicio', { ascending: false }).limit(60),
-    banco.from('alteracoes').select('*').neq('origem', 'desfazer').order('id', { ascending: false }).limit(estado.limiteHistorico),
-  ]);
-  if (error) { aviso(mensagemDeErro(error), { tipo: 'erro' }); return; }
-  estado.produtos = data.map((p) => ({
-    ...p,
-    precos: p.precos.sort((a, b) => a.armazenamento_gb - b.armazenamento_gb),
-    cores: p.cores.sort((a, b) => a.ordem - b.ordem || a.id - b.id),
-  }));
-  estado.espaco = Number(espaco.data ?? 0);
-  estado.promocoes = promos.data ?? [];
-  estado.alteracoes = alteracoes.data ?? [];
-  estado.carregado = true;
-  atualizarContagens();
-  // Com mudanças não salvas no editor, a tela do editor fica como está para não perder o que foi digitado.
-  if (!(rotaAtual().nome === 'modelo' && editor && contarMudancas() > 0)) desenhar();
+  if (carregando) return carregando;
+  carregando = (async () => {
+    const [{ data, error }, promos, alteracoes] = await Promise.all([
+      banco.from('produtos').select('*, precos(*), cores(*)').order('ordem'),
+      banco.from('promocoes').select('*').order('inicio', { ascending: false }).limit(60),
+      banco.from('alteracoes').select('*').neq('origem', 'desfazer').order('id', { ascending: false }).limit(estado.limiteHistorico),
+    ]);
+    if (error) { estado.erro = error; if (!estado.carregado) desenhar(); aviso(mensagemDeErro(error), { tipo: 'erro' }); return; }
+    estado.erro = null;
+    estado.produtos = data.map((p) => ({ ...p,
+      precos: p.precos.sort((a, b) => a.armazenamento_gb - b.armazenamento_gb),
+      cores: p.cores.sort((a, b) => a.ordem - b.ordem || a.id - b.id) }));
+    estado.promocoes = promos.data ?? [];
+    estado.alteracoes = alteracoes.data ?? [];
+    estado.carregado = true;
+    atualizarContagens();
+    redesenharSeguro();
+  })().finally(() => { carregando = null; });
+  return carregando;
+}
+
+// Redesenha sem atrapalhar quem está editando: rascunho de preço ou gaveta com mudança fica como está.
+function redesenharSeguro() {
+  if (gaveta?.tipo === 'produto' && $('gaveta').open) {
+    if (contarMudancasGaveta() === 0) desenharGaveta();
+  }
+  if (rotaAtual().nome === 'precos' && estado.rascunhoPrecos.size) return;
+  desenhar({ manterRolagem: true });
 }
 
 function escutarMudancas() {
@@ -273,218 +322,490 @@ function escutarMudancas() {
     const on = s === 'SUBSCRIBED';
     document.querySelectorAll('[data-ao-vivo]').forEach((x) => {
       x.classList.toggle('on', on);
-      x.querySelector('span').textContent = on ? 'site ao vivo' : 'reconectando';
+      x.querySelector('span').textContent = on ? 'Ao vivo' : 'Reconectando';
     });
   });
+  addEventListener('focus', recarregar);
+  setInterval(() => { if (!document.hidden) recarregar(); }, 60_000);
 }
 
 function atualizarContagens() {
-  const c = document.querySelector('[data-contagem="catalogo"]');
-  if (c) c.textContent = estado.produtos.length || '';
-  const p = document.querySelector('[data-contagem="promocoes"]');
-  if (p) p.textContent = estado.promocoes.filter((x) => R.estadoDaPromocao(x) === 'no ar').length || '';
+  const n = estado.promocoes.filter((x) => R.estadoDaPromocao(x) === 'no ar').length;
+  document.querySelectorAll('[data-contagem="promocoes"]').forEach((x) => { x.textContent = n; x.hidden = !n; });
 }
 
 /* ================= rotas ================= */
 
 function rotaAtual() {
-  const [, nome = 'inicio', id] = location.hash.split('/');
-  return { nome, id: id && decodeURIComponent(id) };
+  const [caminho, busca = ''] = location.hash.slice(2).split('?');
+  return { nome: caminho || 'inicio', params: new URLSearchParams(busca) };
+}
+function trocarParametro(chaveP, valor) {
+  const { nome, params } = rotaAtual();
+  if (valor && valor !== 'todos') params.set(chaveP, valor); else params.delete(chaveP);
+  const q = params.toString();
+  history.replaceState(null, '', `#/${nome}${q ? `?${q}` : ''}`);
 }
 
 let rotaAnterior = location.hash;
 window.addEventListener('hashchange', async () => {
-  if (editor && contarMudancas() > 0 && !location.hash.startsWith(`#/modelo/${editor.id}`)) {
-    const sim = await confirmar('Sair sem salvar?', 'Há mudanças neste modelo que ainda não foram salvas.', 'Sair sem salvar', true);
+  const saindoDePrecos = rotaAnterior.startsWith('#/precos') && !location.hash.startsWith('#/precos');
+  if (saindoDePrecos && estado.rascunhoPrecos.size) {
+    const sim = await confirmar('Sair sem salvar os preços?', `${plural(estado.rascunhoPrecos.size, 'preço alterado', 'preços alterados')} ainda não foi para o site.`, 'Sair sem salvar', true);
     if (!sim) { history.replaceState(null, '', rotaAnterior); return; }
+    estado.rascunhoPrecos.clear();
   }
+  if (rotaAnterior.split('?')[0] !== location.hash.split('?')[0]) { estado.selecionados.clear(); estado.busca = rotaAtual().params.get('q') ?? ''; }
   rotaAnterior = location.hash;
-  editor = null;
   desenhar();
   window.scrollTo({ top: 0 });
 });
 
-const TITULOS = { inicio: 'Início', catalogo: 'Catálogo', modelo: 'Modelo', promocoes: 'Promoções', historico: 'Histórico' };
+const TITULOS = { inicio: 'Visão geral', produtos: 'Produtos', estoque: 'Estoque', precos: 'Preços', promocoes: 'Promoções', historico: 'Histórico' };
+const TELAS = { inicio: telaInicio, produtos: telaProdutos, estoque: telaEstoque, precos: telaPrecos, promocoes: telaPromocoes, historico: telaHistorico };
 
-function desenhar() {
+function desenhar({ manterRolagem = false } = {}) {
   if ($('telaPainel').hidden) return;
-  const { nome, id } = rotaAtual();
-  document.querySelectorAll('[data-rota]').forEach((a) => {
-    const atual = a.dataset.rota === nome || (nome === 'modelo' && a.dataset.rota === 'catalogo');
-    atual ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  });
-  document.title = `${TITULOS[nome] ?? 'Balcão'} · Balcão`;
-  const tela = { inicio: telaInicio, catalogo: telaCatalogo, modelo: () => telaModelo(id), promocoes: telaPromocoes, historico: telaHistorico }[nome] ?? telaInicio;
-  conteudo.replaceChildren(tela());
-  if (nome !== 'modelo') $('barraSalvar').hidden = true;
+  const { nome } = rotaAtual();
+  const tela = TELAS[nome] ? nome : 'inicio';
+  document.querySelectorAll('[data-rota]').forEach((a) => (a.dataset.rota === tela ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  document.title = `${TITULOS[tela]}, painel da LCA Store`;
+  const y = window.scrollY;
+  const foco = document.activeElement?.matches?.('.procurar input') ? document.activeElement.selectionStart : null;
+  conteudo.replaceChildren(estado.erro && !estado.carregado ? telaErro() : TELAS[tela]());
+  if (foco != null) { const i = conteudo.querySelector('.procurar input'); i?.focus(); i?.setSelectionRange(foco, foco); }
+  if (manterRolagem) window.scrollTo({ top: y });
+  barraDaTela(tela);
 }
 
-/* ================= início ================= */
+function telaErro() {
+  return el('div', { class: 'folha estado' }, icone('i-alerta'), el('b', {}, 'Não consegui carregar os dados'), 'Confira a internet. O painel tenta de novo sozinho a cada minuto.',
+    el('button', { class: 'btn', onclick: carregar }, 'Tentar agora'));
+}
 
-function saudacao() {
-  const h = new Date().getHours();
-  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+function barraDaTela(tela) {
+  if (tela === 'precos' && estado.rascunhoPrecos.size) return barraDePrecos();
+  if ((tela === 'estoque' || tela === 'produtos') && estado.selecionados.size) return barraDeLote(tela);
+  mostrarBarra();
+}
+
+function linhasCarregando(colunas, n = 6) {
+  return Array.from({ length: n }, () => el('tr', { class: 'linha-carregando' }, Array.from({ length: colunas }, (_, i) => el('td', {}, el('span', { class: 'barra-cinza', style: { width: i === 0 ? '70%' : '50%' } })))));
+}
+
+/* ================= visão geral ================= */
+
+function pendencias() {
+  const itens = [];
+  for (const p of estado.produtos) {
+    if (!p.visivel) itens.push({ p, situ: ['neutra', 'Escondido do site'], acao: ['Mostrar no site', () => comDesfazer(() => banco.from('produtos').update({ visivel: true }).eq('id', p.id), `${p.nome} voltou para o site.`)] });
+    else if (!p.precos.length) itens.push({ p, situ: ['erro', 'Sem preço'], acao: ['Definir preço', () => abrirProduto(p.id, 'precos')] });
+    else if (!disponiveis(p).length) itens.push({ p, situ: ['erro', 'Esgotado'], acao: ['Repor estoque', () => abrirProduto(p.id, 'estoque')] });
+    else if (p.condicao === 'seminovo' && disponiveis(p).length === 1) itens.push({ p, situ: ['alerta', 'Última unidade'], acao: ['Ver estoque', () => { location.hash = `#/estoque?q=${encodeURIComponent(p.nome)}`; }] });
+    else if (disponiveis(p).some((c) => !c.fotos.length)) itens.push({ p, situ: ['alerta', 'Cor sem foto'], acao: ['Enviar foto', () => abrirProduto(p.id, 'estoque')] });
+  }
+  return itens;
 }
 
 function telaInicio() {
   const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
-  if (!estado.carregado) return esqueletoInicio();
-  const visiveis = estado.produtos.filter(noSite);
-  const unidadesSeminovas = estado.produtos.filter((p) => p.condicao === 'seminovo').reduce((n, p) => n + disponiveis(p).length, 0);
+  const total = estado.produtos.length;
+  const visiveis = estado.produtos.filter(noSite).length;
+  const seminovos = estado.produtos.filter((p) => p.condicao === 'seminovo').reduce((n, p) => n + disponiveis(p).length, 0);
+  const esgotadas = estado.produtos.reduce((n, p) => n + p.cores.filter((c) => c.vendido).length, 0);
   const noAr = estado.promocoes.filter((x) => R.estadoDaPromocao(x) === 'no ar');
+  const lista = pendencias();
+  const numero = (valor, de) => (estado.carregado ? [String(valor), de != null && el('span', {}, ` de ${de}`)] : '…');
 
   return el('div', { class: 'pagina' },
-    el('header', { class: 'saudacao' }, el('h1', {}, `${saudacao()}.`), el('p', {}, `${hoje.charAt(0).toUpperCase() + hoje.slice(1)} · ${visiveis.length} modelos aparecendo no site`)),
-    el('div', { class: 'grade-inicio' },
+    el('header', { class: 'cabeca' }, el('div', {}, el('h1', {}, 'Visão geral'), el('p', {}, hoje.charAt(0).toUpperCase() + hoje.slice(1)))),
+    el('nav', { class: 'folha numeros', 'aria-label': 'Números da loja' },
+      el('a', { href: '#/produtos?f=site' }, el('small', {}, 'Modelos no site'), el('b', {}, numero(visiveis, total))),
+      el('a', { href: '#/estoque?c=seminovo&f=dentro' }, el('small', {}, 'Seminovos à venda'), el('b', {}, numero(seminovos))),
+      el('a', { href: '#/estoque?f=fora' }, el('small', {}, 'Cores esgotadas'), el('b', {}, numero(esgotadas))),
+      el('a', { href: '#/promocoes' }, el('small', {}, 'Promoções no ar'), el('b', {}, numero(noAr.length)))),
+    el('div', { class: 'atalhos' },
+      el('a', { class: 'btn', href: '#/precos' }, icone('i-etiqueta'), 'Atualizar preços'),
+      el('a', { class: 'btn', href: '#/estoque' }, icone('i-caixa'), 'Dar baixa no estoque'),
+      el('button', { class: 'btn', onclick: abrirNovaPromocao }, icone('i-raio'), 'Nova promoção'),
+      el('button', { class: 'btn', onclick: abrirNovoProduto }, icone('i-mais'), 'Cadastrar produto')),
+    el('div', { class: 'duas-colunas' },
+      el('section', { class: 'secao' },
+        el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Pendências'), el('p', {}, 'Modelos fora do site ou perto de acabar.')),
+        el('div', { class: 'folha tabela-caixa' }, !estado.carregado ? el('table', { class: 'tabela' }, el('tbody', {}, linhasCarregando(3, 4)))
+          : lista.length ? el('table', { class: 'tabela' },
+            el('thead', {}, el('tr', {}, el('th', {}, 'Produto'), el('th', {}, 'O que houve'), el('th', { class: 'num' }, 'Ação'))),
+            el('tbody', {}, lista.map(({ p, situ: s, acao: [rotulo, fn] }) => el('tr', {},
+              el('td', { class: 'principal' }, el('div', { class: 'item' }, fotoMini(capaDe(p)), el('button', { class: 'ligar', onclick: () => abrirProduto(p.id) }, el('b', {}, p.nome), el('small', {}, p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo')))),
+              el('td', {}, situ(s)),
+              el('td', { class: 'acoes' }, el('button', { class: 'btn mini', onclick: fn }, rotulo))))))
+            : el('div', { class: 'estado' }, el('b', {}, 'Nenhuma pendência'), 'Todos os modelos estão no site, com preço e estoque.'))),
       el('div', { class: 'coluna' },
         el('section', { class: 'secao' },
-          el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Agora no site'), el('a', { class: 'link', href: '#/promocoes' }, 'Promoções', icone('i-seta'))),
-          noAr.length ? noAr.map(cartaoNoAr) : cartaoSemPromo()),
+          el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Promoção no ar')),
+          noAr.length ? noAr.map(cartaoPromoNoAr) : el('div', { class: 'folha estado' }, 'Nenhuma promoção no ar agora.', el('button', { class: 'btn', onclick: abrirNovaPromocao }, icone('i-raio'), 'Criar promoção'))),
         el('section', { class: 'secao' },
-          el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Atalhos')),
-          el('div', { class: 'atalhos' },
-            el('button', { class: 'atalho escuro', 'data-abrir-voz': true }, icone('i-mic'), el('b', {}, 'Falar com o assistente')),
-            el('a', { class: 'atalho', href: '#/catalogo' }, icone('i-etiqueta'), el('b', {}, 'Mudar um preço')),
-            el('a', { class: 'atalho', href: '#/catalogo', onclick: () => { estado.filtroCatalogo = 'seminovo'; } }, icone('i-caixa'), el('b', {}, 'Marcar vendido')),
-            el('button', { class: 'atalho', onclick: abrirNovaPromocao }, icone('i-raio'), el('b', {}, 'Nova relâmpago')))),
-        el('section', { class: 'secao' },
-          el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Precisa de atenção')),
-          listaDeAtencao())),
-      el('div', { class: 'coluna' },
-        el('section', { class: 'secao' },
-          el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Estoque')),
-          el('div', { class: 'cartao' },
-            el('div', { class: 'resumo' },
-              el('div', {}, el('b', {}, String(visiveis.length)), el('small', {}, 'modelos no site')),
-              el('div', {}, el('b', {}, String(unidadesSeminovas)), el('small', {}, 'seminovos à venda')),
-              el('div', {}, el('b', {}, String(noAr.length)), el('small', {}, noAr.length === 1 ? 'promoção no ar' : 'promoções no ar'))),
-            barraDeFotos())),
-        el('section', { class: 'secao' },
-          el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Últimas alterações'), el('a', { class: 'link', href: '#/historico' }, 'Histórico', icone('i-seta'))),
-          ultimasAlteracoes()))));
+          el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Últimas alterações'), el('a', { class: 'ligacao', href: '#/historico' }, 'Ver histórico')),
+          el('div', { class: 'folha' }, estado.alteracoes.length
+            ? estado.alteracoes.slice(0, 5).map((a) => registro(R.entradaDoHistorico(a, produto), false))
+            : el('div', { class: 'estado' }, estado.carregado ? 'Nenhuma alteração ainda.' : 'Carregando…'))))));
 }
 
-function esqueletoInicio() {
-  const bloco = (h) => el('div', { class: 'esqueleto', style: { height: `${h}px`, 'border-radius': '20px' } });
-  return el('div', { class: 'pagina' }, el('div', { class: 'esqueleto', style: { height: '44px', width: '220px' } }),
-    el('div', { class: 'grade-inicio' }, el('div', { class: 'coluna' }, bloco(120), bloco(96), bloco(180)), el('div', { class: 'coluna' }, bloco(140), bloco(220))));
+/* ================= produtos ================= */
+
+function telaProdutos() {
+  const { params } = rotaAtual();
+  const f = params.get('f') ?? 'todos';
+  const c = params.get('c') ?? 'todos';
+  const busca = params.get('q') ?? '';
+  const termo = busca.trim().toLowerCase();
+  const filtroF = (p) => f === 'todos' || (f === 'site' ? noSite(p) : f === 'fora' ? !noSite(p) : Boolean(promoDe(p.id)));
+  const lista = estado.produtos.filter((p) => (c === 'todos' || p.condicao === c) && filtroF(p) && p.nome.toLowerCase().includes(termo));
+  const conta = (fn) => estado.produtos.filter((p) => (c === 'todos' || p.condicao === c) && fn(p)).length;
+
+  const corpo = el('tbody', {}, !estado.carregado ? linhasCarregando(7) : lista.length ? lista.map(linhaProduto)
+    : el('tr', {}, el('td', { colspan: 7 }, el('div', { class: 'vazio-tabela' }, el('b', {}, 'Nenhum produto encontrado'), termo ? `Nada com "${busca}".` : 'Mude os filtros ou cadastre um produto.'))));
+  return el('div', { class: 'pagina' },
+    el('header', { class: 'cabeca' },
+      el('div', {}, el('h1', {}, 'Produtos'), el('p', {}, estado.carregado ? `${plural(estado.produtos.length, 'modelo', 'modelos')}, ${estado.produtos.filter(noSite).length} aparecendo no site.` : 'Carregando…')),
+      el('div', { class: 'cabeca-acoes' }, el('button', { class: 'btn tinta', onclick: abrirNovoProduto }, icone('i-mais'), 'Cadastrar produto'))),
+    el('div', { class: 'ferramentas' },
+      procurar(busca, (v) => { trocarParametro('q', v); desenhar({ manterRolagem: true }); }),
+      sulco([['todos', 'Todos', conta(() => true)], ['site', 'No site', conta(noSite)], ['fora', 'Fora do site', conta((p) => !noSite(p))], ['oferta', 'Em oferta', conta((p) => promoDe(p.id))]], f, (v) => { trocarParametro('f', v); desenhar({ manterRolagem: true }); }, 'Situação'),
+      sulco([['todos', 'Lacrados e seminovos'], ['lacrado', 'Lacrados'], ['seminovo', 'Seminovos']], c, (v) => { trocarParametro('c', v); desenhar({ manterRolagem: true }); }, 'Condição')),
+    el('div', { class: 'folha tabela-caixa' }, el('table', { class: 'tabela' },
+      el('thead', {}, el('tr', {},
+        el('th', { class: 'check' }, el('input', { type: 'checkbox', 'aria-label': 'Selecionar todos', checked: lista.length > 0 && lista.every((p) => estado.selecionados.has(p.id)), onchange: (e) => { lista.forEach((p) => (e.target.checked ? estado.selecionados.add(p.id) : estado.selecionados.delete(p.id))); desenhar({ manterRolagem: true }); } })),
+        el('th', {}, 'Produto'), el('th', {}, 'Cores em estoque'), el('th', { class: 'num' }, 'Pix a partir de'), el('th', {}, 'Situação'), el('th', {}, 'No site'), el('th', {}))),
+      corpo)));
 }
+
+function linhaProduto(p) {
+  const promo = promoDe(p.id);
+  const preco = promo ? p.precos.find((x) => x.armazenamento_gb === promo.armazenamento_gb) : p.precos[0];
+  const livres = disponiveis(p).length;
+  const marcado = estado.selecionados.has(p.id);
+  return el('tr', { class: marcado ? 'selecionada' : '' },
+    el('td', { class: 'check' }, el('input', { type: 'checkbox', 'aria-label': `Selecionar ${p.nome}`, checked: marcado, onchange: (e) => { e.target.checked ? estado.selecionados.add(p.id) : estado.selecionados.delete(p.id); desenhar({ manterRolagem: true }); } })),
+    el('td', { class: 'principal' }, el('div', { class: 'item' }, fotoMini(capaDe(p)), el('button', { class: 'ligar', onclick: () => abrirProduto(p.id) }, el('b', {}, p.nome), el('small', {}, p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo')))),
+    el('td', { 'data-rotulo': 'Cores em estoque' }, el('span', { class: 'item' }, el('span', { class: 'amostras' }, p.cores.slice(0, 6).map((c) => el('i', { class: `amostra${c.vendido ? ' fora' : ''}`, style: { '--c': c.hex }, title: `${c.nome}${c.vendido ? ', esgotada' : ''}` }))), el('span', { class: 'fig mudo' }, `${livres} de ${p.cores.length}`))),
+    el('td', { class: 'num', 'data-rotulo': 'Pix a partir de' }, preco ? el('span', { class: `preco-celula${promo ? ' oferta' : ''}` }, promo && el('s', {}, R.brl(preco.pix)), el('b', {}, R.brl(promo ? promo.preco_pix : preco.pix))) : el('span', { class: 'mudo' }, 'sem preço')),
+    el('td', { 'data-rotulo': 'Situação' }, promo ? situ(['oferta', 'Em oferta'], { style: { '--promo': promo.cor_destaque } }) : situ(situacaoDoProduto(p))),
+    el('td', { 'data-rotulo': 'No site' }, chave(null, null, p.visivel, (v) => comDesfazer(() => banco.from('produtos').update({ visivel: v }).eq('id', p.id), v ? `${p.nome} voltou para o site.` : `${p.nome} saiu do site.`))),
+    el('td', { class: 'acoes' }, el('button', { class: 'btn mini', onclick: () => abrirProduto(p.id) }, 'Editar')));
+}
+
+function barraDeLote(tela) {
+  const n = estado.selecionados.size;
+  const limpar = el('button', { class: 'btn leve mini', onclick: () => { estado.selecionados.clear(); desenhar({ manterRolagem: true }); } }, 'Limpar');
+  if (tela === 'produtos') {
+    const ids = [...estado.selecionados];
+    const mudar = (visivel) => comDesfazer(async () => {
+      const r = await banco.from('produtos').update({ visivel }).in('id', ids);
+      estado.selecionados.clear();
+      return r;
+    }, visivel ? `${plural(ids.length, 'modelo voltou', 'modelos voltaram')} para o site.` : `${plural(ids.length, 'modelo saiu', 'modelos saíram')} do site.`);
+    return mostrarBarra(el('span', {}, plural(n, 'modelo selecionado', 'modelos selecionados')),
+      el('button', { class: 'btn mini', onclick: () => mudar(true) }, 'Mostrar no site'),
+      el('button', { class: 'btn mini', onclick: () => mudar(false) }, 'Esconder do site'), limpar);
+  }
+  const ids = [...estado.selecionados].map(Number);
+  const mudar = (vendido) => comDesfazer(async () => {
+    const r = await banco.from('cores').update({ vendido }).in('id', ids);
+    estado.selecionados.clear();
+    return r;
+  }, vendido ? `${plural(ids.length, 'cor marcada', 'cores marcadas')} como esgotada.` : `${plural(ids.length, 'cor voltou', 'cores voltaram')} ao estoque.`);
+  return mostrarBarra(el('span', {}, plural(n, 'cor selecionada', 'cores selecionadas')),
+    el('button', { class: 'btn mini', onclick: () => mudar(true) }, 'Marcar esgotado'),
+    el('button', { class: 'btn mini', onclick: () => mudar(false) }, 'Voltar ao estoque'), limpar);
+}
+
+/* ================= estoque (o livro) ================= */
+
+function alternarEstoque(c, rotuloItem) {
+  const g = el('div', { class: 'estoque-alternar', role: 'group', 'aria-label': `Estoque de ${rotuloItem}` });
+  const marcar = async (vendido) => {
+    if (c.vendido === vendido) return;
+    g.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+    await comDesfazer(() => banco.from('cores').update({ vendido }).eq('id', c.id), vendido ? `${rotuloItem} marcado como esgotado. Saiu do site.` : `${rotuloItem} voltou ao estoque.`);
+  };
+  g.append(
+    el('button', { class: 'dentro', 'aria-pressed': String(!c.vendido), onclick: () => marcar(false) }, 'Em estoque'),
+    el('button', { class: 'fora', 'aria-pressed': String(c.vendido), onclick: () => marcar(true) }, 'Esgotado'));
+  return g;
+}
+
+function telaEstoque() {
+  const { params } = rotaAtual();
+  const f = params.get('f') ?? 'todos';
+  const c = params.get('c') ?? 'todos';
+  const busca = params.get('q') ?? '';
+  const termo = busca.trim().toLowerCase();
+  const todasCores = estado.produtos.filter((p) => c === 'todos' || p.condicao === c).flatMap((p) => p.cores.map((cor) => ({ p, cor })));
+  const conta = (fn) => todasCores.filter(fn).length;
+  const grupos = estado.produtos
+    .filter((p) => (c === 'todos' || p.condicao === c) && `${p.nome} ${p.cores.map((x) => x.nome).join(' ')}`.toLowerCase().includes(termo))
+    .map((p) => ({ p, cores: p.cores.filter((cor) => (f === 'todos' || (f === 'fora' ? cor.vendido : !cor.vendido)) && (!termo || p.nome.toLowerCase().includes(termo) || cor.nome.toLowerCase().includes(termo))) }))
+    .filter((g) => g.cores.length);
+
+  const linhas = [];
+  for (const { p, cores } of grupos) {
+    const livres = disponiveis(p).length;
+    const todosMarcados = cores.every((x) => estado.selecionados.has(String(x.id)));
+    linhas.push(el('tr', { class: 'grupo' },
+      el('td', { class: 'check' }, el('input', { type: 'checkbox', 'aria-label': `Selecionar cores do ${p.nome}`, checked: todosMarcados, onchange: (e) => { cores.forEach((x) => (e.target.checked ? estado.selecionados.add(String(x.id)) : estado.selecionados.delete(String(x.id)))); desenhar({ manterRolagem: true }); } })),
+      el('td', { class: 'principal', colspan: 3 }, el('div', { class: 'item' }, fotoMini(capaDe(p)), el('button', { class: 'ligar', onclick: () => abrirProduto(p.id, 'estoque') }, el('b', {}, p.nome), el('small', {}, `${p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo'}, ${livres} de ${p.cores.length} disponíveis`)))),
+      el('td', { class: 'acoes' },
+        livres ? el('button', { class: 'btn mini leve', onclick: async () => {
+          if (!(await confirmar(`Esgotar o ${p.nome} inteiro?`, 'Todas as cores saem do site agora. Dá para desfazer em seguida.', 'Esgotar tudo', true))) return;
+          comDesfazer(() => banco.from('cores').update({ vendido: true }).eq('produto_id', p.id), `${p.nome} esgotado. Saiu do site.`);
+        } }, 'Esgotar tudo')
+          : el('button', { class: 'btn mini', onclick: () => comDesfazer(() => banco.from('cores').update({ vendido: false }).eq('produto_id', p.id), `${p.nome} voltou ao estoque.`) }, 'Repor tudo'))));
+    for (const cor of cores) {
+      const marcado = estado.selecionados.has(String(cor.id));
+      const rotuloItem = `${p.nome} ${cor.nome}`;
+      linhas.push(el('tr', { class: marcado ? 'selecionada' : '' },
+        el('td', { class: 'check' }, el('input', { type: 'checkbox', 'aria-label': `Selecionar ${rotuloItem}`, checked: marcado, onchange: (e) => { e.target.checked ? estado.selecionados.add(String(cor.id)) : estado.selecionados.delete(String(cor.id)); desenhar({ manterRolagem: true }); } })),
+        el('td', { class: 'principal' }, el('span', { class: 'item' }, el('i', { class: `amostra${cor.vendido ? ' fora' : ''}`, style: { '--c': cor.hex } }), el('span', {}, cor.nome))),
+        el('td', { 'data-rotulo': 'Bateria' }, cor.bateria ? el('span', { class: 'bateria-celula' }, el('i', { style: { '--b': `${cor.bateria}%`, '--cor-b': corDaBateria(cor.bateria) } }), `${cor.bateria}%`) : el('span', { class: 'mudo' }, p.condicao === 'lacrado' ? 'nova' : '')),
+        el('td', { 'data-rotulo': 'Fotos' }, cor.fotos.length ? el('span', { class: 'mudo' }, plural(cor.fotos.length, 'foto', 'fotos')) : situ(['alerta', 'Sem foto'])),
+        el('td', { class: 'acoes' }, alternarEstoque(cor, rotuloItem))));
+    }
+  }
+
+  return el('div', { class: 'pagina' },
+    el('header', { class: 'cabeca' },
+      el('div', {}, el('h1', {}, 'Estoque'), el('p', {}, 'Marque o que acabou. O site tira na hora e volta quando você repõe.'))),
+    el('div', { class: 'ferramentas' },
+      procurar(busca, (v) => { trocarParametro('q', v); desenhar({ manterRolagem: true }); }, 'Buscar modelo ou cor'),
+      sulco([['todos', 'Todas', conta(() => true)], ['dentro', 'Em estoque', conta((x) => !x.cor.vendido)], ['fora', 'Esgotadas', conta((x) => x.cor.vendido)]], f, (v) => { trocarParametro('f', v); desenhar({ manterRolagem: true }); }, 'Situação'),
+      sulco([['todos', 'Lacrados e seminovos'], ['lacrado', 'Lacrados'], ['seminovo', 'Seminovos']], c, (v) => { trocarParametro('c', v); desenhar({ manterRolagem: true }); }, 'Condição')),
+    el('div', { class: 'folha tabela-caixa' }, el('table', { class: 'tabela' },
+      el('thead', {}, el('tr', {}, el('th', { class: 'check' }), el('th', {}, 'Cor'), el('th', {}, 'Bateria'), el('th', {}, 'Fotos'), el('th', { class: 'num' }, 'Estoque'))),
+      el('tbody', {}, !estado.carregado ? linhasCarregando(5) : linhas.length ? linhas
+        : el('tr', {}, el('td', { colspan: 5 }, el('div', { class: 'vazio-tabela' }, el('b', {}, 'Nada por aqui'), f === 'fora' ? 'Nenhuma cor esgotada.' : 'Nenhuma cor com esses filtros.')))))));
+}
+
+/* ================= preços ================= */
+
+// 10999 vira 10.999 ao sair do campo; centavos ficam como foram digitados.
+const formatar = (t) => { const n = R.lerPreco(t); return Number.isInteger(n) && n > 0 ? n.toLocaleString('pt-BR') : t; };
+
+function telaPrecos() {
+  const { params } = rotaAtual();
+  const c = params.get('c') ?? 'todos';
+  const busca = params.get('q') ?? '';
+  const termo = busca.trim().toLowerCase();
+  const lista = estado.produtos.filter((p) => (c === 'todos' || p.condicao === c) && p.nome.toLowerCase().includes(termo));
+  const linhas = [];
+  for (const p of lista) {
+    const promo = promoDe(p.id);
+    linhas.push(el('tr', { class: 'grupo' },
+      el('td', { class: 'principal', colspan: 5 }, el('div', { class: 'item' }, fotoMini(capaDe(p)),
+        el('button', { class: 'ligar', onclick: () => abrirProduto(p.id, 'precos') }, el('b', {}, p.nome), el('small', {}, p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo')),
+        promo && situ(['oferta', `Em oferta no ${R.nomeGb(promo.armazenamento_gb)}`], { style: { '--promo': promo.cor_destaque } })))));
+    if (!p.precos.length) linhas.push(el('tr', {}, el('td', { colspan: 5 }, el('span', { class: 'mudo' }, 'Sem preço cadastrado. '), el('button', { class: 'ligacao', onclick: () => abrirProduto(p.id, 'precos') }, 'Adicionar armazenamento'))));
+    for (const x of p.precos) linhas.push(linhaDePreco(p, x));
+  }
+  return el('div', { class: 'pagina' },
+    el('header', { class: 'cabeca' }, el('div', {}, el('h1', {}, 'Preços'), el('p', {}, 'Edite direto na tabela. O site só muda quando você salva.'))),
+    el('div', { class: 'ferramentas' },
+      procurar(busca, (v) => { trocarParametro('q', v); desenhar({ manterRolagem: true }); }),
+      sulco([['todos', 'Lacrados e seminovos'], ['lacrado', 'Lacrados'], ['seminovo', 'Seminovos']], c, (v) => { trocarParametro('c', v); desenhar({ manterRolagem: true }); }, 'Condição')),
+    el('div', { class: 'folha tabela-caixa' }, el('table', { class: 'tabela' },
+      el('thead', {}, el('tr', {}, el('th', {}, 'Armazenamento'), el('th', {}, 'Pix'), el('th', {}, 'Cartão (total)'), el('th', { class: 'num' }, 'Parcela em 12x'), el('th', { class: 'num' }, 'Variação'))),
+      el('tbody', {}, !estado.carregado ? linhasCarregando(5) : linhas.length ? linhas : el('tr', {}, el('td', { colspan: 5 }, el('div', { class: 'vazio-tabela' }, el('b', {}, 'Nenhum modelo encontrado'), 'Mude a busca ou o filtro.')))))));
+}
+
+function linhaDePreco(p, x) {
+  const k = `${p.id}|${x.armazenamento_gb}`;
+  const orig = { pix: Number(x.pix), cartao: Number(x.cartao) };
+  const r = estado.rascunhoPrecos.get(k) ?? { pix: String(orig.pix), cartao: String(orig.cartao) };
+  const variacao = el('span');
+  const parcela = el('span', { class: 'fig mudo' });
+  const inputs = {};
+  const atualizar = () => {
+    const pix = R.lerPreco(r.pix);
+    const cartao = R.lerPreco(r.cartao);
+    const mudou = pix !== orig.pix || cartao !== orig.cartao;
+    inputs.pix.classList.toggle('mudou', pix !== orig.pix);
+    inputs.cartao.classList.toggle('mudou', cartao !== orig.cartao);
+    if (mudou) estado.rascunhoPrecos.set(k, r); else estado.rascunhoPrecos.delete(k);
+    parcela.textContent = cartao > 0 ? (cartao / 12).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '';
+    if (pix > 0 && pix !== orig.pix) {
+      const pct = Math.round(((pix - orig.pix) / orig.pix) * 100);
+      variacao.textContent = `${pct > 0 ? '+' : ''}${pct}%`;
+      variacao.className = `var ${R.mudancaGrande(orig.pix, pix) ? 'grande' : pct < 0 ? 'desce' : 'sobe'}`;
+    } else { variacao.textContent = ''; variacao.className = ''; }
+    barraDePrecos();
+  };
+  const campo = (nome, rotulo) => {
+    inputs[nome] = el('input', { inputmode: 'decimal', value: formatar(r[nome]), 'aria-label': `${rotulo} do ${p.nome} ${R.nomeGb(x.armazenamento_gb)}`, oninput: (e) => { r[nome] = e.target.value; atualizar(); },
+      onblur: (e) => { const v = formatar(e.target.value); if (v !== e.target.value) { e.target.value = v; r[nome] = v; } },
+      onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); const todos = [...conteudo.querySelectorAll('.moeda input')]; todos[todos.indexOf(e.target) + 1]?.focus(); } } });
+    return el('span', { class: 'moeda' }, inputs[nome]);
+  };
+  const linha = el('tr', {},
+    el('td', { class: 'principal' }, el('span', { class: 'fig' }, R.nomeGb(x.armazenamento_gb))),
+    el('td', { 'data-rotulo': 'Pix' }, campo('pix', 'Pix')),
+    el('td', { 'data-rotulo': 'Cartão (total)' }, campo('cartao', 'Cartão')),
+    el('td', { class: 'num', 'data-rotulo': '12x de' }, parcela),
+    el('td', { class: 'num' }, variacao));
+  queueMicrotask(atualizar);
+  return linha;
+}
+
+function barraDePrecos() {
+  const n = estado.rascunhoPrecos.size;
+  if (!n) { if (rotaAtual().nome === 'precos') mostrarBarra(); return; }
+  mostrarBarra(el('span', {}, plural(n, 'preço alterado', 'preços alterados')),
+    el('button', { class: 'btn leve mini', onclick: () => { estado.rascunhoPrecos.clear(); desenhar({ manterRolagem: true }); } }, 'Descartar'),
+    el('button', { class: 'btn ouro mini', id: 'salvarPrecos', onclick: salvarPrecos }, 'Salvar no site'));
+}
+
+async function salvarPrecos() {
+  const itens = [...estado.rascunhoPrecos].map(([k, r]) => {
+    const [id, gb] = k.split('|');
+    const p = produto(id);
+    const x = p?.precos.find((y) => y.armazenamento_gb === Number(gb));
+    return { p, x, pix: R.lerPreco(r.pix), cartao: R.lerPreco(r.cartao) };
+  }).filter((i) => i.p && i.x);
+  const ruim = itens.find((i) => !(i.pix > 0) || !(i.cartao > 0));
+  if (ruim) { aviso(`Confira o preço do ${ruim.p.nome} ${R.nomeGb(ruim.x.armazenamento_gb)}.`, { tipo: 'erro' }); return; }
+  const grandes = itens.filter((i) => R.mudancaGrande(Number(i.x.pix), i.pix) || R.mudancaGrande(Number(i.x.cartao), i.cartao));
+  if (grandes.length && !(await confirmar('Mudança grande de preço', `Confira antes de publicar: ${grandes.map((i) => `${i.p.nome} ${R.nomeGb(i.x.armazenamento_gb)} de ${R.brl(i.x.pix)} para ${R.brl(i.pix)}`).join('; ')}.`, 'Publicar mesmo assim'))) return;
+  $('salvarPrecos')?.classList.add('carregando');
+  const ok = await comDesfazer(async () => {
+    for (const i of itens) {
+      const r = await banco.from('precos').update({ pix: i.pix, cartao: i.cartao }).match({ produto_id: i.p.id, armazenamento_gb: i.x.armazenamento_gb });
+      if (r.error) return r;
+    }
+    return true;
+  }, `${plural(itens.length, 'preço salvo', 'preços salvos')}. O site já mostra os valores novos.`);
+  if (ok) { estado.rascunhoPrecos.clear(); mostrarBarra(); }
+  else $('salvarPrecos')?.classList.remove('carregando');
+}
+
+/* ================= promoções ================= */
 
 function faixaPrevia({ titulo, texto, fim, cor_destaque: cor, produto_id: produtoId }) {
   return el('div', { class: 'faixa-previa', style: { '--promo': cor } },
-    el('b', {}, icone('i-raio'), titulo || 'Promoção relâmpago'),
-    texto && el('span', {}, texto),
-    fim && el('span', { class: 'tempo' }, 'termina em ', el('span', { 'data-fim': Date.parse(fim) }, R.restante(Date.parse(fim) - Date.now()))),
+    el('b', {}, titulo || 'Promoção relâmpago'), texto && el('span', {}, texto),
+    fim && el('span', {}, 'termina em ', el('span', { class: 'fig', 'data-fim': Date.parse(fim) }, R.restante(Date.parse(fim) - Date.now()))),
     produtoId && el('span', { class: 'ver' }, 'Ver oferta'));
 }
 
-function cartaoNoAr(pr) {
+function cartaoPromoNoAr(pr) {
   const p = produto(pr.produto_id);
   const original = p?.precos.find((x) => x.armazenamento_gb === pr.armazenamento_gb);
-  return el('article', { class: 'cartao no-ar' },
+  return el('article', { class: 'folha' },
     faixaPrevia(pr),
-    el('div', { class: 'no-ar-corpo' },
-      p && miniatura(capaDe(p)),
-      el('div', { class: 'texto' },
-        el('b', {}, p ? `${p.nome} ${R.nomeGb(pr.armazenamento_gb)}` : pr.titulo),
-        el('small', {}, original && pr.preco_pix ? `De ${R.brl(original.pix)} por ${R.brl(pr.preco_pix)} no Pix (−${R.desconto(original.pix, pr.preco_pix)}%)` : 'Aviso no topo do site')),
-      el('button', { class: 'botao perigo pequeno', onclick: () => encerrarPromocao(pr) }, 'Encerrar agora')));
+    el('div', { class: 'item', style: { padding: 'var(--space-sm) var(--space-md)' } },
+      p && fotoMini(capaDe(p)),
+      el('span', { style: { flex: '1' } }, el('b', {}, p ? `${p.nome} ${R.nomeGb(pr.armazenamento_gb)}` : pr.titulo),
+        el('small', {}, original && pr.preco_pix ? `De ${R.brl(original.pix)} por ${R.brl(pr.preco_pix)} no Pix, ${R.desconto(original.pix, pr.preco_pix)}% a menos` : 'Só o aviso no topo do site')),
+      el('button', { class: 'btn mini perigo', onclick: () => encerrarPromocao(pr) }, 'Encerrar agora')));
 }
 
-function cartaoSemPromo() {
-  return el('div', { class: 'cartao no-ar-vazio' },
-    el('span', { class: 'icone-grande' }, icone('i-raio')),
-    el('div', {}, el('b', {}, 'Nenhuma promoção no ar'), el('p', {}, 'Uma relâmpago coloca faixa, preço riscado e contagem regressiva no site.')),
-    el('button', { class: 'botao primario pequeno', onclick: abrirNovaPromocao }, icone('i-mais'), 'Criar'));
+async function encerrarPromocao(pr) {
+  if (!(await confirmar('Encerrar a promoção?', 'Ela sai do site agora e o preço volta ao normal.', 'Encerrar', true))) return;
+  await comDesfazer(() => banco.from('promocoes').update({ ativa: false }).eq('id', pr.id), 'Promoção encerrada. O site voltou ao preço normal.');
 }
 
-function listaDeAtencao() {
-  const itens = [];
-  for (const p of estado.produtos) {
-    const capa = capaDe(p);
-    if (!p.visivel) itens.push([p, capa, 'Escondido do site', 'Ligue "Aparece no site" para voltar.']);
-    else if (!p.precos.length) itens.push([p, capa, 'Sem preço', 'Só aparece no site depois de ter preço.']);
-    else if (!disponiveis(p).length) itens.push([p, capa, 'Esgotado', 'Saiu do site. Adicione uma unidade ou cor.']);
-    else if (p.condicao === 'seminovo' && disponiveis(p).length === 1) itens.push([p, capa, 'Última unidade', 'Quando vender, ele sai do site.']);
-  }
-  if (!itens.length) return el('div', { class: 'cartao tudo-certo' }, icone('i-check'), 'Tudo certo com o estoque.');
-  return el('div', { class: 'cartao' }, itens.slice(0, 6).map(([p, capa, titulo, dica]) =>
-    el('a', { class: 'atencao-item', href: `#/modelo/${encodeURIComponent(p.id)}` },
-      miniatura(capa), el('div', {}, el('b', {}, `${p.nome} · ${titulo}`), el('small', {}, dica)), icone('i-seta'))));
-}
-
-function barraDeFotos() {
-  const mb = (n) => (n / 1024 / 1024).toLocaleString('pt-BR', { maximumFractionDigits: n > 1024 * 1024 * 10 ? 0 : 1 });
-  const p = Math.min(100, (estado.espaco / LIMITE_DA_PASTA) * 100);
-  return el('div', { class: 'armazenamento' },
-    el('div', { class: 'armazenamento-texto' }, el('span', {}, 'Pasta de fotos'), el('span', {}, `${mb(estado.espaco)} MB de 700 MB`)),
-    el('div', { class: 'barra' }, el('i', { style: { '--p': `${Math.max(p, 0.8)}%` } })));
-}
-
-function ultimasAlteracoes() {
-  const entradas = estado.alteracoes.slice(0, 4).map((a) => R.entradaDoHistorico(a, produto));
-  if (!entradas.length) return el('div', { class: 'cartao vazio' }, icone('i-historico'), el('b', {}, 'Nada mudou ainda'), 'Cada preço, venda ou promoção aparece aqui.');
-  return el('div', { class: 'cartao recentes' }, entradas.map((e) => registro(e, false)));
-}
-
-/* ================= catálogo ================= */
-
-function telaCatalogo() {
-  const contagem = { todos: estado.produtos.length, lacrado: 0, seminovo: 0 };
-  for (const p of estado.produtos) contagem[p.condicao]++;
-  const busca = el('input', { type: 'search', placeholder: 'Buscar modelo', 'aria-label': 'Buscar modelo', value: estado.buscaCatalogo, oninput: (e) => { estado.buscaCatalogo = e.target.value; lista.replaceChildren(...itensDoCatalogo()); } });
-  const lista = el('div', { class: 'lista-modelos' }, itensDoCatalogo());
-  const segmento = el('div', { class: 'segmento', role: 'group', 'aria-label': 'Condição' },
-    [['todos', 'Todos'], ['lacrado', 'Lacrados'], ['seminovo', 'Seminovos']].map(([v, t]) =>
-      el('button', { 'aria-pressed': String(estado.filtroCatalogo === v), onclick: (e) => {
-        estado.filtroCatalogo = v;
-        segmento.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
-        lista.replaceChildren(...itensDoCatalogo());
-      } }, t, el('span', { class: 'n' }, String(contagem[v])))));
+function telaPromocoes() {
+  const agora = Date.now();
+  const ordem = { 'no ar': 0, agendada: 1, encerrada: 2 };
+  const todas = [...estado.promocoes].sort((a, b) => ordem[R.estadoDaPromocao(a, agora)] - ordem[R.estadoDaPromocao(b, agora)]);
+  const noAr = todas.filter((x) => R.estadoDaPromocao(x, agora) === 'no ar');
+  const quando = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const situacoes = { 'no ar': ['ok', 'No ar'], agendada: ['alerta', 'Agendada'], encerrada: ['neutra', 'Encerrada'] };
   return el('div', { class: 'pagina' },
     el('header', { class: 'cabeca' },
-      el('div', {}, el('h1', {}, 'Catálogo'), el('p', {}, `${estado.produtos.length} modelos · ${estado.produtos.filter(noSite).length} aparecendo no site`)),
-      el('div', { class: 'cabeca-acoes' }, el('button', { class: 'botao primario', onclick: abrirNovoModelo }, icone('i-mais'), 'Novo modelo'))),
-    el('div', { class: 'ferramentas' }, el('label', { class: 'busca' }, icone('i-busca'), busca, el('kbd', {}, '/')), segmento),
-    lista);
+      el('div', {}, el('h1', {}, 'Promoções'), el('p', {}, 'A promoção aparece no topo do site com contagem regressiva e sai sozinha no fim do prazo.')),
+      el('div', { class: 'cabeca-acoes' }, el('button', { class: 'btn tinta', onclick: abrirNovaPromocao }, icone('i-raio'), 'Nova promoção'))),
+    noAr.length > 0 && el('section', { class: 'secao' }, el('h2', {}, 'No ar agora'), noAr.map(cartaoPromoNoAr)),
+    el('section', { class: 'secao' }, el('h2', {}, 'Todas'),
+      el('div', { class: 'folha tabela-caixa' }, el('table', { class: 'tabela' },
+        el('thead', {}, el('tr', {}, el('th', {}, 'Produto'), el('th', {}, 'Preço'), el('th', {}, 'Começa'), el('th', {}, 'Termina'), el('th', {}, 'Situação'), el('th', {}))),
+        el('tbody', {}, !estado.carregado ? linhasCarregando(6, 3) : todas.length ? todas.map((pr) => {
+          const st = R.estadoDaPromocao(pr, agora);
+          const p = produto(pr.produto_id);
+          const original = p?.precos.find((x) => x.armazenamento_gb === pr.armazenamento_gb);
+          return el('tr', {},
+            el('td', { class: 'principal' }, el('div', { class: 'item' }, el('i', { class: 'amostra', style: { '--c': pr.cor_destaque } }), el('span', {}, el('b', {}, p ? `${p.nome} ${R.nomeGb(pr.armazenamento_gb)}` : pr.titulo), el('small', {}, pr.texto)))),
+            el('td', { 'data-rotulo': 'Preço' }, original && pr.preco_pix ? el('span', { class: 'preco-celula oferta' }, el('s', {}, R.brl(original.pix)), el('b', {}, R.brl(pr.preco_pix))) : el('span', { class: 'mudo' }, 'só aviso')),
+            el('td', { 'data-rotulo': 'Começa' }, el('span', { class: 'fig' }, quando(pr.inicio))),
+            el('td', { 'data-rotulo': 'Termina' }, st === 'no ar' ? el('span', { class: 'fig', 'data-fim': Date.parse(pr.fim) }, R.restante(Date.parse(pr.fim) - agora)) : el('span', { class: 'fig mudo' }, pr.ativa || st === 'agendada' ? quando(pr.fim) : 'encerrada antes')),
+            el('td', { 'data-rotulo': 'Situação' }, situ(situacoes[st])),
+            el('td', { class: 'acoes' }, st !== 'encerrada' && el('button', { class: 'btn mini perigo', onclick: () => encerrarPromocao(pr) }, st === 'agendada' ? 'Cancelar' : 'Encerrar')));
+        }) : el('tr', {}, el('td', { colspan: 6 }, el('div', { class: 'vazio-tabela' }, el('b', {}, 'Nenhuma promoção ainda'), 'Crie a primeira em "Nova promoção".'))))))));
 }
 
-function itensDoCatalogo() {
-  if (!estado.carregado) return Array.from({ length: 6 }, () => el('div', { class: 'modelo' }, el('div', { class: 'modelo-foto esqueleto' }), el('div', { class: 'modelo-info' }, el('div', { class: 'esqueleto', style: { height: '16px', width: '60%' } }), el('div', { class: 'esqueleto', style: { height: '12px', width: '40%' } })), el('div', { class: 'esqueleto', style: { height: '20px', width: '70px' } })));
-  const termo = estado.buscaCatalogo.trim().toLowerCase();
-  const lista = estado.produtos.filter((p) => (estado.filtroCatalogo === 'todos' || p.condicao === estado.filtroCatalogo) && p.nome.toLowerCase().includes(termo));
-  if (!lista.length) return [el('div', { class: 'vazio' }, icone('i-busca'), el('b', {}, 'Nenhum modelo encontrado'), termo ? `Nada com "${estado.buscaCatalogo}".` : 'Crie o primeiro modelo.')];
-  return lista.map((p) => {
-    const promo = promoDe(p.id);
-    const livres = disponiveis(p).length;
-    const preco = promo ? p.precos.find((x) => x.armazenamento_gb === promo.armazenamento_gb) : p.precos[0];
-    return el('a', { class: `modelo${noSite(p) ? '' : ' apagado'}`, href: `#/modelo/${encodeURIComponent(p.id)}` },
-      el('span', { class: 'modelo-foto' }, capaDe(p) ? el('img', { src: fotoParaTela(capaDe(p)), alt: '', loading: 'lazy', decoding: 'async' }) : icone('i-catalogo')),
-      el('span', { class: 'modelo-info' },
-        el('b', {}, p.nome),
-        el('span', { class: 'modelo-linha' },
-          el('span', { class: `selo ${p.condicao}` }, p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo'),
-          promo && el('span', { class: 'selo oferta', style: { '--promo': promo.cor_destaque } }, icone('i-raio'), 'Oferta'),
-          p.lancamento && el('span', { class: 'selo' }, 'Lançamento'),
-          !p.visivel ? el('span', { class: 'selo erro' }, 'Escondido') : !noSite(p) && el('span', { class: 'selo alerta' }, livres ? 'Sem preço' : 'Esgotado')),
-        el('span', { class: 'modelo-linha' }, amostras(p), `${livres} ${p.condicao === 'seminovo' ? (livres === 1 ? 'unidade' : 'unidades') : (livres === 1 ? 'cor' : 'cores')}`)),
-      el('span', { class: `etiqueta-preco${promo ? ' oferta' : ''}` },
-        preco ? [el('small', {}, promo ? `oferta ${R.nomeGb(promo.armazenamento_gb)}` : 'a partir de'), promo && el('s', {}, R.brl(preco.pix)), el('b', {}, R.brl(promo ? promo.preco_pix : preco.pix))] : el('small', {}, 'sem preço')));
-  });
+/* ================= histórico ================= */
+
+const ICONE_DO_TIPO = { preco: 'i-etiqueta', estoque: 'i-caixa', promocao: 'i-raio', modelo: 'i-lapis' };
+
+function registro(e, comBotao = true) {
+  return el('div', { class: `registro${e.desfeita ? ' desfeita' : ''}` },
+    el('span', { class: 'hora' }, e.quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })),
+    el('div', { class: 'registro-corpo' },
+      el('div', { class: 'registro-titulo' }, el('b', {}, e.acao), ` ${e.alvo}`),
+      e.mudancas.length > 0 && el('div', { class: 'mudancas' }, e.mudancas.map((m) => el('span', { class: 'mudanca' }, el('em', {}, m.rotulo),
+        m.cor ? [el('i', { style: { '--c': m.de } }), icone('i-flecha'), el('i', { style: { '--c': m.para } })]
+          : [m.de && el('s', {}, m.de), m.de && m.para && icone('i-flecha'), m.para && el('b', {}, m.para)]))),
+      el('span', { class: `origem${e.origem === 'voz' ? ' voz' : ''}` }, e.origem === 'voz' ? 'Pelo assistente de voz' : 'Pelo painel')),
+    !comBotao ? el('span') : e.desfeita ? el('span', { class: 'desfeito' }, 'Desfeito')
+      : el('button', { class: 'btn mini leve', onclick: async (ev) => { const b = ev.currentTarget; b.classList.add('carregando'); if (!(await desfazer([e.id]))) b.classList.remove('carregando'); } }, icone('i-desfazer'), 'Desfazer'));
 }
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.querySelector('dialog[open]')) {
-    const busca = conteudo.querySelector('.busca input');
-    if (busca) { e.preventDefault(); busca.focus(); }
+function telaHistorico() {
+  const { params } = rotaAtual();
+  const f = params.get('f') ?? 'todos';
+  const busca = params.get('q') ?? '';
+  const todas = estado.alteracoes.map((a) => R.entradaDoHistorico(a, produto));
+  const filtradas = R.filtrarHistorico(todas, f, busca);
+  const conteudoLista = !estado.carregado ? el('div', { class: 'folha estado' }, 'Carregando…')
+    : !filtradas.length ? el('div', { class: 'folha estado' }, el('b', {}, todas.length ? 'Nada com esse filtro' : 'Nenhuma alteração ainda'), todas.length ? 'Mude o filtro ou a busca.' : 'Cada mudança de preço, estoque ou promoção aparece aqui, com a opção de desfazer.')
+      : R.agruparHistorico(filtradas).map((dia) => el('section', {},
+        el('h2', { class: 'dia-rotulo' }, dia.rotulo),
+        el('div', { class: 'folha' }, dia.lotes.flatMap((lote) => {
+          const pendentes = lote.itens.filter((e) => !e.desfeita);
+          const cabeca = lote.itens.length > 1 && pendentes.length > 1 && el('div', { class: 'registro', style: { background: 'var(--color-paper)' } },
+            el('span'), el('span', { class: 'registro-titulo' }, el('b', {}, lote.alvoBase), ` ${plural(lote.itens.length, 'alteração seguida', 'alterações seguidas')}`),
+            el('button', { class: 'btn mini', onclick: async (ev) => { ev.currentTarget.classList.add('carregando'); await desfazer(pendentes.map((e) => e.id)); } }, icone('i-desfazer'), `Desfazer as ${pendentes.length}`));
+          return [cabeca, ...lote.itens.map((e) => registro(e))];
+        }))));
+  return el('div', { class: 'pagina' },
+    el('header', { class: 'cabeca' }, el('div', {}, el('h1', {}, 'Histórico'), el('p', {}, 'Cada mudança feita pelo painel ou pelo assistente, com a opção de desfazer.'))),
+    el('div', { class: 'ferramentas' },
+      procurar(busca, (v) => { trocarParametro('q', v); desenhar({ manterRolagem: true }); }, 'Buscar modelo ou ação'),
+      sulco(R.FILTROS_DO_HISTORICO.map(([v, nome]) => [v, nome, R.filtrarHistorico(todas, v).length]), f, (v) => { trocarParametro('f', v); desenhar({ manterRolagem: true }); }, 'Tipo')),
+    conteudoLista,
+    estado.alteracoes.length >= estado.limiteHistorico && el('button', { class: 'btn', style: { 'justify-self': 'center' }, onclick: async (ev) => { ev.currentTarget.classList.add('carregando'); estado.limiteHistorico += 150; await carregar(); } }, 'Mostrar mais antigas'));
+}
+
+/* ================= gaveta do produto ================= */
+
+function abrirGaveta(conteudoGaveta, aoFechar) {
+  const d = $('gaveta');
+  d.replaceChildren(...conteudoGaveta);
+  if (!d.open) d.showModal();
+  d.onclose = aoFechar ?? null;
+}
+$('gaveta').addEventListener('cancel', async (e) => {
+  if (gaveta?.tipo === 'produto' && contarMudancasGaveta() > 0) {
+    e.preventDefault();
+    if (await confirmar('Fechar sem salvar?', 'As mudanças desta ficha ainda não foram para o site.', 'Fechar sem salvar', true)) { gaveta = null; $('gaveta').close(); }
   }
 });
-
-/* ================= editor do modelo ================= */
+async function fecharGaveta() {
+  if (gaveta?.tipo === 'produto' && contarMudancasGaveta() > 0 && !(await confirmar('Fechar sem salvar?', 'As mudanças desta ficha ainda não foram para o site.', 'Fechar sem salvar', true))) return;
+  gaveta = null;
+  $('gaveta').close();
+}
 
 function novoRascunho(p) {
   return {
-    id: p.id,
     precos: p.precos.map((x) => ({ gb: x.armazenamento_gb, pix: String(Number(x.pix)), cartao: String(Number(x.cartao)), origPix: Number(x.pix), origCartao: Number(x.cartao), nova: false })),
     removidos: new Set(),
     unidades: Object.fromEntries(p.cores.map((c) => [c.id, { nome: c.nome, hex: c.hex, bateria: c.bateria == null ? '' : String(c.bateria) }])),
@@ -492,228 +813,187 @@ function novoRascunho(p) {
   };
 }
 
-function contarMudancas() {
-  if (!editor) return 0;
-  const p = produto(editor.id);
-  if (!p) return 0;
-  let n = editor.removidos.size;
-  for (const x of editor.precos) if (x.nova || R.lerPreco(x.pix) !== x.origPix || R.lerPreco(x.cartao) !== x.origCartao) n++;
+function contarMudancasGaveta() {
+  if (gaveta?.tipo !== 'produto') return 0;
+  const p = produto(gaveta.id);
+  const r = gaveta.rascunho;
+  if (!p || !r) return 0;
+  let n = r.removidos.size;
+  for (const x of r.precos) if (x.nova || R.lerPreco(x.pix) !== x.origPix || R.lerPreco(x.cartao) !== x.origCartao) n++;
   for (const c of p.cores) {
-    const u = editor.unidades[c.id];
+    const u = r.unidades[c.id];
     if (u && (u.nome !== c.nome || u.hex.toLowerCase() !== c.hex.toLowerCase() || (p.condicao === 'seminovo' && Number(u.bateria) !== c.bateria))) n++;
   }
-  const d = editor.detalhes;
+  const d = r.detalhes;
   if (d.nome !== p.nome || d.linha !== p.linha || d.tamanho !== p.tamanho || d.descricao !== p.descricao || d.ficha !== R.textoDaFicha(p.ficha)) n++;
   return n;
 }
 
-function atualizarBarraSalvar() {
-  const n = contarMudancas();
-  $('barraSalvar').hidden = n === 0;
-  $('barraSalvarTexto').textContent = n === 1 ? '1 alteração não salva' : `${n} alterações não salvas`;
-}
-
-$('descartar').addEventListener('click', () => { editor = null; desenhar(); });
-$('salvarTudo').addEventListener('click', salvarModelo);
-window.addEventListener('beforeunload', (e) => { if (editor && contarMudancas() > 0) e.preventDefault(); });
-
-function telaModelo(id) {
+function abrirProduto(id, aba = 'precos') {
   const p = produto(id);
-  if (!estado.carregado) return el('div', { class: 'pagina' }, el('div', { class: 'esqueleto', style: { height: '280px', 'border-radius': '26px' } }));
-  if (!p) return el('div', { class: 'pagina' }, el('div', { class: 'vazio' }, icone('i-catalogo'), el('b', {}, 'Modelo não encontrado'), el('a', { class: 'botao secundario', href: '#/catalogo' }, 'Voltar ao catálogo')));
-  // Sem nada pendente, o rascunho nasce de novo do banco (pode ter mudado em outro aparelho).
-  if (!editor || editor.id !== p.id || contarMudancas() === 0) editor = novoRascunho(p);
-  document.title = `${p.nome} · Balcão`;
+  if (!p) return;
+  gaveta = { tipo: 'produto', id, aba, rascunho: novoRascunho(p) };
+  desenharGaveta();
+}
+
+function desenharGaveta() {
+  const p = produto(gaveta.id);
+  if (!p) { $('gaveta').close(); return; }
+  if (contarMudancasGaveta() === 0) gaveta.rascunho = novoRascunho(p);
   const promo = promoDe(p.id);
-  const pagina = el('div', { class: 'pagina', oninput: atualizarBarraSalvar },
-    el('a', { class: 'voltar', href: '#/catalogo' }, icone('i-voltar'), 'Catálogo'),
-    el('section', { class: 'ficha-topo' },
-      el('div', { class: 'vitrine-foto' }, capaDe(p) ? el('img', { src: fotoParaTela(capaDe(p), false), alt: p.nome, decoding: 'async' }) : icone('i-camera')),
-      el('div', { class: 'ficha-titulo' },
-        el('div', { class: 'selos' },
-          el('span', { class: `selo ${p.condicao}` }, p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo'),
-          promo && el('span', { class: 'selo oferta', style: { '--promo': promo.cor_destaque } }, icone('i-raio'), 'Oferta no ar'),
-          noSite(p) ? el('span', { class: 'selo seminovo' }, 'No site') : el('span', { class: 'selo alerta' }, 'Fora do site')),
-        el('h1', {}, p.nome),
-        el('p', {}, p.descricao)),
-      el('div', { class: 'cartao chaves' },
-          chave('Aparece no site', 'Desligado, some do site e do chat.', p.visivel, (v) => comDesfazer(() => banco.from('produtos').update({ visivel: v }).eq('id', p.id), v ? 'Voltou para o site.' : 'Escondido do site.')),
-          p.condicao === 'lacrado' && chave('Selo de lançamento', 'Mostra "Novo" no card do site.', p.lancamento, (v) => comDesfazer(() => banco.from('produtos').update({ lancamento: v }).eq('id', p.id), v ? 'Selo de lançamento ligado.' : 'Selo desligado.')))),
-    blocoPrecos(p),
-    blocoUnidades(p),
-    blocoDetalhes(p));
-  queueMicrotask(atualizarBarraSalvar);
-  return pagina;
+  const abas = [['precos', 'Preços'], ['estoque', 'Cores, estoque e fotos'], ['detalhes', 'Detalhes']];
+  const status = el('span', {});
+  const salvar = el('button', { class: 'btn tinta', onclick: salvarProduto }, 'Salvar no site');
+  const atualizarPe = () => {
+    const n = contarMudancasGaveta();
+    status.textContent = n ? plural(n, 'alteração não salva', 'alterações não salvas') : 'Tudo salvo';
+    status.className = n ? 'pendente' : '';
+    salvar.disabled = n === 0;
+  };
+  const corpo = el('div', { class: 'gaveta-corpo', oninput: atualizarPe, onchange: atualizarPe },
+    gaveta.aba === 'precos' ? abaPrecos(p, atualizarPe) : gaveta.aba === 'estoque' ? abaEstoque(p) : abaDetalhes(p));
+  abrirGaveta([
+    el('header', { class: 'gaveta-topo' }, fotoMini(capaDe(p), p.nome),
+      el('div', {}, el('h2', { id: 'gavetaTitulo' }, p.nome),
+        el('p', {}, el('span', { class: 'cond' }, p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo'), promo ? situ(['oferta', 'Em oferta'], { style: { '--promo': promo.cor_destaque } }) : situ(situacaoDoProduto(p)))),
+      el('button', { class: 'icone-btn', 'aria-label': 'Fechar', onclick: fecharGaveta }, icone('i-fechar'))),
+    el('div', { class: 'gaveta-abas', role: 'tablist' }, abas.map(([v, nome]) => el('button', { role: 'tab', 'aria-selected': String(gaveta.aba === v), onclick: () => { gaveta.aba = v; desenharGaveta(); } }, nome))),
+    corpo,
+    el('footer', { class: 'gaveta-pe' }, status,
+      el('button', { class: 'btn leve', onclick: () => { gaveta.rascunho = novoRascunho(p); desenharGaveta(); } }, 'Descartar'), salvar)]);
+  atualizarPe();
 }
 
-function chave(rotulo, ajuda, ligada, aoMudar) {
-  const input = el('input', { type: 'checkbox', role: 'switch', checked: ligada });
-  input.addEventListener('change', async () => {
-    input.disabled = true;
-    const ok = await aoMudar(input.checked);
-    input.disabled = false;
-    if (!ok) input.checked = !input.checked;
-  });
-  return el('label', { class: 'chave' }, el('span', {}, el('b', {}, rotulo), ajuda && el('small', {}, ajuda)), input);
-}
-
-function blocoPrecos(p) {
-  const linhas = el('div', { class: 'precos' });
-  const desenharLinhas = () => linhas.replaceChildren(...editor.precos.map(linhaDePreco));
-  function linhaDePreco(x) {
-    const variacao = el('span', { class: 'variacao' });
-    const parcela = el('span', { class: 'parcela' });
-    const linha = el('div', { class: 'preco-linha' });
-    const atualizar = () => {
-      const pix = R.lerPreco(x.pix);
-      const cartao = R.lerPreco(x.cartao);
-      const mudou = x.nova || pix !== x.origPix || cartao !== x.origCartao;
-      linha.classList.toggle('mudou', mudou);
+function abaPrecos(p, aoMudar) {
+  const r = gaveta.rascunho;
+  const linhas = el('div', { class: 'lista-precos' });
+  const redesenhar = () => { linhas.replaceChildren(...r.precos.map(linha)); adicionar(); aoMudar(); };
+  function linha(x) {
+    const parcela = el('small', {});
+    const variacao = el('span');
+    const att = () => {
+      const pix = R.lerPreco(x.pix); const cartao = R.lerPreco(x.cartao);
+      parcela.textContent = cartao > 0 ? `12x de ${(cartao / 12).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : '';
       if (!x.nova && pix > 0 && pix !== x.origPix) {
         const pct = Math.round(((pix - x.origPix) / x.origPix) * 100);
         variacao.textContent = `${pct > 0 ? '+' : ''}${pct}%`;
-        variacao.className = `variacao ${R.mudancaGrande(x.origPix, pix) ? 'grande' : pct < 0 ? 'desce' : 'sobe'}`;
-      } else { variacao.textContent = ''; variacao.className = 'variacao'; }
-      parcela.textContent = cartao > 0 ? `12x de ${(cartao / 12).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}` : '';
+        variacao.className = `var ${R.mudancaGrande(x.origPix, pix) ? 'grande' : pct < 0 ? 'desce' : 'sobe'}`;
+      } else { variacao.textContent = ''; variacao.className = ''; }
     };
-    const campo = (rotulo, chaveX, extra) => {
-      const input = el('input', { inputmode: 'decimal', value: x[chaveX], 'aria-label': `${rotulo} ${R.nomeGb(x.gb)}`, oninput: (e) => { x[chaveX] = e.target.value; atualizar(); } });
-      return el('label', { class: 'campo' }, el('span', {}, rotulo, extra), el('span', { class: 'campo-moeda' }, input), chaveX === 'cartao' ? parcela : el('span', { class: 'parcela' }, 'à vista'));
-    };
-    linha.append(
-      el('span', { class: 'preco-gb' }, R.nomeGb(x.gb)),
-      campo('Pix', 'pix', variacao),
-      campo('Cartão (total)', 'cartao'),
-      el('button', { class: 'remover', 'aria-label': `Remover ${R.nomeGb(x.gb)}`, title: 'Remover', onclick: () => {
-        editor.precos = editor.precos.filter((y) => y !== x);
-        if (!x.nova) editor.removidos.add(x.gb);
-        desenharLinhas(); desenharAdicionar(); atualizarBarraSalvar();
-      } }, icone('i-lixo')));
-    atualizar();
-    return linha;
+    const input = (k) => el('span', { class: 'moeda' }, el('input', { inputmode: 'decimal', value: x[k], class: !x.nova && R.lerPreco(x[k]) !== x[k === 'pix' ? 'origPix' : 'origCartao'] ? 'mudou' : '', oninput: (e) => { x[k] = e.target.value; e.target.classList.toggle('mudou', x.nova || R.lerPreco(x[k]) !== x[k === 'pix' ? 'origPix' : 'origCartao']); att(); } }));
+    att();
+    return el('div', { class: 'linha-preco' },
+      el('b', {}, R.nomeGb(x.gb)),
+      el('label', { class: 'campo' }, el('span', {}, 'Pix', variacao), input('pix'), el('small', {}, 'à vista')),
+      el('label', { class: 'campo' }, el('span', {}, 'Cartão (total)'), input('cartao'), parcela),
+      el('button', { class: 'icone-btn', 'aria-label': `Remover ${R.nomeGb(x.gb)}`, title: 'Remover', onclick: () => { r.precos = r.precos.filter((y) => y !== x); if (!x.nova) r.removidos.add(x.gb); redesenhar(); } }, icone('i-lixo')));
   }
-  const adicionar = el('div', { class: 'adicionar-linha' });
-  function desenharAdicionar() {
-    const livres = ARMAZENAMENTOS.filter((g) => !editor.precos.some((x) => x.gb === g));
-    if (!livres.length) { adicionar.replaceChildren(); return; }
-    const escolha = el('select', { 'aria-label': 'Armazenamento' }, livres.map((g) => el('option', { value: g }, R.nomeGb(g))));
-    adicionar.replaceChildren(escolha, el('button', { class: 'botao secundario pequeno', onclick: () => {
+  const areaAdd = el('div', { class: 'ferramentas' });
+  function adicionar() {
+    const livres = ARMAZENAMENTOS.filter((g) => !r.precos.some((x) => x.gb === g));
+    if (!livres.length) { areaAdd.replaceChildren(); return; }
+    const escolha = el('select', { 'aria-label': 'Armazenamento', style: { width: 'auto' } }, livres.map((g) => el('option', { value: g }, R.nomeGb(g))));
+    areaAdd.replaceChildren(escolha, el('button', { class: 'btn', onclick: () => {
       const g = Number(escolha.value);
-      editor.removidos.delete(g);
-      editor.precos.push({ gb: g, pix: '', cartao: '', origPix: NaN, origCartao: NaN, nova: true });
-      editor.precos.sort((a, b) => a.gb - b.gb);
-      desenharLinhas(); desenharAdicionar(); atualizarBarraSalvar();
-      linhas.querySelector('.preco-linha.mudou input')?.focus();
+      r.removidos.delete(g);
+      r.precos.push({ gb: g, pix: '', cartao: '', origPix: NaN, origCartao: NaN, nova: true });
+      r.precos.sort((a, b) => a.gb - b.gb);
+      redesenhar();
     } }, icone('i-mais'), 'Adicionar armazenamento'));
   }
-  desenharLinhas(); desenharAdicionar();
-  return el('section', { class: 'cartao bloco' },
-    el('div', { class: 'bloco-cabeca' }, el('h2', {}, icone('i-etiqueta'), 'Preços'), el('p', {}, 'Pix à vista e total no cartão. O site e o chat usam o novo valor assim que você salva.')),
-    linhas, adicionar);
+  linhas.replaceChildren(...r.precos.map(linha));
+  adicionar();
+  return [el('p', { class: 'mudo' }, 'Pix à vista e total no cartão. O site muda quando você salva.'), linhas, areaAdd];
 }
 
-function blocoUnidades(p) {
+function abaEstoque(p) {
+  const r = gaveta.rascunho;
   const seminovo = p.condicao === 'seminovo';
-  return el('section', { class: 'cartao bloco' },
-    el('div', { class: 'bloco-cabeca' },
-      el('h2', {}, icone('i-caixa'), seminovo ? 'Unidades em estoque' : 'Cores'),
-      el('button', { class: 'botao secundario pequeno', onclick: async () => {
+  const itens = p.cores.map((c) => {
+    const u = r.unidades[c.id] ?? (r.unidades[c.id] = { nome: c.nome, hex: c.hex, bateria: c.bateria == null ? '' : String(c.bateria) });
+    const bola = el('i', { class: 'amostra', style: { '--c': u.hex } });
+    return el('article', { class: `unidade${c.vendido ? ' fora' : ''}` },
+      el('div', { class: 'unidade-topo' }, bola, el('b', {}, c.nome), alternarEstoque(c, `${p.nome} ${c.nome}`)),
+      el('div', { class: `unidade-campos${seminovo ? ' bateria' : ''}` },
+        el('label', { class: 'campo' }, el('span', {}, 'Nome da cor'), el('input', { value: u.nome, maxlength: 40, oninput: (e) => { u.nome = e.target.value; } })),
+        el('label', { class: 'campo' }, el('span', {}, 'Cor'), el('input', { type: 'color', value: u.hex, oninput: (e) => { u.hex = e.target.value; bola.style.setProperty('--c', u.hex); } })),
+        seminovo && el('label', { class: 'campo' }, el('span', {}, 'Bateria %'), el('input', { type: 'number', min: 1, max: 100, inputmode: 'numeric', value: u.bateria, oninput: (e) => { u.bateria = e.target.value; } }))),
+      galeria(p, c),
+      el('div', { class: 'ferramentas', style: { 'justify-content': 'flex-end' } }, el('button', { class: 'btn mini leve perigo', onclick: async () => {
+        if (!(await confirmar(`Apagar ${c.nome}?`, 'Some do site e do painel. Dá para desfazer em seguida ou pelo histórico.', 'Apagar', true))) return;
+        comDesfazer(() => banco.from('cores').delete().eq('id', c.id), `${c.nome} apagada.`);
+      } }, icone('i-lixo'), 'Apagar cor')));
+  });
+  return [
+    el('div', { class: 'ferramentas', style: { 'justify-content': 'space-between' } },
+      el('p', { class: 'mudo' }, seminovo ? 'Cada seminovo é uma unidade com cor, bateria e fotos.' : 'Cada cor vira uma bolinha no site.'),
+      el('button', { class: 'btn', onclick: () => {
         const ordem = Math.max(-1, ...p.cores.map((c) => c.ordem)) + 1;
-        await comDesfazer(() => banco.from('cores').insert({ produto_id: p.id, nome: seminovo ? 'Nova unidade' : 'Nova cor', ordem, bateria: seminovo ? 100 : null }), seminovo ? 'Unidade criada. Dê nome, bateria e fotos.' : 'Cor criada. Dê nome e fotos.');
-      } }, icone('i-mais'), seminovo ? 'Adicionar unidade' : 'Adicionar cor'),
-      el('p', {}, seminovo ? 'Cada seminovo é uma unidade com cor, bateria e fotos próprias. Vendeu? Ligue "Vendido" e ele sai do site na hora.' : 'Cada cor aparece como uma bolinha no site. Esgotou? Ligue "Esgotado".')),
-    p.cores.length ? el('div', { class: 'unidades' }, p.cores.map((c) => cartaoDaUnidade(p, c)))
-      : el('div', { class: 'vazio' }, icone('i-caixa'), el('b', {}, seminovo ? 'Nenhuma unidade' : 'Nenhuma cor'), 'Sem unidade disponível o modelo não aparece no site.'));
+        comDesfazer(() => banco.from('cores').insert({ produto_id: p.id, nome: seminovo ? 'Nova unidade' : 'Nova cor', ordem, bateria: seminovo ? 100 : null }), seminovo ? 'Unidade criada. Coloque nome, bateria e fotos.' : 'Cor criada. Coloque nome e fotos.');
+      } }, icone('i-mais'), seminovo ? 'Adicionar unidade' : 'Adicionar cor')),
+    itens.length ? itens : el('div', { class: 'estado' }, el('b', {}, 'Nenhuma cor cadastrada'), 'Sem cor em estoque o modelo não aparece no site.')];
 }
 
-function cartaoDaUnidade(p, c) {
-  const seminovo = p.condicao === 'seminovo';
-  const u = editor.unidades[c.id] ?? (editor.unidades[c.id] = { nome: c.nome, hex: c.hex, bateria: c.bateria == null ? '' : String(c.bateria) });
-  const bola = el('span', { class: 'bola', style: { '--c': u.hex } });
-  const titulo = el('b', {}, u.nome);
-  const cartao = el('article', { class: `unidade${c.vendido ? ' vendida' : ''}` });
-  const marcar = () => cartao.classList.toggle('mudou', u.nome !== c.nome || u.hex.toLowerCase() !== c.hex.toLowerCase() || (seminovo && Number(u.bateria) !== c.bateria));
-  const barraBateria = el('div', { class: 'bateria-barra' });
-  const textoBateria = el('b', {});
-  const desenharBateria = () => {
-    const b = Number(u.bateria) || 0;
-    barraBateria.style.setProperty('--cor-bateria', corDaBateria(b));
-    barraBateria.replaceChildren(...Array.from({ length: 10 }, (_, i) => el('i', { class: i < Math.round(b / 10) ? 'on' : '' })));
-    textoBateria.textContent = `${b}%`;
-  };
-  const campos = el('div', { class: `unidade-campos${seminovo ? ' com-bateria' : ''}` },
-    el('label', { class: 'campo' }, el('span', {}, 'Nome da cor'), el('input', { value: u.nome, maxlength: 40, oninput: (e) => { u.nome = e.target.value; titulo.textContent = u.nome || '—'; marcar(); } })),
-    el('label', { class: 'campo' }, el('span', {}, 'Cor'), el('input', { type: 'color', value: u.hex, oninput: (e) => { u.hex = e.target.value; bola.style.setProperty('--c', u.hex); marcar(); } })),
-    seminovo && el('label', { class: 'campo' }, el('span', {}, 'Bateria'), el('input', { type: 'number', min: 1, max: 100, inputmode: 'numeric', value: u.bateria, class: 'num', oninput: (e) => { u.bateria = e.target.value; desenharBateria(); marcar(); } })));
-  if (seminovo) desenharBateria();
-  cartao.append(
-    el('div', { class: 'unidade-topo' }, bola, titulo, c.vendido && el('span', { class: 'selo' }, seminovo ? 'Vendido' : 'Esgotado')),
-    campos,
-    seminovo && el('div', { class: 'bateria' }, barraBateria, el('div', { class: 'bateria-texto' }, el('span', {}, 'Saúde da bateria'), textoBateria)),
-    galeria(p, c),
-    el('div', { class: 'unidade-pe' },
-      chave(seminovo ? 'Vendido' : 'Esgotado', null, c.vendido, (v) => comDesfazer(() => banco.from('cores').update({ vendido: v }).eq('id', c.id), v ? `${c.nome} saiu do site.` : `${c.nome} voltou para o site.`)),
-      el('button', { class: 'icone-botao', 'aria-label': `Remover ${c.nome}`, title: 'Remover', onclick: async () => {
-        if (!(await confirmar(`Remover ${c.nome}?`, 'Sai do site e do painel. Dá para desfazer logo em seguida ou pelo histórico.', 'Remover', true))) return;
-        await comDesfazer(() => banco.from('cores').delete().eq('id', c.id), `${c.nome} removida.`);
-      } }, icone('i-lixo'))));
-  marcar();
-  return cartao;
+function abaDetalhes(p) {
+  const d = gaveta.rascunho.detalhes;
+  const campo = (rotulo, k, attrs = {}) => el('label', { class: 'campo' }, el('span', {}, rotulo), el('input', { value: d[k], ...attrs, oninput: (e) => { d[k] = e.target.value; } }));
+  return [
+    el('div', { class: 'folha', style: { padding: 'var(--space-sm) var(--space-md)', display: 'grid', gap: 'var(--space-sm)' } },
+      chave('Aparece no site', 'Desligado, o modelo some do site e do chat.', p.visivel, (v) => comDesfazer(() => banco.from('produtos').update({ visivel: v }).eq('id', p.id), v ? `${p.nome} voltou para o site.` : `${p.nome} saiu do site.`)),
+      p.condicao === 'lacrado' && chave('Selo de lançamento', 'Mostra "Novo" no card do site.', p.lancamento, (v) => comDesfazer(() => banco.from('produtos').update({ lancamento: v }).eq('id', p.id), v ? 'Selo de lançamento ligado.' : 'Selo de lançamento desligado.'))),
+    el('div', { class: 'grade-3' }, campo('Nome', 'nome', { maxlength: 60 }), campo('Linha', 'linha', { maxlength: 10 }),
+      el('label', { class: 'campo' }, el('span', {}, 'Tamanho'), el('select', { onchange: (e) => { d.tamanho = e.target.value; } }, [['c', 'Compacto'], ['n', 'Normal'], ['g', 'Grande']].map(([v, t]) => el('option', { value: v, selected: d.tamanho === v }, t))))),
+    el('label', { class: 'campo' }, el('span', {}, 'Descrição no card do site'), el('textarea', { maxlength: 160, rows: 2, oninput: (e) => { d.descricao = e.target.value; } }, d.descricao)),
+    el('label', { class: 'campo' }, el('span', {}, 'Ficha técnica'), el('textarea', { rows: 10, oninput: (e) => { d.ficha = e.target.value; } }, d.ficha), el('small', {}, 'Uma linha por item, como "Tela: 6,3 polegadas".'))];
 }
 
-async function salvarModelo() {
-  const p = produto(editor?.id);
+async function salvarProduto() {
+  const p = produto(gaveta?.id);
   if (!p) return;
-  const botao = $('salvarTudo');
-  const lidas = editor.precos.map((x) => ({ ...x, novoPix: R.lerPreco(x.pix), novoCartao: R.lerPreco(x.cartao) }));
+  const r = gaveta.rascunho;
+  const lidas = r.precos.map((x) => ({ ...x, novoPix: R.lerPreco(x.pix), novoCartao: R.lerPreco(x.cartao) }));
   const invalida = lidas.find((x) => !(x.novoPix > 0) || !(x.novoCartao > 0));
-  if (invalida) { aviso(`Preencha Pix e cartão do ${R.nomeGb(invalida.gb)}.`, { tipo: 'erro' }); return; }
+  if (invalida) { aviso(`Preencha Pix e cartão do ${R.nomeGb(invalida.gb)}.`, { tipo: 'erro' }); gaveta.aba = 'precos'; desenharGaveta(); return; }
   const grandes = lidas.filter((x) => !x.nova && (R.mudancaGrande(x.origPix, x.novoPix) || R.mudancaGrande(x.origCartao, x.novoCartao)));
   if (grandes.length && !(await confirmar('Mudança grande de preço', `Confira antes de publicar: ${grandes.map((x) => `${R.nomeGb(x.gb)} de ${R.brl(x.origPix)} para ${R.brl(x.novoPix)}`).join('; ')}.`, 'Publicar mesmo assim'))) return;
-  if (editor.removidos.size && !(await confirmar('Remover armazenamento?', `${[...editor.removidos].map(R.nomeGb).join(', ')} sai do site.`, 'Remover', true))) return;
-  const d = editor.detalhes;
+  if (r.removidos.size && !(await confirmar('Remover armazenamento?', `${[...r.removidos].map(R.nomeGb).join(' e ')} sai do site.`, 'Remover', true))) return;
+  const d = r.detalhes;
   if (!d.nome.trim() || !d.linha.trim()) { aviso('Nome e linha são obrigatórios.', { tipo: 'erro' }); return; }
-  if (![d.nome, d.linha, d.descricao, d.ficha].every(R.textoLimpo)) { aviso('Não use os sinais < ou > nos textos.', { tipo: 'erro' }); return; }
+  if (![d.nome, d.linha, d.descricao, d.ficha].every(R.textoLimpo)) { aviso('Os textos não podem ter os sinais < ou >.', { tipo: 'erro' }); return; }
   for (const c of p.cores) {
-    const u = editor.unidades[c.id];
+    const u = r.unidades[c.id];
     if (!u.nome.trim() || !R.textoLimpo(u.nome)) { aviso('Toda cor precisa de um nome, sem < ou >.', { tipo: 'erro' }); return; }
     if (p.condicao === 'seminovo' && !(Number(u.bateria) >= 1 && Number(u.bateria) <= 100)) { aviso(`A bateria de ${u.nome} vai de 1 a 100%.`, { tipo: 'erro' }); return; }
   }
-
   const ops = [];
   for (const x of lidas) {
     const valores = { pix: x.novoPix, cartao: x.novoCartao };
     if (x.nova) ops.push(() => banco.from('precos').insert({ produto_id: p.id, armazenamento_gb: x.gb, ...valores }));
     else if (x.novoPix !== x.origPix || x.novoCartao !== x.origCartao) ops.push(() => banco.from('precos').update(valores).match({ produto_id: p.id, armazenamento_gb: x.gb }));
   }
-  for (const g of editor.removidos) ops.push(() => banco.from('precos').delete().match({ produto_id: p.id, armazenamento_gb: g }));
+  for (const g of r.removidos) ops.push(() => banco.from('precos').delete().match({ produto_id: p.id, armazenamento_gb: g }));
   for (const c of p.cores) {
-    const u = editor.unidades[c.id];
+    const u = r.unidades[c.id];
     const valores = { nome: u.nome.trim(), hex: u.hex };
     if (p.condicao === 'seminovo') valores.bateria = Number(u.bateria);
-    if (valores.nome !== c.nome || valores.hex.toLowerCase() !== c.hex.toLowerCase() || (p.condicao === 'seminovo' && valores.bateria !== c.bateria)) {
-      ops.push(() => banco.from('cores').update(valores).eq('id', c.id));
-    }
+    if (valores.nome !== c.nome || valores.hex.toLowerCase() !== c.hex.toLowerCase() || (p.condicao === 'seminovo' && valores.bateria !== c.bateria)) ops.push(() => banco.from('cores').update(valores).eq('id', c.id));
   }
   const detalhes = { nome: d.nome.trim(), linha: d.linha.trim(), tamanho: d.tamanho, descricao: d.descricao.trim(), ficha: R.fichaDoTexto(d.ficha) };
   if (detalhes.nome !== p.nome || detalhes.linha !== p.linha || detalhes.tamanho !== p.tamanho || detalhes.descricao !== p.descricao || JSON.stringify(detalhes.ficha) !== JSON.stringify(p.ficha)) {
     ops.push(() => banco.from('produtos').update(detalhes).eq('id', p.id));
   }
-
-  botao.classList.add('carregando');
-  const ok = await comDesfazer(async () => {
-    for (const op of ops) { const r = await op(); if (r.error) return r; }
-    return true;
-  }, 'Salvo. Já está no site.');
-  botao.classList.remove('carregando');
-  if (ok) { editor = null; await carregar(); }
+  const botao = $('gaveta').querySelector('.gaveta-pe .btn.tinta');
+  botao?.classList.add('carregando');
+  const ok = await comDesfazer(async () => { for (const op of ops) { const res = await op(); if (res.error) return res; } return true; }, `${p.nome} salvo. O site já mostra a versão nova.`);
+  botao?.classList.remove('carregando');
+  if (ok) { gaveta.rascunho = null; await carregar(); if (gaveta) desenharGaveta(); }
 }
 
 /* ---------- fotos ---------- */
 
 function galeria(p, c) {
   const entrada = el('input', { type: 'file', accept: 'image/*', multiple: true });
-  const adicionar = el('label', { class: 'adicionar-foto', title: 'Adicionar fotos' }, entrada, icone('i-camera'), el('span', {}, 'Adicionar'));
+  const adicionar = el('label', { class: 'add-foto', title: 'Enviar fotos' }, entrada, icone('i-camera'), el('span', {}, 'Enviar'));
   entrada.addEventListener('change', async () => {
     const arquivos = [...entrada.files];
     entrada.value = '';
@@ -722,15 +1002,14 @@ function galeria(p, c) {
     adicionar.querySelector('span').textContent = 'Enviando';
     await enviarFotos(p, c, arquivos);
     adicionar.classList.remove('enviando');
-    adicionar.querySelector('span').textContent = 'Adicionar';
+    adicionar.querySelector('span').textContent = 'Enviar';
   });
   return el('div', { class: 'fotos' },
     c.fotos.map((f, i) => el('div', { class: 'foto' },
-      el('img', { src: fotoParaTela(f), alt: `${c.nome}, foto ${i + 1}`, loading: 'lazy', decoding: 'async' }),
-      i === 0 && el('span', { class: 'capa' }, 'Capa'),
+      el('img', { src: fotoParaTela(f), alt: `${c.nome}, foto ${i + 1}`, loading: 'lazy', decoding: 'async', width: 76, height: 76 }),
       el('div', { class: 'foto-acoes' },
-        i > 0 ? el('button', { onclick: () => comDesfazer(() => banco.from('cores').update({ fotos: [f, ...c.fotos.filter((x) => x !== f)] }).eq('id', c.id), 'Nova capa definida.') }, 'Capa') : el('span'),
-        el('button', { class: 'tirar', onclick: () => tirarFoto(c, f) }, 'Remover')))),
+        i === 0 ? el('span', { class: 'capa' }, 'Capa') : el('button', { onclick: () => comDesfazer(() => banco.from('cores').update({ fotos: [f, ...c.fotos.filter((x) => x !== f)] }).eq('id', c.id), 'Capa trocada.') }, 'Tornar capa'),
+        el('button', { class: 'tirar', 'aria-label': `Remover foto ${i + 1}`, onclick: () => tirarFoto(c, f) }, 'Remover')))),
     adicionar);
 }
 
@@ -739,11 +1018,11 @@ async function tirarFoto(c, f) {
   const ok = await rodar(() => banco.from('cores').update({ fotos: c.fotos.filter((x) => x !== f) }).eq('id', c.id));
   if (!ok) return;
   aviso('Foto removida.');
+  carregar();
   const caminho = R.caminhoNoBucket(f, URL_BANCO);
   if (caminho) await banco.storage.from('fotos').remove([caminho, R.miniaturaDe(caminho)]);
 }
 
-// Foto do celular vira no máximo 2400 px no lado maior, em WebP 92% (JPEG 92% no Safari antigo).
 const paraBlob = (canvas, tipo, q) => new Promise((ok) => canvas.toBlob(ok, tipo, q));
 async function redimensionar(imagem, lado, qualidades) {
   const escala = Math.min(1, lado / Math.max(imagem.width, imagem.height));
@@ -756,7 +1035,7 @@ async function redimensionar(imagem, lado, qualidades) {
     if (!blob || blob.type !== 'image/webp') blob = await paraBlob(canvas, 'image/jpeg', q);
     if (blob && blob.size <= LIMITE_POR_ARQUIVO) return blob;
   }
-  throw new Error('a foto continua grande demais mesmo comprimida');
+  throw new Error('a foto ficou grande demais mesmo comprimida');
 }
 
 async function enviarFotos(p, c, arquivos) {
@@ -768,15 +1047,13 @@ async function enviarFotos(p, c, arquivos) {
     try {
       const grande = await redimensionar(imagem, LADO_MAXIMO_DA_FOTO, [0.92, 0.88, 0.82]);
       const mini = await redimensionar(imagem, LADO_DA_MINIATURA, [0.85]);
-      if (estado.espaco + grande.size + mini.size > LIMITE_DA_PASTA) { aviso('A pasta de fotos chegou a 700 MB. Remova fotos antigas.', { tipo: 'erro' }); break; }
       const ext = grande.type === 'image/webp' ? 'webp' : 'jpg';
       const caminho = `${p.id}/${crypto.randomUUID()}.${ext}`;
       const opcoes = { contentType: grande.type, cacheControl: '31536000', upsert: false };
       const envio = await banco.storage.from('fotos').upload(caminho, grande, opcoes);
-      if (envio.error) throw envio.error;
+      if (envio.error) throw /policy|limit/i.test(envio.error.message) ? new Error('a pasta de fotos está cheia, fale com o suporte') : envio.error;
       const envioMini = await banco.storage.from('fotos').upload(R.miniaturaDe(caminho), mini, { ...opcoes, contentType: mini.type });
       if (envioMini.error) throw envioMini.error;
-      estado.espaco += grande.size + mini.size;
       novas.push(banco.storage.from('fotos').getPublicUrl(caminho).data.publicUrl);
     } catch (erro) {
       aviso(mensagemDeErro(erro), { tipo: 'erro' });
@@ -784,114 +1061,58 @@ async function enviarFotos(p, c, arquivos) {
       imagem.close?.();
     }
   }
-  if (novas.length) await comDesfazer(() => banco.from('cores').update({ fotos: [...c.fotos, ...novas] }).eq('id', c.id), novas.length > 1 ? `${novas.length} fotos adicionadas.` : 'Foto adicionada. Já está no site.');
+  if (novas.length) await comDesfazer(() => banco.from('cores').update({ fotos: [...c.fotos, ...novas] }).eq('id', c.id), novas.length > 1 ? `${novas.length} fotos enviadas.` : 'Foto enviada. Já aparece no site.');
 }
 
-function blocoDetalhes(p) {
-  const d = editor.detalhes;
-  const campo = (rotulo, chaveD, attrs = {}) => el('label', { class: 'campo' }, el('span', {}, rotulo), el('input', { value: d[chaveD], ...attrs, oninput: (e) => { d[chaveD] = e.target.value; } }));
-  return el('section', { class: 'cartao bloco' },
-    el('div', { class: 'bloco-cabeca' }, el('h2', {}, icone('i-lapis'), 'Nome, descrição e ficha')),
-    el('div', { class: 'grade-2 empilha' },
-      campo('Nome', 'nome', { maxlength: 60 }),
-      el('div', { class: 'grade-2' },
-        campo('Linha', 'linha', { maxlength: 10 }),
-        el('label', { class: 'campo' }, el('span', {}, 'Tamanho'), el('select', { onchange: (e) => { d.tamanho = e.target.value; atualizarBarraSalvar(); } },
-          [['c', 'Compacto'], ['n', 'Normal'], ['g', 'Grande']].map(([v, t]) => el('option', { value: v, selected: d.tamanho === v }, t)))))),
-    el('label', { class: 'campo' }, el('span', {}, 'Descrição no card do site'), el('textarea', { maxlength: 160, rows: 2, oninput: (e) => { d.descricao = e.target.value; } }, d.descricao), el('small', {}, 'Uma frase. Aparece embaixo do nome no site.')),
-    el('label', { class: 'campo' }, el('span', {}, 'Ficha técnica'), el('textarea', { rows: 10, oninput: (e) => { d.ficha = e.target.value; } }, d.ficha), el('small', {}, 'Uma linha por item, no formato "Tela: 6,3 polegadas".')));
-}
+/* ---------- novo produto ---------- */
 
-/* ================= novo modelo ================= */
-
-function abrirFolha(titulo, corpo) {
-  $('folhaTitulo').textContent = titulo;
-  $('folhaCorpo').replaceChildren(corpo);
-  $('folha').showModal();
-}
-document.querySelectorAll('[data-fechar-folha]').forEach((b) => b.addEventListener('click', () => $('folha').close()));
-
-function abrirNovoModelo() {
+function abrirNovoProduto() {
+  gaveta = { tipo: 'novo' };
   const erro = el('p', { class: 'erro', role: 'alert' });
-  const form = el('form', { class: 'formulario', novalidate: true },
+  const form = el('form', { class: 'gaveta-corpo', novalidate: true },
     el('label', { class: 'campo' }, el('span', {}, 'Nome'), el('input', { name: 'nome', placeholder: 'iPhone 17 Pro Max', maxlength: 60, required: true })),
     el('div', { class: 'grade-2' },
       el('label', { class: 'campo' }, el('span', {}, 'Linha'), el('input', { name: 'linha', placeholder: '17', maxlength: 10 })),
       el('label', { class: 'campo' }, el('span', {}, 'Condição'), el('select', { name: 'condicao' }, el('option', { value: 'lacrado' }, 'Lacrado'), el('option', { value: 'seminovo' }, 'Seminovo')))),
-    el('label', { class: 'campo' }, el('span', {}, 'Descrição curta'), el('input', { name: 'descricao', maxlength: 120, placeholder: 'O que faz esse modelo valer a pena' }), el('small', {}, 'Ele só aparece no site depois de ter preço e pelo menos uma cor ou unidade.')),
+    el('label', { class: 'campo' }, el('span', {}, 'Descrição curta'), el('input', { name: 'descricao', maxlength: 120, placeholder: 'Uma frase sobre o modelo' }), el('small', {}, 'O modelo entra no site quando tiver preço e pelo menos uma cor.')),
     erro,
-    el('div', { class: 'acoes' }, el('button', { type: 'button', class: 'botao fantasma', onclick: () => $('folha').close() }, 'Cancelar'), el('button', { class: 'botao primario' }, 'Criar modelo')));
+    el('div', { class: 'ferramentas', style: { 'justify-content': 'flex-end' } }, el('button', { type: 'button', class: 'btn leve', onclick: () => $('gaveta').close() }, 'Cancelar'), el('button', { class: 'btn tinta' }, 'Cadastrar')));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(form);
     const nome = String(f.get('nome')).trim();
     const linha = String(f.get('linha')).trim() || (nome.match(/\d+/)?.[0] ?? '');
     const descricao = String(f.get('descricao')).trim();
-    if (!nome || !linha) { erro.textContent = 'Preencha o nome e a linha (ex.: 17).'; return; }
-    if (![nome, linha, descricao].every(R.textoLimpo)) { erro.textContent = 'Não use os sinais < ou > nos textos.'; return; }
+    if (!nome || !linha) { erro.textContent = 'Preencha o nome e a linha, por exemplo 17.'; return; }
+    if (![nome, linha, descricao].every(R.textoLimpo)) { erro.textContent = 'Os textos não podem ter os sinais < ou >.'; return; }
     const id = R.idDoModelo(nome, estado.produtos.map((p) => p.id));
     const ordem = Math.max(-1, ...estado.produtos.map((p) => p.ordem)) + 1;
-    const ok = await comDesfazer(() => banco.from('produtos').insert({ id, nome, linha, descricao, condicao: f.get('condicao'), ordem, notas_quiz: { cam: 3, bat: 3, leve: 3, perf: 3 } }), 'Modelo criado. Agora coloque preço e cores.');
-    if (ok) { $('folha').close(); await carregar(); location.hash = `#/modelo/${encodeURIComponent(id)}`; }
+    const ok = await comDesfazer(() => banco.from('produtos').insert({ id, nome, linha, descricao, condicao: f.get('condicao'), ordem, notas_quiz: { cam: 3, bat: 3, leve: 3, perf: 3 } }), `${nome} cadastrado. Falta preço e cor.`);
+    if (ok) { await carregar(); abrirProduto(id, 'precos'); }
   });
-  abrirFolha('Novo modelo', form);
+  abrirGaveta([el('header', { class: 'gaveta-topo' }, el('div', {}, el('h2', { id: 'gavetaTitulo' }, 'Cadastrar produto')), el('button', { class: 'icone-btn', 'aria-label': 'Fechar', onclick: () => $('gaveta').close() }, icone('i-fechar'))), form]);
 }
 
-/* ================= promoções ================= */
-
-function telaPromocoes() {
-  const agora = Date.now();
-  const porEstado = { 'no ar': [], agendada: [], encerrada: [] };
-  for (const pr of estado.promocoes) porEstado[R.estadoDaPromocao(pr, agora)].push(pr);
-  const item = (pr, estadoPr) => {
-    const p = produto(pr.produto_id);
-    const original = p?.precos.find((x) => x.armazenamento_gb === pr.armazenamento_gb);
-    const quando = (d) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    return el('div', { class: `promo-item${estadoPr === 'encerrada' ? ' encerrada' : ''}`, style: { '--promo': pr.cor_destaque } },
-      el('span', { class: 'cor' }),
-      el('div', {},
-        el('b', {}, p ? `${p.nome} ${R.nomeGb(pr.armazenamento_gb)}` : pr.titulo),
-        el('div', { class: 'detalhe' },
-          original && pr.preco_pix ? el('span', {}, `${R.brl(original.pix)} → ${R.brl(pr.preco_pix)}`) : el('span', {}, 'Aviso no topo'),
-          estadoPr === 'agendada' && el('span', {}, `começa ${quando(pr.inicio)}`),
-          estadoPr === 'encerrada' && el('span', {}, pr.ativa ? `terminou ${quando(pr.fim)}` : 'encerrada antes do prazo'))),
-      estadoPr !== 'encerrada' ? el('button', { class: 'botao perigo pequeno', onclick: () => encerrarPromocao(pr) }, estadoPr === 'agendada' ? 'Cancelar' : 'Encerrar') : el('span'));
-  };
-  return el('div', { class: 'pagina' },
-    el('header', { class: 'cabeca' },
-      el('div', {}, el('h1', {}, 'Promoções'), el('p', {}, 'Faixa no topo, preço riscado e contagem regressiva. Sai sozinha no fim do prazo.')),
-      el('div', { class: 'cabeca-acoes' }, el('button', { class: 'botao primario', onclick: abrirNovaPromocao }, icone('i-raio'), 'Nova relâmpago'))),
-    el('section', { class: 'secao' }, el('div', { class: 'secao-cabeca' }, el('h2', {}, 'No ar')),
-      porEstado['no ar'].length ? porEstado['no ar'].map(cartaoNoAr) : cartaoSemPromo()),
-    porEstado.agendada.length > 0 && el('section', { class: 'secao' }, el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Agendadas')),
-      el('div', { class: 'cartao promo-lista' }, porEstado.agendada.map((pr) => item(pr, 'agendada')))),
-    porEstado.encerrada.length > 0 && el('section', { class: 'secao' }, el('div', { class: 'secao-cabeca' }, el('h2', {}, 'Encerradas')),
-      el('div', { class: 'cartao promo-lista' }, porEstado.encerrada.slice(0, 12).map((pr) => item(pr, 'encerrada')))));
-}
-
-async function encerrarPromocao(pr) {
-  if (!(await confirmar('Encerrar a promoção?', 'Ela sai do site agora e o preço volta ao normal.', 'Encerrar', true))) return;
-  await comDesfazer(() => banco.from('promocoes').update({ ativa: false }).eq('id', pr.id), 'Promoção encerrada. O site voltou ao preço normal.');
-}
+/* ---------- nova promoção ---------- */
 
 function abrirNovaPromocao() {
+  gaveta = { tipo: 'promo' };
   const comPreco = estado.produtos.filter((p) => p.precos.length);
-  const st = { produto: comPreco.find((p) => noSite(p))?.id ?? '', gb: null, pix: '', cartao: '', titulo: 'Promoção relâmpago', texto: '', textoEditado: false, cor: R.CORES_DE_DESTAQUE[0][0], duracao: '3', agora: true, inicio: '' };
+  const st = { produto: comPreco.find(noSite)?.id ?? '', gb: null, pix: '', cartao: '', titulo: 'Promoção relâmpago', texto: '', textoEditado: false, cor: R.CORES_DE_DESTAQUE[0][0], duracao: '3', agora: true, inicio: '' };
   const erro = el('p', { class: 'erro', role: 'alert' });
-  const previa = el('div', { class: 'previa' });
-  const gbSelect = el('select', { 'aria-label': 'Armazenamento', onchange: (e) => { st.gb = Number(e.target.value); st.pix = ''; pixInput.value = ''; atualizar(); } });
+  const previa = el('div', { class: 'folha' });
+  const gbSelect = el('select', { onchange: (e) => { st.gb = Number(e.target.value); st.pix = ''; pixInput.value = ''; atualizar(); } });
   const pixInput = el('input', { inputmode: 'decimal', placeholder: '8.999', oninput: (e) => { st.pix = e.target.value; atualizar(); } });
   const cartaoInput = el('input', { inputmode: 'decimal', oninput: (e) => { st.cartao = e.target.value; atualizar(); } });
   const ajudaPix = el('small', {});
-  const ajudaCartao = el('small', {}, 'Vazio = cai na mesma proporção do Pix.');
   const textoInput = el('input', { maxlength: 200, oninput: (e) => { st.texto = e.target.value; st.textoEditado = true; atualizar(); } });
   const camposPreco = el('div', { class: 'grade-2' },
-    el('label', { class: 'campo' }, el('span', {}, 'Preço no Pix'), el('span', { class: 'campo-moeda' }, pixInput), ajudaPix),
-    el('label', { class: 'campo' }, el('span', {}, 'Cartão (total)'), el('span', { class: 'campo-moeda' }, cartaoInput), ajudaCartao));
+    el('label', { class: 'campo' }, el('span', {}, 'Preço no Pix'), el('span', { class: 'moeda' }, pixInput), ajudaPix),
+    el('label', { class: 'campo' }, el('span', {}, 'Cartão (total)'), el('span', { class: 'moeda' }, cartaoInput), el('small', {}, 'Vazio, cai na mesma proporção do Pix.')));
   const campoGb = el('label', { class: 'campo' }, el('span', {}, 'Armazenamento'), gbSelect);
   const inicioCampo = el('label', { class: 'campo', hidden: true }, el('span', {}, 'Começa em'), el('input', { type: 'datetime-local', oninput: (e) => { st.inicio = e.target.value; } }));
-
   const original = () => produto(st.produto)?.precos.find((x) => x.armazenamento_gb === st.gb);
+
   function atualizar() {
     const p = produto(st.produto);
     camposPreco.hidden = !p; campoGb.hidden = !p;
@@ -901,33 +1122,32 @@ function abrirNovaPromocao() {
     }
     const o = original();
     const pix = R.lerPreco(st.pix);
-    ajudaPix.textContent = o ? `Hoje ${R.brl(o.pix)}${pix > 0 && pix < o.pix ? ` · −${R.desconto(o.pix, pix)}%` : ''}` : '';
+    ajudaPix.textContent = o ? `Hoje ${R.brl(o.pix)}${pix > 0 && pix < o.pix ? `, ${R.desconto(o.pix, pix)}% a menos` : ''}` : '';
     cartaoInput.placeholder = o && pix > 0 ? String(R.cartaoProporcional(pix, Number(o.pix), Number(o.cartao))) : '';
     if (!st.textoEditado) { st.texto = p && pix > 0 ? R.textoDaOferta(p.nome, st.gb, pix) : ''; textoInput.value = st.texto; }
-    const fim = Date.now() + 1000 * 60 * 60 * (st.duracao === 'hoje' ? 1 : Number(st.duracao));
-    previa.replaceChildren(
-      el('div', { class: 'previa-rotulo' }, el('i'), 'Como aparece no site'),
-      faixaPrevia({ titulo: st.titulo, texto: st.texto, fim: st.duracao === 'hoje' ? new Date(R.fimDaPromocao(Date.now(), 'hoje')).toISOString() : new Date(fim).toISOString(), cor_destaque: st.cor, produto_id: st.produto }),
-      p && o && el('div', { class: 'previa-site' }, miniatura(capaDe(p)), el('div', {}, el('b', {}, `${p.nome} ${R.nomeGb(st.gb)}`), pix > 0 && pix < o.pix ? [el('s', {}, R.brl(o.pix)), el('strong', {}, R.brl(pix))] : el('span', { class: 'parcela' }, R.brl(o.pix)))));
+    const fim = R.fimDaPromocao(Date.now(), st.duracao);
+    previa.replaceChildren(faixaPrevia({ titulo: st.titulo, texto: st.texto, fim: new Date(fim).toISOString(), cor_destaque: st.cor, produto_id: st.produto }),
+      el('p', { class: 'mudo', style: { padding: 'var(--space-xs) var(--space-md)', 'font-size': 'var(--text-xs)' } }, 'Assim a faixa aparece no topo do site.'));
   }
 
-  const form = el('form', { class: 'formulario', novalidate: true },
+  const form = el('form', { class: 'gaveta-corpo', novalidate: true },
     previa,
-    el('label', { class: 'campo' }, el('span', {}, 'Modelo'), el('select', { onchange: (e) => { st.produto = e.target.value; st.gb = null; st.pix = ''; pixInput.value = ''; atualizar(); } },
-      el('option', { value: '' }, 'Nenhum: só um aviso no topo'), comPreco.map((p) => el('option', { value: p.id, selected: p.id === st.produto }, p.nome)))),
-    campoGb, camposPreco,
+    el('div', { class: 'grade-2' },
+      el('label', { class: 'campo' }, el('span', {}, 'Modelo'), el('select', { onchange: (e) => { st.produto = e.target.value; st.gb = null; st.pix = ''; pixInput.value = ''; atualizar(); } },
+        el('option', { value: '' }, 'Nenhum, só o aviso no topo'), comPreco.map((p) => el('option', { value: p.id, selected: p.id === st.produto }, p.nome)))),
+      campoGb),
+    camposPreco,
     el('div', { class: 'grade-2 empilha' },
       el('label', { class: 'campo' }, el('span', {}, 'Título'), el('input', { maxlength: 80, value: st.titulo, oninput: (e) => { st.titulo = e.target.value; atualizar(); } })),
       el('label', { class: 'campo' }, el('span', {}, 'Texto da faixa'), textoInput)),
     el('fieldset', { class: 'grupo' }, el('legend', {}, 'Cor da faixa'),
-      el('div', { class: 'opcoes-cor' }, R.CORES_DE_DESTAQUE.map(([hex, nome]) => el('label', { title: nome },
+      el('div', { class: 'cores-promo' }, R.CORES_DE_DESTAQUE.map(([hex, nome]) => el('label', { title: nome },
         el('input', { type: 'radio', name: 'cor', value: hex, checked: hex === st.cor, 'aria-label': nome, onchange: () => { st.cor = hex; atualizar(); } }), el('span', { style: { '--c': hex } }))))),
     el('fieldset', { class: 'grupo' }, el('legend', {}, 'Duração'),
-      el('div', { class: 'fichas' }, R.DURACOES.map(([v, nome]) => el('label', {},
-        el('input', { type: 'radio', name: 'duracao', value: v, checked: v === st.duracao, onchange: () => { st.duracao = v; atualizar(); } }), el('span', {}, nome))))),
-    chave('Começar agora', 'Desligado, escolha data e hora para agendar.', true, async (v) => { st.agora = v; inicioCampo.hidden = v; return true; }),
+      el('div', { class: 'fichas' }, R.DURACOES.map(([v, nome]) => el('label', {}, el('input', { type: 'radio', name: 'duracao', value: v, checked: v === st.duracao, onchange: () => { st.duracao = v; atualizar(); } }), el('span', {}, nome))))),
+    chave('Começar agora', 'Desligado, escolha data e hora.', true, async (v) => { st.agora = v; inicioCampo.hidden = v; return true; }),
     inicioCampo, erro,
-    el('div', { class: 'acoes' }, el('button', { type: 'button', class: 'botao fantasma', onclick: () => $('folha').close() }, 'Cancelar'), el('button', { class: 'botao primario' }, icone('i-raio'), 'Publicar')));
+    el('div', { class: 'ferramentas', style: { 'justify-content': 'flex-end' } }, el('button', { type: 'button', class: 'btn leve', onclick: () => $('gaveta').close() }, 'Cancelar'), el('button', { class: 'btn tinta' }, icone('i-raio'), 'Publicar')));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -939,116 +1159,121 @@ function abrirNovaPromocao() {
     const titulo = st.titulo.trim();
     const texto = st.texto.trim();
     if (!titulo) { erro.textContent = 'Dê um título para a promoção.'; return; }
-    if (![titulo, texto].every(R.textoLimpo)) { erro.textContent = 'Não use os sinais < ou > nos textos.'; return; }
-    if (p && !(pix > 0)) { erro.textContent = 'Digite o preço promocional no Pix.'; pixInput.focus(); return; }
-    if (p && pix >= Number(o.pix)) { erro.textContent = `O preço da promoção precisa ser menor que o de hoje (${R.brl(o.pix)}).`; pixInput.focus(); return; }
-    if (p && cartao !== null && !(cartao > 0 && cartao < Number(o.cartao))) { erro.textContent = `O cartão precisa ser menor que o de hoje (${R.brl(o.cartao)}).`; return; }
+    if (![titulo, texto].every(R.textoLimpo)) { erro.textContent = 'Os textos não podem ter os sinais < ou >.'; return; }
+    if (p && !(pix > 0)) { erro.textContent = 'Digite o preço da promoção no Pix.'; pixInput.focus(); return; }
+    if (p && pix >= Number(o.pix)) { erro.textContent = `O preço da promoção precisa ser menor que o de hoje, ${R.brl(o.pix)}.`; pixInput.focus(); return; }
+    if (p && cartao !== null && !(cartao > 0 && cartao < Number(o.cartao))) { erro.textContent = `O cartão precisa ser menor que o de hoje, ${R.brl(o.cartao)}.`; return; }
     const inicio = st.agora ? Date.now() : new Date(st.inicio).getTime();
     if (!Number.isFinite(inicio)) { erro.textContent = 'Escolha quando a promoção começa.'; return; }
     const fim = R.fimDaPromocao(inicio, st.duracao);
     if (fim <= Date.now()) { erro.textContent = 'Esse horário já passou.'; return; }
-    const resumo = p ? `${p.nome} ${R.nomeGb(o.armazenamento_gb)} de ${R.brl(o.pix)} por ${R.brl(pix)} no Pix (−${R.desconto(o.pix, pix)}%).` : `Aviso no topo: "${titulo}".`;
+    const resumo = p ? `${p.nome} ${R.nomeGb(o.armazenamento_gb)} de ${R.brl(o.pix)} por ${R.brl(pix)} no Pix.` : `Aviso no topo: "${titulo}".`;
     const ate = new Date(fim).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    if (!(await confirmar(p && R.mudancaGrande(Number(o.pix), pix) ? 'Desconto grande, confira' : 'Publicar promoção?', `${resumo} ${st.agora ? 'Aparece agora para todo mundo' : `Começa ${new Date(inicio).toLocaleString('pt-BR')}`} e termina ${ate}.`, 'Publicar'))) return;
+    if (!(await confirmar(p && R.mudancaGrande(Number(o.pix), pix) ? 'Desconto grande, confira' : 'Publicar a promoção?', `${resumo} ${st.agora ? 'Aparece agora no site' : `Começa ${new Date(inicio).toLocaleString('pt-BR')}`} e termina ${ate}.`, 'Publicar'))) return;
     const anteriores = p ? estado.promocoes.filter((x) => x.produto_id === p.id && R.estadoDaPromocao(x) !== 'encerrada') : [];
     const ok = await comDesfazer(async () => {
       for (const x of anteriores) { const r = await banco.from('promocoes').update({ ativa: false }).eq('id', x.id); if (r.error) return r; }
-      return banco.from('promocoes').insert({
-        titulo, texto, cor_destaque: st.cor, produto_id: p?.id ?? null, armazenamento_gb: p ? o.armazenamento_gb : null,
-        preco_pix: p ? pix : null, preco_cartao: p ? cartao : null, inicio: new Date(inicio).toISOString(), fim: new Date(fim).toISOString(), ativa: true,
-      });
+      return banco.from('promocoes').insert({ titulo, texto, cor_destaque: st.cor, produto_id: p?.id ?? null, armazenamento_gb: p ? o.armazenamento_gb : null,
+        preco_pix: p ? pix : null, preco_cartao: p ? cartao : null, inicio: new Date(inicio).toISOString(), fim: new Date(fim).toISOString(), ativa: true });
     }, st.agora ? 'Promoção no ar. Já aparece no site.' : 'Promoção agendada.');
-    if (ok) { $('folha').close(); await carregar(); }
+    if (ok) $('gaveta').close();
   });
   atualizar();
-  abrirFolha('Nova promoção relâmpago', form);
+  abrirGaveta([el('header', { class: 'gaveta-topo' }, el('div', {}, el('h2', { id: 'gavetaTitulo' }, 'Nova promoção')), el('button', { class: 'icone-btn', 'aria-label': 'Fechar', onclick: () => $('gaveta').close() }, icone('i-fechar'))), form]);
 }
 
-/* ================= histórico ================= */
+/* ================= busca rápida (Ctrl K) ================= */
 
-const ICONE_DO_TIPO = { preco: 'i-etiqueta', estoque: 'i-caixa', promocao: 'i-raio', modelo: 'i-lapis' };
-
-function registro(e, comDesfazerBotao = true) {
-  const meta = el('div', { class: 'registro-meta' },
-    el('span', { 'data-quando': e.quando.getTime() }, R.haQuanto(e.quando)),
-    e.origem === 'voz' ? el('span', { class: 'selo voz' }, icone('i-mic'), 'por voz') : el('span', { class: 'selo' }, 'painel'));
-  const lado = !comDesfazerBotao ? el('span')
-    : e.desfeita ? el('span', { class: 'desfeito-em' }, icone('i-desfazer'), 'Desfeito')
-      : el('button', { class: 'botao fantasma pequeno', onclick: async (ev) => {
-        ev.currentTarget.classList.add('carregando');
-        if (!(await desfazer([e.id]))) ev.currentTarget?.classList.remove('carregando');
-      } }, icone('i-desfazer'), 'Desfazer');
-  return el('div', { class: `registro${e.desfeita ? ' desfeita' : ''}` },
-    el('span', { class: `tipo-icone t-${e.tipo}` }, icone(ICONE_DO_TIPO[e.tipo])),
-    el('div', { class: 'registro-corpo' },
-      el('div', { class: 'registro-titulo' }, el('b', {}, e.acao), el('span', {}, e.alvo)),
-      e.mudancas.length > 0 && el('div', { class: 'mudancas' }, e.mudancas.map((m) => el('span', { class: 'mudanca' },
-        el('em', {}, m.rotulo),
-        m.cor ? [el('i', { style: { '--c': m.de } }), icone('i-flecha'), el('i', { style: { '--c': m.para } })]
-          : [m.de && el('s', {}, m.de), m.de && m.para && icone('i-flecha'), m.para && el('b', {}, m.para)]))),
-      meta),
-    lado);
+const paleta = $('paleta');
+let paletaItens = [];
+let paletaIndice = 0;
+function abrirPaleta() {
+  $('paletaBusca').value = '';
+  desenharPaleta();
+  paleta.showModal();
+  $('paletaBusca').focus();
 }
-
-setInterval(() => document.querySelectorAll('[data-quando]').forEach((x) => { x.textContent = R.haQuanto(Number(x.dataset.quando)); }), 30_000);
-
-function telaHistorico() {
-  const todas = estado.alteracoes.map((a) => R.entradaDoHistorico(a, produto));
-  const conta = Object.fromEntries(R.FILTROS_DO_HISTORICO.map(([v]) => [v, R.filtrarHistorico(todas, v).length]));
-  const lista = el('div', { class: 'dias' });
-  const desenharLista = () => {
-    const filtradas = R.filtrarHistorico(todas, estado.filtroHistorico, estado.buscaHistorico);
-    if (!estado.carregado) { lista.replaceChildren(el('div', { class: 'esqueleto', style: { height: '240px', 'border-radius': '20px' } })); return; }
-    if (!filtradas.length) {
-      lista.replaceChildren(el('div', { class: 'cartao vazio' }, icone('i-historico'), el('b', {}, todas.length ? 'Nada com esse filtro' : 'Nada mudou ainda'), todas.length ? 'Tente outro filtro ou limpe a busca.' : 'Cada preço, venda e promoção vai aparecer aqui, com o botão de desfazer.'));
-      return;
-    }
-    lista.replaceChildren(...R.agruparHistorico(filtradas).map((dia) => el('section', { class: 'dia' },
-      el('h2', { class: 'dia-rotulo' }, dia.rotulo),
-      dia.lotes.map((lote) => {
-        const pendentes = lote.itens.filter((e) => !e.desfeita);
-        return el('article', { class: 'cartao lote' },
-          lote.itens.length > 1 && el('div', { class: 'lote-cabeca' },
-            el('b', {}, lote.alvoBase), el('small', {}, `${lote.itens.length} alterações`),
-            pendentes.length > 1 && el('button', { class: 'botao secundario pequeno', onclick: async (ev) => { ev.currentTarget.classList.add('carregando'); await desfazer(pendentes.map((e) => e.id)); } }, icone('i-desfazer'), 'Desfazer tudo')),
-          lote.itens.map((e) => registro(e)));
-      }))));
-    if (estado.alteracoes.length >= estado.limiteHistorico) {
-      lista.append(el('button', { class: 'botao secundario carregar-mais', onclick: async (ev) => { ev.currentTarget.classList.add('carregando'); estado.limiteHistorico += 120; await carregar(); } }, 'Carregar mais antigas'));
-    }
-  };
-  const filtros = el('div', { class: 'filtros', role: 'group', 'aria-label': 'Filtrar' },
-    R.FILTROS_DO_HISTORICO.map(([v, nome]) => el('button', { 'aria-pressed': String(estado.filtroHistorico === v), onclick: (e) => {
-      estado.filtroHistorico = v;
-      filtros.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
-      desenharLista();
-    } }, nome, el('span', {}, String(conta[v])))));
-  desenharLista();
-  return el('div', { class: 'pagina' },
-    el('header', { class: 'cabeca' }, el('div', {}, el('h1', {}, 'Histórico'), el('p', {}, 'Tudo que mudou no catálogo, de quem e quando. "Desfazer" volta exatamente ao que era.'))),
-    el('div', { class: 'ferramentas' },
-      el('label', { class: 'busca' }, icone('i-busca'), el('input', { type: 'search', placeholder: 'Buscar por modelo ou ação', 'aria-label': 'Buscar no histórico', value: estado.buscaHistorico, oninput: (e) => { estado.buscaHistorico = e.target.value; desenharLista(); } }), el('kbd', {}, '/'))),
-    filtros, lista);
+function desenharPaleta() {
+  const termo = $('paletaBusca').value.trim().toLowerCase();
+  const paginas = Object.entries(TITULOS).map(([k, t]) => ({ rotulo: t, tipo: 'Página', fn: () => { location.hash = `#/${k}`; } }));
+  const acoes = [
+    { rotulo: 'Nova promoção', tipo: 'Ação', fn: abrirNovaPromocao },
+    { rotulo: 'Cadastrar produto', tipo: 'Ação', fn: abrirNovoProduto },
+    { rotulo: 'Falar com o assistente', tipo: 'Ação', fn: () => document.querySelector('.assistente-btn')?.click() },
+  ];
+  const produtos = estado.produtos.map((p) => ({ rotulo: p.nome, tipo: p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo', fn: () => abrirProduto(p.id) }));
+  paletaItens = [...produtos, ...acoes, ...paginas].filter((i) => !termo || i.rotulo.toLowerCase().includes(termo)).slice(0, 12);
+  paletaIndice = 0;
+  $('paletaLista').replaceChildren(...(paletaItens.length ? paletaItens.map((i, n) => el('li', {}, el('button', { role: 'option', 'aria-selected': String(n === 0), onclick: () => escolherPaleta(n) }, i.rotulo, el('small', {}, i.tipo))))
+    : [el('li', { class: 'mudo', style: { padding: 'var(--space-sm)' } }, 'Nada encontrado.')]));
 }
+function escolherPaleta(n) { const item = paletaItens[n]; paleta.close(); item?.fn(); }
+$('paletaBusca').addEventListener('input', desenharPaleta);
+$('paletaBusca').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    paletaIndice = (paletaIndice + (e.key === 'ArrowDown' ? 1 : -1) + paletaItens.length) % Math.max(1, paletaItens.length);
+    $('paletaLista').querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-selected', String(n === paletaIndice)));
+  }
+  if (e.key === 'Enter') { e.preventDefault(); escolherPaleta(paletaIndice); }
+});
+paleta.addEventListener('click', (e) => { if (e.target === paleta) paleta.close(); });
+document.addEventListener('click', (e) => { if (e.target.closest('[data-abrir-paleta]')) { $('menuLista').hidden = true; abrirPaleta(); } });
 
-/* ================= relógios e início ================= */
+document.addEventListener('keydown', (e) => {
+  if ($('telaPainel').hidden) return;
+  const digitando = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirPaleta(); return; }
+  if (digitando || document.querySelector('dialog[open]')) return;
+  if (e.key === '/') { e.preventDefault(); const i = conteudo.querySelector('.procurar input'); i ? i.focus() : abrirPaleta(); }
+  if (e.key.toLowerCase() === 'j') { e.preventDefault(); document.querySelector('.assistente-btn')?.click(); }
+});
+
+/* ================= menu, relógios, sessão ================= */
+
+$('menuBotao').addEventListener('click', () => {
+  const abrir = $('menuLista').hidden;
+  $('menuLista').hidden = !abrir;
+  $('menuBotao').setAttribute('aria-expanded', String(abrir));
+});
+document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) { $('menuLista').hidden = true; $('menuBotao').setAttribute('aria-expanded', 'false'); } });
+document.querySelectorAll('[data-sair]').forEach((b) => b.addEventListener('click', async () => {
+  $('menuLista').hidden = true;
+  if (await confirmar('Sair do painel?', 'Para entrar de novo, use o e-mail e a senha.', 'Sair')) sair();
+}));
 
 setInterval(() => {
-  document.querySelectorAll('[data-fim]').forEach((e) => {
-    const falta = Number(e.dataset.fim) - Date.now();
-    e.textContent = R.restante(falta);
-    if (falta <= 0 && !e.dataset.virou) { e.dataset.virou = '1'; carregar(); }
+  if (document.hidden) return;
+  document.querySelectorAll('[data-fim]').forEach((x) => {
+    const falta = Number(x.dataset.fim) - Date.now();
+    const t = R.restante(falta);
+    if (x.textContent !== t) x.textContent = t;
+    if (falta <= 0 && !x.dataset.virou) { x.dataset.virou = '1'; carregar(); }
   });
 }, 1000);
 
-window.addEventListener('scroll', () => document.querySelector('.topo-movel')?.classList.toggle('rolou', window.scrollY > 4), { passive: true });
-document.querySelectorAll('[data-sair]').forEach((b) => b.addEventListener('click', async () => {
-  if (await confirmar('Sair do painel?', 'Você vai precisar do e-mail e da senha para entrar de novo.', 'Sair')) sair();
-}));
 ['pointerdown', 'keydown'].forEach((t) => addEventListener(t, registrarAtividade, { passive: true }));
 setInterval(verificarInatividade, 60_000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) verificarInatividade(); });
 banco.auth.onAuthStateChange((evento) => { if (evento === 'SIGNED_OUT' && !$('telaPainel').hidden) sair(); });
+window.addEventListener('beforeunload', (e) => { if (estado.rascunhoPrecos.size || contarMudancasGaveta() > 0) e.preventDefault(); });
+
+// Painel publicado de novo: recarrega sozinho quando não há nada sendo editado.
+(function vigiarVersaoNova() {
+  const arquivos = ['/', '/js/painel.js', '/js/voz.js', '/css/painel.css'];
+  let marca = null;
+  const conferir = async () => {
+    if (document.hidden) return;
+    try {
+      const atual = (await Promise.all(arquivos.map((a) => fetch(a, { method: 'HEAD', cache: 'no-store' }).then((r) => r.headers.get('etag') || '')))).join('|');
+      if (marca === null) { marca = atual; return; }
+      if (atual !== marca && !document.querySelector('dialog[open]') && !estado.rascunhoPrecos.size && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) location.reload();
+    } catch { /* sem rede: confere na próxima */ }
+  };
+  conferir();
+  setInterval(conferir, 120_000);
+  document.addEventListener('visibilitychange', conferir);
+})();
 
 (async () => {
   if (await verificarInatividade()) return;

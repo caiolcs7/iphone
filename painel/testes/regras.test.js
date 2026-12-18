@@ -70,7 +70,7 @@ test('histórico: preço vira "Preço baixou" com de/para', () => {
 test('histórico: unidade de seminovo, vendido, fotos e promoção encerrada', () => {
   const rosa = { produto_id: '16', nome: 'Rosa', fotos: ['a'], vendido: false, bateria: 96 };
   const vendido = entradaDoHistorico({ tabela: 'cores', acao: 'UPDATE', antes: rosa, depois: { ...rosa, vendido: true }, criada_em: 0 }, modelo);
-  assert.deepEqual([vendido.tipo, vendido.alvo, vendido.acao], ['estoque', 'iPhone 16 · Rosa', 'Vendido']);
+  assert.deepEqual([vendido.tipo, vendido.alvo, vendido.acao], ['estoque', 'iPhone 16, Rosa', 'Vendido']);
   assert.equal(entradaDoHistorico({ tabela: 'cores', acao: 'INSERT', depois: rosa, criada_em: 0 }, modelo).acao, 'Unidade adicionada');
   assert.equal(entradaDoHistorico({ tabela: 'cores', acao: 'UPDATE', antes: rosa, depois: { ...rosa, fotos: ['a', 'b', 'c'] }, criada_em: 0 }, modelo).acao, '2 fotos adicionadas');
   const promo = { produto_id: '17p', armazenamento_gb: 256, titulo: 'X', ativa: true };
@@ -80,10 +80,10 @@ test('histórico: unidade de seminovo, vendido, fotos e promoção encerrada', (
 
 test('histórico: dias e lotes', () => {
   const agora = new Date(2026, 11, 17, 15, 0).getTime();
-  const e = (min, alvo, tipo = 'preco', origem = 'painel') => ({ alvo, tipo, origem, acao: 'x', quando: new Date(agora - min * 60_000) });
+  const e = (min, alvo, tipo = 'preco', origem = 'painel') => ({ alvo, tipo, origem, acao: 'x', quando: new Date(agora - min * 60_000), modelo: alvo.replace(/ \d+ (GB|TB)$/, '').split(',')[0] });
   const dias = agruparHistorico([
     e(1, 'iPhone 17 Pro 256 GB'), e(2, 'iPhone 17 Pro 512 GB'), e(3, 'iPhone 17 Pro 1 TB'),
-    e(10, 'iPhone 16 · Rosa', 'estoque'), e(60 * 24, 'iPhone Air 256 GB'),
+    e(10, 'iPhone 16, Rosa', 'estoque'), e(60 * 24, 'iPhone Air 256 GB'),
   ], agora);
   assert.deepEqual(dias.map((d) => d.rotulo), ['Hoje', 'Ontem']);
   assert.deepEqual(dias[0].lotes.map((l) => l.itens.length), [3, 1], 'os 3 preços do 17 Pro viram um lote');
@@ -93,11 +93,11 @@ test('histórico: dias e lotes', () => {
 });
 
 test('histórico: filtros e busca', () => {
-  const lista = [{ tipo: 'preco', origem: 'voz', alvo: 'iPhone 17 Pro', acao: 'Preço baixou' }, { tipo: 'estoque', origem: 'painel', alvo: 'iPhone 16 · Rosa', acao: 'Vendido' }];
+  const lista = [{ tipo: 'preco', origem: 'voz', alvo: 'iPhone 17 Pro', acao: 'Preço baixou' }, { tipo: 'estoque', origem: 'painel', alvo: 'iPhone 16, Rosa', acao: 'Vendido' }];
   assert.equal(filtrarHistorico(lista, 'voz').length, 1);
   assert.equal(filtrarHistorico(lista, 'estoque').length, 1);
   assert.equal(filtrarHistorico(lista, 'todos', 'rosa').length, 1);
-  assert.equal(filtrarHistorico(lista, 'todos', 'vendido')[0].alvo, 'iPhone 16 · Rosa');
+  assert.equal(filtrarHistorico(lista, 'todos', 'vendido')[0].alvo, 'iPhone 16, Rosa');
 });
 
 import { fimDaPromocao, estadoDaPromocao, restante, cartaoProporcional, desconto, textoDaOferta } from '../js/regras.js';

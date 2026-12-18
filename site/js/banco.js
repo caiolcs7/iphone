@@ -97,6 +97,29 @@ const Banco=(()=>{
   recarregar();
   escutar(recarregar);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)recarregar()});
+  addEventListener('focus',recarregar);
+  addEventListener('online',recarregar);
+  // Reserva: se o celular derrubar a conexão em tempo real, a página confere sozinha a cada 40 s.
+  setInterval(()=>{if(!document.hidden)recarregar()},40000);
+  vigiarVersaoNova();
+ }
+
+ // Site publicado de novo (código novo): recarrega sozinho quando o visitante não está no meio de algo.
+ function vigiarVersaoNova(){
+  const arquivos=['/','/js/app.js','/js/banco.js','/css/site.css'];
+  let marca=null;
+  const conferir=async()=>{
+   if(document.hidden)return;
+   try{
+    const etags=await Promise.all(arquivos.map(a=>fetch(a,{method:'HEAD',cache:'no-store'}).then(r=>r.headers.get('etag')||'')));
+    const atual=etags.join('|');
+    if(marca===null){marca=atual;return}
+    if(atual!==marca&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))location.reload();
+   }catch{}
+  };
+  conferir();
+  setInterval(conferir,120000);
+  document.addEventListener('visibilitychange',conferir);
  }
 
  return {acompanhar,paraVitrine,comPromocoes,proximaVirada};

@@ -59,7 +59,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   function abrir(comecarOuvindo) {
     if (!dialogo.open) dialogo.showModal();
     if (!conversa.children.length) {
-      balao('ia', 'Oi! O que você quer mudar na loja?');
+      balao('ia', 'Diga o que quer mudar. Pode ser um preço, uma cor que acabou ou uma promoção.');
       conversa.append(el('div', { class: 'sugestoes' }, SUGESTOES.map((t) => el('button', { type: 'button', onclick: () => { if (ocupado) return; balao('dono', t); enviar({ texto: t }); } }, t))));
     }
     if (comecarOuvindo && !ouvindo && !ocupado && $('vozDigitar').hidden) ouvir();
@@ -118,7 +118,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       parcial?.remove();
       if (falhou === 'not-allowed' || falhou === 'service-not-allowed') { balao('ia', 'O microfone está bloqueado. Libere nas configurações do navegador ou toque no teclado para digitar.'); return; }
       if (falhou === 'network' || falhou === 'language-not-supported') { ouvirGravando(); return; }
-      balao('ia', 'Não ouvi nada. Toque no microfone e fale perto do celular.');
+      balao('ia', 'Não ouvi nada. Toque de novo e fale perto do microfone.');
     };
     try { r.start(); } catch { ouvirGravando(); return; }
     estado('Ouvindo… pode falar', 'ouvindo-sem-nivel');
@@ -148,7 +148,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       const blob = await g.parar();
       estado('Toque para falar');
       if (!enviarAudio) return;
-      if (!falou || Date.now() - inicio < 700) { balao('ia', 'Não ouvi nada. Toque no microfone e fale perto do celular.'); return; }
+      if (!falou || Date.now() - inicio < 700) { balao('ia', 'Não ouvi nada. Toque de novo e fale perto do microfone.'); return; }
       const aguarde = balao('dono', 'Áudio enviado', true);
       try {
         const { base64 } = await paraWavBase64(blob);
@@ -210,8 +210,8 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   function ticket(r) {
     const [nomeIcone, rotulo] = TIPOS[r.acao] ?? ['i-check', 'Alteração'];
     const tipo = el('div', { class: 'ticket-tipo' }, icone(nomeIcone), rotulo);
-    const confirmar = el('button', { class: 'botao primario' }, icone('i-check'), 'Confirmar');
-    const cancelar = el('button', { class: 'botao secundario' }, 'Cancelar');
+    const confirmar = el('button', { class: 'btn tinta' }, icone('i-check'), 'Confirmar');
+    const cancelar = el('button', { class: 'btn' }, 'Cancelar');
     const acoes = el('div', { class: 'ticket-acoes' }, cancelar, confirmar);
     const cartao = el('div', { class: `ticket${r.grande ? ' grande' : ''}` },
       tipo,
@@ -225,7 +225,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
     cancelar.addEventListener('click', () => {
       window.speechSynthesis?.cancel();
       cartao.classList.add('fechado');
-      tipo.lastChild.textContent = `${rotulo} · cancelado`;
+      tipo.lastChild.textContent = `${rotulo}, cancelado`;
       acoes.remove();
       cartao.querySelector('.ticket-alerta')?.remove();
     });
@@ -253,8 +253,8 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       cartao.classList.remove('grande');
       cartao.classList.add('feito');
       cartao.querySelector('.ticket-alerta')?.remove();
-      tipo.replaceChildren(icone('i-check'), 'Feito · já está no site');
-      const desfazerBotao = el('button', { class: 'botao secundario' }, icone('i-desfazer'), 'Desfazer');
+      tipo.replaceChildren(icone('i-check'), 'Feito. Já aparece no site.');
+      const desfazerBotao = el('button', { class: 'btn' }, icone('i-desfazer'), 'Desfazer');
       desfazerBotao.addEventListener('click', async () => {
         desfazerBotao.classList.add('carregando');
         if (await desfazer(feitas)) {
@@ -264,7 +264,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
           desfazerBotao.remove();
         } else desfazerBotao.classList.remove('carregando');
       });
-      acoes.replaceChildren(desfazerBotao, el('button', { class: 'botao primario', onclick: () => ouvir() }, icone('i-mic'), 'Outro pedido'));
+      acoes.replaceChildren(desfazerBotao, el('button', { class: 'btn tinta', onclick: () => ouvir() }, icone('i-mic'), 'Outro pedido'));
       aoMudar?.();
     });
   }

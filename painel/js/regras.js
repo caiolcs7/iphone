@@ -64,7 +64,8 @@ export function entradaDoHistorico(a, modelo = () => undefined) {
   const antes = a.antes ?? {};
   const depois = a.depois ?? {};
   const nome = (id) => modelo(id)?.nome ?? id;
-  const base = { id: a.id, origem: a.origem, quando: new Date(a.criada_em), desfeita: Boolean(a.desfeita_em), mudancas: [] };
+  const base = { id: a.id, origem: a.origem, quando: new Date(a.criada_em), desfeita: Boolean(a.desfeita_em), mudancas: [],
+    modelo: a.tabela === 'produtos' ? linha.nome : nome(linha.produto_id) ?? linha.titulo };
   const mudou = (c) => JSON.stringify(antes[c]) !== JSON.stringify(depois[c]);
 
   if (a.tabela === 'precos') {
@@ -80,7 +81,7 @@ export function entradaDoHistorico(a, modelo = () => undefined) {
 
   if (a.tabela === 'cores') {
     const seminovo = modelo(linha.produto_id)?.condicao === 'seminovo';
-    const alvo = `${nome(linha.produto_id)} · ${linha.nome}`;
+    const alvo = `${nome(linha.produto_id)}, ${linha.nome}`;
     const coisa = seminovo ? 'Unidade' : 'Cor';
     if (a.acao === 'INSERT') return { ...base, tipo: 'estoque', alvo, acao: `${coisa} adicionada` };
     if (a.acao === 'DELETE') return { ...base, tipo: 'estoque', alvo, acao: `${coisa} removida` };
@@ -152,9 +153,10 @@ export function agruparHistorico(entradas, agora = Date.now()) {
     if (!dia || dia.rotulo !== rotulo) dias.push((dia = { rotulo, lotes: [] }));
     const lote = dia.lotes.at(-1);
     const ultimo = lote?.itens.at(-1);
-    const mesmoAlvo = lote && lote.alvoBase === e.alvo.split(' · ')[0].replace(/ \d+ (GB|TB)$/, '') && lote.origem === e.origem && lote.tipo === e.tipo;
+    const base = e.modelo ?? e.alvo;
+    const mesmoAlvo = lote && lote.alvoBase === base && lote.origem === e.origem && lote.tipo === e.tipo;
     if (mesmoAlvo && ultimo.quando - e.quando < 3 * 60 * 1000) lote.itens.push(e);
-    else dia.lotes.push({ alvoBase: e.alvo.split(' · ')[0].replace(/ \d+ (GB|TB)$/, ''), origem: e.origem, tipo: e.tipo, itens: [e] });
+    else dia.lotes.push({ alvoBase: base, origem: e.origem, tipo: e.tipo, itens: [e] });
   }
   return dias;
 }

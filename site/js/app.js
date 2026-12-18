@@ -47,7 +47,8 @@ function restante(ms){
  const s=Math.max(0,Math.floor(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),z=n=>String(n).padStart(2,'0');
  return d?`${d}d ${h}h`:h?`${h}h ${z(m)}min`:`${z(m)}:${z(s%60)}`;
 }
-setInterval(()=>document.querySelectorAll('[data-fim]').forEach(e=>{e.textContent=restante(+e.dataset.fim-Date.now())}),1000);
+// Só mexe no texto que mudou e para quando a aba está escondida: o contador não força o navegador a recalcular a página toda.
+setInterval(()=>{if(document.hidden)return;document.querySelectorAll('[data-fim]').forEach(e=>{const t=restante(+e.dataset.fim-Date.now());if(e.textContent!==t)e.textContent=t})},1000);
 ['navwa','sheetWa','closeWa','ftWa','mbarWa'].forEach(i=>$(i).href=wa('Olá, LCA Store! Vim pelo site e queria tirar uma dúvida.'));
 
 /* menu do celular */
@@ -586,8 +587,16 @@ function desenharFaixa(f){
 }
 /* catálogo ao vivo: o embutido acima aparece na hora; o do banco substitui assim que chega
    e de novo a cada mudança feita pelo dono no painel */
+let assinaturaAtual='';
 function aplicarCatalogo(novo,faixa){
+ // Redesenha só quando algo visível mudou de verdade (preço, cor, estoque, promoção).
+ const assinatura=JSON.stringify([novo,novo.map(p=>p.gb.map(x=>x.de)),faixa&&[faixa.id,faixa.titulo,faixa.texto,faixa.cor_destaque,faixa.fim]]);
+ if(assinatura===assinaturaAtual)return;
+ assinaturaAtual=assinatura;
+ const faixaAntes=faixaEl.classList.contains('relampago');
  desenharFaixa(faixa);
+ // A faixa muda a altura do topo: as seções animadas na rolagem precisam recalcular as posições.
+ if(faixaAntes!==!!faixa&&window.ScrollTrigger)requestAnimationFrame(()=>ScrollTrigger.refresh());
  if(!novo.length)return;
  P.splice(0,P.length,...novo);P.forEach(p=>p.g=p.cores[0][2]);
  const p=cur();

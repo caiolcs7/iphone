@@ -576,3 +576,7 @@ dialog .db p+p{margin-top:10px}
 s.de{color:var(--mute);font-weight:400;font-size:.62em;margin-right:8px;text-decoration-thickness:1px;letter-spacing:0}
 .shelf .pr s.de{font-size:.92em;margin-right:5px}
 #oModels s.de{font-size:.85em;margin-right:6px}
+
+/* contador: largura fixa e layout contido, para a troca do texto a cada segundo não mexer no resto da página */
+[data-fim]{display:inline-block;min-width:5.2ch;font-variant-numeric:tabular-nums}
+.promo.relampago,.tg.oferta{contain:layout paint}
