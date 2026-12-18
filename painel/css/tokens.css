@@ -8,12 +8,12 @@
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(97% 0.006 55); --color-paper-2: oklch(94.5% 0.007 55); --color-paper-3: oklch(91.5% 0.009 55);
-  --color-ink: oklch(21% 0.012 38); --color-ink-2: oklch(29% 0.013 40); --color-muted: oklch(47% 0.013 45);
-  --color-rule: oklch(87% 0.009 55); --color-rule-2: oklch(81% 0.011 55);
-  --color-accent: oklch(62% 0.11 70); --color-accent-ink: oklch(21% 0.012 38); --color-accent-2: oklch(47% 0.1 64); --color-focus: oklch(50% 0.11 64);
-  --color-cotton: oklch(98.8% 0.0045 80); --color-desk: oklch(94.3% 0.008 64); --color-print: oklch(23% 0.012 38);
-  --color-board: oklch(22% 0.011 40); --color-board-type: oklch(96.5% 0.006 70); --color-paid: oklch(55.5% 0.15 33);
+  --color-paper: oklch(97% 0.006 255); --color-paper-2: oklch(94.5% 0.007 255); --color-paper-3: oklch(91.5% 0.009 255);
+  --color-ink: oklch(21% 0.012 255); --color-ink-2: oklch(29% 0.013 255); --color-muted: oklch(47% 0.013 255);
+  --color-rule: oklch(87% 0.009 255); --color-rule-2: oklch(81% 0.011 255);
+  --color-accent: oklch(56% 0.16 256); --color-accent-ink: oklch(21% 0.012 255); --color-accent-2: oklch(48% 0.15 258); --color-focus: oklch(55% 0.17 256);
+  --color-cotton: oklch(98.8% 0.0045 255); --color-desk: oklch(94.3% 0.008 255); --color-print: oklch(23% 0.012 255);
+  --color-board: oklch(22% 0.022 258); --color-board-type: oklch(96.5% 0.006 255); --color-paid: oklch(55.5% 0.15 33);
   --shade: 32% 0.03 50; --lit: 100% 0.005 80; --deep: 7% 0.01 40;
   --font-display: "General Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; --font-body: var(--font-display);
   --font-outlier: "Geist Mono", ui-monospace, monospace;
@@ -24,12 +24,12 @@
   --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
   --tracking-display: -0.03em; --display-weight: 600;
   /* LCA: latão e dourado da marca, estados do estoque e das ofertas */
-  --color-gold: oklch(83% 0.07 75); --color-gold-ink: oklch(22% 0.011 40);
+  --color-gold: oklch(70% 0.13 250); --color-gold-ink: oklch(99% 0.004 250);
   --color-ok: oklch(48% 0.11 150); --color-ok-bg: oklch(95.5% 0.025 150);
   --color-warn: oklch(50% 0.11 60); --color-warn-bg: oklch(95.5% 0.03 75);
   --color-err: oklch(50% 0.17 27); --color-err-bg: oklch(95.5% 0.025 27);
-  --color-oferta: oklch(52% 0.19 27); --color-oferta-type: oklch(98.5% 0.005 60);
-  --color-board-muted: oklch(72% 0.012 60); --color-board-rule: oklch(32% 0.012 40);
+  --color-oferta: oklch(52% 0.19 27); --color-oferta-type: oklch(98.5% 0.005 255);
+  --color-board-muted: oklch(72% 0.012 255); --color-board-rule: oklch(32% 0.012 255);
   --color-white: oklch(100% 0 0);
   --scrim: oklch(20% 0.012 40 / 0.42);
   --shadow-float: 0 2px 6px oklch(20% 0.01 35 / 0.06), 0 24px 56px -20px oklch(20% 0.01 35 / 0.38);

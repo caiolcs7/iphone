@@ -289,8 +289,9 @@ async function carregar() {
       banco.from('promocoes').select('*').order('inicio', { ascending: false }).limit(60),
       banco.from('alteracoes').select('*').neq('origem', 'desfazer').order('id', { ascending: false }).limit(estado.limiteHistorico),
     ]);
-    if (error) { estado.erro = error; if (!estado.carregado) desenhar(); aviso(mensagemDeErro(error), { tipo: 'erro' }); return; }
+    if (error) { falhas.banco = true; mostrarFalha(); estado.erro = error; if (!estado.carregado) desenhar(); aviso(mensagemDeErro(error), { tipo: 'erro' }); return; }
     estado.erro = null;
+    if (falhas.banco) { falhas.banco = false; mostrarFalha(); }
     estado.produtos = data.map((p) => ({ ...p,
       precos: p.precos.sort((a, b) => a.armazenamento_gb - b.armazenamento_gb),
       cores: p.cores.sort((a, b) => a.ordem - b.ordem || a.id - b.id) }));
@@ -312,6 +313,17 @@ function redesenharSeguro() {
   desenhar({ manterRolagem: true });
 }
 
+const falhas = { canal: false, banco: false };
+// O aviso só aparece quando algo quebra: sem internet, banco fora do ar ou atualização em tempo real caída.
+function mostrarFalha() {
+  const texto = !navigator.onLine ? 'Sem internet' : falhas.banco ? 'Banco fora do ar' : falhas.canal ? 'Sem atualização automática' : '';
+  document.querySelectorAll('[data-ao-vivo]').forEach((x) => {
+    x.hidden = !texto;
+    x.querySelector('span').textContent = texto;
+    x.title = texto ? 'O painel tenta de novo sozinho.' : '';
+  });
+}
+
 function escutarMudancas() {
   if (canal) return;
   let espera;
@@ -319,12 +331,11 @@ function escutarMudancas() {
   canal = banco.channel('painel');
   for (const table of ['produtos', 'precos', 'cores', 'promocoes']) canal.on('postgres_changes', { event: '*', schema: 'public', table }, recarregar);
   canal.subscribe((s) => {
-    const on = s === 'SUBSCRIBED';
-    document.querySelectorAll('[data-ao-vivo]').forEach((x) => {
-      x.classList.toggle('on', on);
-      x.querySelector('span').textContent = on ? 'Ao vivo' : 'Reconectando';
-    });
+    falhas.canal = s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED';
+    mostrarFalha();
   });
+  addEventListener('online', () => { mostrarFalha(); recarregar(); });
+  addEventListener('offline', mostrarFalha);
   addEventListener('focus', recarregar);
   setInterval(() => { if (!document.hidden) recarregar(); }, 60_000);
 }
