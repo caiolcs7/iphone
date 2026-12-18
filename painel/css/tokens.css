@@ -19,9 +19,9 @@
   --font-outlier: "Geist Mono", ui-monospace, monospace;
   --radius-card: 8px; --radius-input: 6px; --radius-pill: 999px; --radius-stock: 8px; --rule-hair: 1px;
   --shadow-card: 0 1px 2px oklch(20% 0.01 35 / 0.05);
-  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), inset 0 -1px 0 oklch(var(--shade) / 0.07), 0 0 0 0.5px oklch(var(--shade) / 0.22), 0 1px 0 oklch(var(--shade) / 0.12);
-  --cast-stock: 6px 5px 10px -6px oklch(var(--shade) / 0.3); --cast-stock-lift: 12px 10px 18px -8px oklch(var(--shade) / 0.3);
-  --press-groove: inset 1px 1.5px 2px oklch(var(--shade) / 0.16), inset -1px -1px 0 oklch(var(--lit) / 0.9), 0 0 0 0.5px oklch(var(--shade) / 0.2);
+  --edge-stock: 0 0 0 1px var(--color-rule), 0 1px 2px oklch(20% 0.02 255 / 0.04);
+  --cast-stock: 0 1px 2px oklch(20% 0.02 255 / 0.05); --cast-stock-lift: 0 4px 12px -4px oklch(20% 0.02 255 / 0.14);
+  --press-groove: inset 0 0 0 1px var(--color-rule);
   --tracking-display: -0.03em; --display-weight: 600;
   /* LCA: latão e dourado da marca, estados do estoque e das ofertas */
   --color-gold: oklch(70% 0.13 250); --color-gold-ink: oklch(99% 0.004 250);
@@ -30,8 +30,10 @@
   --color-err: oklch(50% 0.17 27); --color-err-bg: oklch(95.5% 0.025 27);
   --color-oferta: oklch(52% 0.19 27); --color-oferta-type: oklch(98.5% 0.005 255);
   --color-board-muted: oklch(72% 0.012 255); --color-board-rule: oklch(32% 0.012 255);
+  --console: oklch(17.5% 0.022 258); --console-2: oklch(22% 0.024 258); --console-rule: oklch(30% 0.024 258); --console-type: oklch(95% 0.008 250); --console-muted: oklch(66% 0.02 255); --sinal: oklch(80% 0.12 215);
+  --sombra-btn: 0 1px 0 oklch(20% 0.02 255 / 0.05); --grade-console: oklch(100% 0 0 / 0.045); --scrim-console: oklch(15% 0.02 258 / 0.35); --mascara: oklch(0% 0 0);
   --color-white: oklch(100% 0 0);
   --scrim: oklch(20% 0.012 40 / 0.42);
-  --shadow-float: 0 2px 6px oklch(20% 0.01 35 / 0.06), 0 24px 56px -20px oklch(20% 0.01 35 / 0.38);
+  --shadow-float: 0 2px 6px oklch(20% 0.02 255 / 0.06), 0 20px 48px -20px oklch(20% 0.02 255 / 0.32);
   --font-ui: var(--font-display);
 }

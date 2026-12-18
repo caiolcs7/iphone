@@ -37,9 +37,42 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   let ouvindo = null; // { parar(), cancelar() }
   let ocupado = false;
 
+  // Osciloscópio: linha parada quando espera, oscila com a voz quando ouve, corre devagar quando pensa.
+  const osc = $('vozOsc');
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let quadroOsc = 0, fase = 0, amp = 0;
+  function desenharOsc() {
+    const ctx = osc.getContext('2d');
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = osc.clientWidth, h = osc.clientHeight;
+    if (osc.width !== Math.round(w * dpr)) { osc.width = Math.round(w * dpr); osc.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const cor = getComputedStyle(osc).getPropertyValue('--sinal').trim() || '#7fd3f0';
+    const escutando = mic.classList.contains('ouvindo');
+    const pensando = mic.classList.contains('ocupado');
+    const nivel = parseFloat(mic.style.getPropertyValue('--nivel')) || 0;
+    const alvo = escutando ? (mic.classList.contains('sem-nivel') ? 0.45 + 0.25 * Math.sin(fase * 0.7) : Math.min(1, 0.12 + nivel * 2.2)) : pensando ? 0.18 : 0.02;
+    amp += (alvo - amp) * 0.18;
+    fase += escutando ? 0.16 : pensando ? 0.06 : 0.02;
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, h / 2 + 0.5); ctx.lineTo(w, h / 2 + 0.5); ctx.stroke();
+    ctx.strokeStyle = cor; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 2) {
+      const t = x / w;
+      const envelope = Math.sin(Math.PI * t);
+      const y = h / 2 + envelope * amp * (h * 0.42) * (Math.sin(t * 22 + fase * 3) * 0.6 + Math.sin(t * 51 - fase * 5) * 0.3 + Math.sin(t * 9 + fase) * 0.1);
+      x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    if (dialogo.open && !parado) quadroOsc = requestAnimationFrame(desenharOsc);
+  }
+  new MutationObserver(() => { if (parado) desenharOsc(); }).observe(mic, { attributes: true, attributeFilter: ['class'] });
+
   document.addEventListener('click', (e) => { if (e.target.closest('[data-abrir-voz]')) abrir(true); });
   $('vozFechar').addEventListener('click', () => dialogo.close());
-  dialogo.addEventListener('close', () => { ouvindo?.cancelar(); window.speechSynthesis?.cancel(); });
+  dialogo.addEventListener('close', () => { ouvindo?.cancelar(); window.speechSynthesis?.cancel(); cancelAnimationFrame(quadroOsc); });
   mic.addEventListener('click', () => (ouvindo ? ouvindo.parar() : ouvir()));
   $('vozTeclado').addEventListener('click', () => {
     const mostrar = $('vozDigitar').hidden;
@@ -57,7 +90,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   });
 
   function abrir(comecarOuvindo) {
-    if (!dialogo.open) dialogo.showModal();
+    if (!dialogo.open) { dialogo.showModal(); cancelAnimationFrame(quadroOsc); requestAnimationFrame(desenharOsc); }
     if (!conversa.children.length) {
       balao('ia', 'Diga o que quer mudar. Pode ser um preço, uma cor que acabou ou uma promoção.');
       conversa.append(el('div', { class: 'sugestoes' }, SUGESTOES.map((t) => el('button', { type: 'button', onclick: () => { if (ocupado) return; balao('dono', t); enviar({ texto: t }); } }, t))));

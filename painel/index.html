@@ -92,7 +92,7 @@
       <div class="topo-direita">
         <button class="busca-btn" data-abrir-paleta><svg class="ico" aria-hidden="true"><use href="#i-busca"/></svg>Buscar modelo ou ação<kbd>Ctrl K</kbd></button>
         <span class="conexao" data-ao-vivo role="status" hidden><svg class="ico" aria-hidden="true"><use href="#i-sinal"/></svg><span>Sem conexão</span></span>
-        <button class="assistente-btn" data-abrir-voz aria-label="Abrir o assistente de voz"><span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Assistente</span><kbd>J</kbd></button>
+        <button class="assistente-btn" data-abrir-voz aria-label="Abrir o assistente de voz"><svg class="marca-sinal" viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h5l2-6 3 12 3-9 2 5 2-2h9"/></svg><span>Assistente</span><kbd>J</kbd></button>
         <div class="menu">
           <button class="icone-btn" id="menuBotao" aria-haspopup="true" aria-expanded="false" aria-label="Mais opções"><svg class="ico"><use href="#i-menu"/></svg></button>
           <div class="menu-lista" id="menuLista" hidden>
@@ -125,20 +125,21 @@
 
 <dialog id="voz" class="assistente" aria-labelledby="vozTitulo">
   <header class="assistente-topo">
-    <span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <div><h2 id="vozTitulo">Assistente</h2><small>Peça mudanças de preço, estoque e promoção</small></div>
+    <svg class="marca-sinal" viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h5l2-6 3 12 3-9 2 5 2-2h9"/></svg>
+    <div><h2 id="vozTitulo">Assistente da loja</h2><small>Fale ou digite o que mudar no site</small></div>
+    <kbd class="tecla-esc">Esc</kbd>
     <button class="icone-btn" id="vozFechar" aria-label="Fechar"><svg class="ico"><use href="#i-fechar"/></svg></button>
   </header>
   <div id="conversa" class="conversa" aria-live="polite"></div>
   <footer class="assistente-pe">
+    <canvas id="vozOsc" class="osciloscopio" height="56" aria-hidden="true"></canvas>
     <form id="vozDigitar" class="voz-digitar" hidden>
       <input id="vozTexto" maxlength="300" placeholder="Ex.: baixa o 17 Pro de 256 pra 8.999" aria-label="Digite o pedido" autocomplete="off" enterkeyhint="send">
       <button class="btn tinta">Enviar</button>
     </form>
     <div class="voz-controles">
       <button class="icone-btn" id="vozTeclado" aria-label="Digitar em vez de falar" aria-pressed="false"><svg class="ico"><use href="#i-teclado"/></svg></button>
-      <button id="vozMic" class="mic-grande" aria-label="Falar"><span class="ondas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
-      <span class="voz-estado" id="vozEstado">Toque para falar</span>
+      <button id="vozMic" class="mic-grande" aria-label="Falar"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span class="voz-estado" id="vozEstado">Toque para falar</span></button>
     </div>
   </footer>
 </dialog>

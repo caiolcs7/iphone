@@ -179,12 +179,13 @@ export const CORES_DE_DESTAQUE = [
   ['#1f6f3d', 'Verde'], ['#0059b3', 'Azul'], ['#6b2fbf', 'Roxo'],
 ];
 
-export const DURACOES = [['1', '1 hora'], ['3', '3 horas'], ['6', '6 horas'], ['24', '24 horas'], ['hoje', 'Até 23:59 de hoje']];
+export const DURACOES = [['1', '1 hora'], ['3', '3 horas'], ['6', '6 horas'], ['hoje', 'Até 23:59 de hoje'], ['24', '1 dia'], ['72', '3 dias'], ['168', '7 dias'], ['ate', 'Até uma data']];
 
 const HORA = 60 * 60 * 1000;
 
 // Fim a partir do início e da duração escolhida. "hoje" fecha às 23:59 do dia em que começa.
-export function fimDaPromocao(inicio, duracao) {
+export function fimDaPromocao(inicio, duracao, fimEscolhido) {
+  if (duracao === 'ate') return fimEscolhido ? new Date(fimEscolhido).getTime() : NaN;
   if (duracao === 'hoje') {
     const d = new Date(inicio);
     d.setHours(23, 59, 0, 0);
