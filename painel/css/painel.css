@@ -473,7 +473,7 @@ fieldset.secao legend { padding: 0; margin-bottom: var(--space-sm); font-size: v
 .entrar-palco { display: grid; justify-items: center; gap: var(--space-sm); }
 .entrar-no { width: 220px; height: 220px; display: block; animation: no-surge 900ms cubic-bezier(.32, .72, 0, 1) both; }
 @keyframes no-surge { from { opacity: 0; transform: scale(.85) rotate(-20deg); } }
-.entrar .marca-lca { width: 96px; height: 34px; color: var(--ap-fundo); }
+.entrar .marca-lca { width: 132px; height: 46px; color: var(--ap-fundo); }
 .entrar-titulo { font-size: 15px; color: var(--ios-cinza-texto); letter-spacing: 0.01em; margin-top: calc(var(--space-2xs) * -1); }
 .entrar-form { width: min(360px, 100%); display: grid; gap: var(--space-sm); animation: form-sobe 700ms 120ms cubic-bezier(.32, .72, 0, 1) both; }
 @keyframes form-sobe { from { opacity: 0; transform: translateY(14px); } }
