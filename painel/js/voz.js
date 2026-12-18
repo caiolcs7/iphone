@@ -13,7 +13,7 @@ const SUGESTOES = [
 
 const ERROS = {
   401: 'Sua sessão terminou. Entre de novo no painel.',
-  413: 'O áudio ficou longo demais. Fale um pedido mais curto.',
+  413: 'O áudio ou o arquivo ficou grande demais. Mande algo menor.',
   429: 'Muitos pedidos seguidos. Espere alguns minutos.',
   503: 'O assistente ainda não foi ligado no servidor.',
 };
@@ -24,6 +24,9 @@ const TIPOS = {
   visibilidade: ['i-olho', 'Aparece no site'],
   criar_promocao: ['i-raio', 'Promoção relâmpago'],
   encerrar_promocao: ['i-raio', 'Encerrar promoção'],
+  precos_lote: ['i-etiqueta', 'Preços em lote'],
+  estoque_lote: ['i-caixa', 'Estoque em lote'],
+  cadastrar_modelo: ['i-mais', 'Modelo novo'],
 };
 
 const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -83,10 +86,52 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   $('vozDigitar').addEventListener('submit', (e) => {
     e.preventDefault();
     const texto = $('vozTexto').value.trim();
-    if (!texto || ocupado) return;
+    if ((!texto && !anexo) || ocupado) return;
     $('vozTexto').value = '';
-    balao('dono', texto);
-    enviar({ texto });
+    if (texto) balao('dono', texto);
+    enviar(texto ? { texto } : {});
+  });
+
+  /* ---------- anexo: planilha, foto ou PDF ---------- */
+  let anexo = null; // { nome, planilha } ou { nome, arquivo: { tipo, dados } }
+  const caixaAnexo = $('vozAnexo');
+  function mostrarAnexo() {
+    caixaAnexo.hidden = !anexo;
+    caixaAnexo.replaceChildren(...(anexo ? [icone('i-clipe'), el('span', {}, anexo.nome), el('button', { type: 'button', 'aria-label': 'Tirar anexo', onclick: () => { anexo = null; mostrarAnexo(); } }, icone('i-fechar'))] : []));
+  }
+  const paraBase64 = (blob) => new Promise((ok, falha) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = falha; r.readAsDataURL(blob); });
+  let leitorExcel;
+  const carregarExcel = () => (leitorExcel ??= new Promise((ok, falha) => {
+    const sc = document.createElement('script'); sc.src = '/vendor/xlsx.mini.min.js'; sc.onload = () => ok(window.XLSX); sc.onerror = falha; document.head.append(sc);
+  }));
+  async function lerArquivo(f) {
+    const nome = f.name;
+    if (/\.(csv|tsv|txt)$/i.test(nome)) return { nome, planilha: (await f.text()).slice(0, 60000) };
+    if (/\.(xlsx|xls|ods)$/i.test(nome)) {
+      const XLSX = await carregarExcel();
+      const livro = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+      const texto = livro.SheetNames.map((n) => `# ${n}\n${XLSX.utils.sheet_to_csv(livro.Sheets[n], { blankrows: false })}`).join('\n\n');
+      return { nome, planilha: texto.slice(0, 60000) };
+    }
+    if (f.type === 'application/pdf') {
+      if (f.size > 2_800_000) throw new Error('PDF grande demais. Mande até 2,8 MB ou uma foto da página.');
+      return { nome, arquivo: { tipo: f.type, dados: await paraBase64(f) } };
+    }
+    if (f.type.startsWith('image/')) {
+      const img = await createImageBitmap(f, { imageOrientation: 'from-image' });
+      const escala = Math.min(1, 2000 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); img.close?.();
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+      return { nome, arquivo: { tipo: 'image/jpeg', dados: await paraBase64(blob) } };
+    }
+    throw new Error('Mande Excel, CSV, foto ou PDF.');
+  }
+  $('vozArquivo').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { anexo = await lerArquivo(f); mostrarAnexo(); $('vozTexto').focus(); }
+    catch (erro) { balao('ia', erro.message || 'Não consegui abrir esse arquivo.'); }
   });
 
   function abrir(comecarOuvindo) {
@@ -206,6 +251,12 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   /* ---------- entender ---------- */
 
   async function enviar(pedido, foiAudio = false) {
+    if (anexo) {
+      pedido = { ...pedido, ...(anexo.planilha ? { planilha: anexo.planilha } : { arquivo: anexo.arquivo }) };
+      conversa.querySelector('.vazio-assistente')?.remove();
+      conversa.append(el('div', { class: 'fala dono arquivo' }, icone('i-clipe'), anexo.nome));
+      anexo = null; mostrarAnexo();
+    }
     ocupado = true;
     estado('', 'ocupado');
     const pensando = el('div', { class: 'pensando', 'aria-label': 'Entendendo' }, el('i'), el('i'), el('i'));
@@ -248,6 +299,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
     const cartao = el('div', { class: `ticket${r.grande ? ' grande' : ''}` },
       tipo,
       el('div', { class: 'ticket-resumo' }, r.resumo),
+      r.linhas?.length && el('ul', { class: 'ticket-linhas' }, r.linhas.map((l) => el('li', {}, l))),
       r.grande && el('div', { class: 'ticket-alerta' }, icone('i-alerta'), 'Mudança acima de 30%. Confira os valores.'),
       acoes);
     conversa.append(cartao);

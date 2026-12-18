@@ -470,3 +470,16 @@ fieldset.secao legend { padding: 0; margin-bottom: var(--space-sm); font-size: v
 .conexao { white-space: nowrap; }
 .tabela .item .fig { white-space: nowrap; }
 @media (max-width: 44rem) { .tabela .item { flex-wrap: nowrap; } .conexao { font-size: 11px; } }
+
+/* anexo no assistente */
+.compositor { padding-left: 6px; }
+.compositor-clipe { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ap-apagado); cursor: pointer; }
+.compositor-clipe:hover { background: var(--ap-cinza); color: var(--ap-tinta); }
+.anexo { display: flex; align-items: center; gap: var(--space-xs); justify-self: start; max-width: 100%; padding: var(--space-2xs) var(--space-2xs) var(--space-2xs) var(--space-sm); border-radius: var(--radius-pill); background: var(--ap-cinza); font-size: 13px; }
+.anexo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anexo button { width: 24px; height: 24px; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--ap-fundo); color: var(--ap-apagado); }
+.anexo .ico, .anexo button .ico { width: 14px; height: 14px; }
+.fala.dono.arquivo { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: 14px; }
+.fala.dono.arquivo .ico { width: 16px; height: 16px; }
+.ticket-linhas { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; display: grid; font-size: 14px; border-top: 1px solid var(--ap-borda); }
+.ticket-linhas li { padding: var(--space-xs) 0; border-bottom: 1px solid var(--ap-borda); font-variant-numeric: tabular-nums; }

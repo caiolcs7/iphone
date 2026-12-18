@@ -22,6 +22,7 @@
   <symbol id="i-catalogo" viewBox="0 0 24 24"><rect x="6.5" y="2.8" width="11" height="18.4" rx="2.6"/><path d="M10.5 5.6h3"/><path d="M11 18.2h2"/></symbol>
   <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13.2 2.8 5.5 13.4h5.6l-.9 7.8 7.7-10.6h-5.6z"/></symbol>
   <symbol id="i-historico" viewBox="0 0 24 24"><path d="M4.2 12a7.8 7.8 0 1 0 2.3-5.5"/><path d="M3.8 3.8v3.9h3.9"/><path d="M12 8v4.4l3 1.8"/></symbol>
+  <symbol id="i-clipe" viewBox="0 0 24 24"><path d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.8 11a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.2V21"/><path d="M9 21h6"/></symbol>
   <symbol id="i-teclado" viewBox="0 0 24 24"><rect x="2.8" y="6" width="18.4" height="12" rx="2.4"/><path d="M6.5 9.5h.01M10 9.5h.01M14 9.5h.01M17.5 9.5h.01M6.5 12.5h.01M17.5 12.5h.01M10 12.5h4M8 15.2h8"/></symbol>
   <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.7 4.7"/></symbol>
@@ -131,8 +132,10 @@
   </header>
   <div id="conversa" class="conversa" aria-live="polite"></div>
   <footer class="assistente-pe">
+    <div id="vozAnexo" class="anexo" hidden></div>
     <form id="vozDigitar" class="compositor">
-      <input id="vozTexto" maxlength="300" placeholder="Peça uma mudança" aria-label="Digite o pedido" autocomplete="off" enterkeyhint="send">
+      <label class="compositor-clipe" aria-label="Anexar planilha ou foto" title="Planilha (Excel, CSV), foto ou PDF"><svg class="ico" aria-hidden="true"><use href="#i-clipe"/></svg><input id="vozArquivo" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls,.ods,image/*,application/pdf" hidden></label>
+      <input id="vozTexto" maxlength="300" placeholder="Peça uma mudança ou anexe uma planilha" aria-label="Digite o pedido" autocomplete="off" enterkeyhint="send">
       <button type="button" id="vozMic" class="compositor-mic" aria-label="Falar"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span class="pontos" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
       <button class="compositor-enviar" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </form>

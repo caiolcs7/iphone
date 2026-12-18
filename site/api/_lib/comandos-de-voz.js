@@ -5,6 +5,16 @@
 const reais = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const nomeGb = (g) => (g >= 1024 ? `${g / 1024} TB` : `${g} GB`);
 const LIMITE_DE_MUDANCA = 0.3;
+const MAXIMO_DE_ITENS = 200;
+const GBS = [64, 128, 256, 512, 1024, 2048];
+const cartaoPadrao = (pix) => Math.round((pix * 1.105) / 100) * 100 - 1;
+const limpar = (v, max) => String(v ?? '').replace(/[<>]/g, '').trim().slice(0, max);
+function idNovo(nome, condicao, existentes) {
+  const base = nome.toLowerCase().replace(/^iphone\s*/, '').replace(/pro max/g, 'pm').replace(/pro/g, 'p').replace(/plus/g, 'plus').replace(/[^a-z0-9]/g, '') + (condicao === 'seminovo' ? 's' : '');
+  let id = base || 'modelo';
+  for (let i = 2; existentes.includes(id); i++) id = `${base}${i}`;
+  return id;
+}
 const HORA = 3600_000;
 const FUSO_DE_BRASILIA = -3 * HORA; // o Brasil não tem horário de verão desde 2019
 
@@ -74,6 +84,77 @@ export const FERRAMENTAS = [
     },
   },
   {
+    name: 'atualizar_precos',
+    description: 'Muda vários preços de uma vez, por exemplo vindos de uma planilha ou lista de preços. Também serve para adicionar um armazenamento novo a um modelo.',
+    parameters: {
+      type: 'object',
+      properties: {
+        ouvi,
+        itens: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              produto_id: { type: 'string' },
+              armazenamento_gb: { type: 'integer' },
+              pix: { type: 'number' },
+              cartao: { type: 'number', description: 'total no cartão, só se a planilha ou o dono trouxe' },
+            },
+            required: ['produto_id', 'armazenamento_gb', 'pix'],
+          },
+        },
+      },
+      required: ['ouvi', 'itens'],
+    },
+  },
+  {
+    name: 'atualizar_estoque',
+    description: 'Marca várias unidades ou cores como vendidas/esgotadas ou de volta ao estoque, por exemplo vindas de uma planilha de estoque.',
+    parameters: {
+      type: 'object',
+      properties: {
+        ouvi,
+        itens: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { unidade_id: { type: 'integer' }, vendido: { type: 'boolean', description: 'true = esgotado/vendido, false = tem em estoque' } },
+            required: ['unidade_id', 'vendido'],
+          },
+        },
+      },
+      required: ['ouvi', 'itens'],
+    },
+  },
+  {
+    name: 'cadastrar_modelo',
+    description: 'Cadastra um modelo novo no site (lacrado ou seminovo), com preços e cores. Use também para pôr um modelo que já existe como lacrado na lista de seminovos, ou o contrário.',
+    parameters: {
+      type: 'object',
+      properties: {
+        ouvi,
+        nome: { type: 'string', description: 'nome oficial, ex.: iPhone 17e' },
+        condicao: { type: 'string', enum: ['lacrado', 'seminovo'] },
+        linha: { type: 'string', description: 'número da geração, ex.: 17' },
+        descricao: { type: 'string', description: 'uma frase curta e factual sobre o modelo' },
+        copiar_de: { type: 'string', description: 'id de um modelo do catálogo com o mesmo desenho, para copiar ficha técnica e fotos' },
+        ficha: {
+          type: 'array', description: 'ficha técnica real do aparelho, só se não houver copiar_de do mesmo aparelho',
+          items: { type: 'object', properties: { item: { type: 'string' }, valor: { type: 'string' } }, required: ['item', 'valor'] },
+        },
+        precos: {
+          type: 'array',
+          items: { type: 'object', properties: { armazenamento_gb: { type: 'integer' }, pix: { type: 'number' }, cartao: { type: 'number' } }, required: ['armazenamento_gb', 'pix'] },
+        },
+        cores: {
+          type: 'array',
+          items: { type: 'object', properties: { nome: { type: 'string' }, hex: { type: 'string', description: '#rrggbb aproximado da cor oficial' }, bateria: { type: 'integer', description: 'só seminovo, % de saúde' } }, required: ['nome'] },
+        },
+      },
+      required: ['ouvi', 'nome', 'condicao', 'precos', 'cores'],
+    },
+  },
+  {
     name: 'responder',
     description: 'Responde uma pergunta sobre o catálogo, pede o que faltou (modelo, armazenamento, valor) ou avisa que não entendeu. Não muda nada.',
     parameters: {
@@ -104,7 +185,11 @@ Regras:
 - Promoção sem prazo falado: deixe duracao_horas vazio.
 - Perguntas ("quanto tá o 16 Pro?", "o que tem de seminovo?"): responder com a informação da lista.
 - Pedido fora da loja, áudio vazio ou confuso: responder dizendo o que não entendeu.
-- Em "ouvi", escreva o que ele falou, palavra por palavra.
+- Em "ouvi", escreva o que ele falou, palavra por palavra. Se ele mandou um arquivo, resuma em poucas palavras o que veio.
+- Planilha ou lista de preços (texto, CSV ou foto): use atualizar_precos com todas as linhas que você reconhecer no catálogo. Ligue cada linha ao modelo e armazenamento certos; lacrado e seminovo são modelos diferentes (se a planilha não disser, é lacrado quando existir lacrado). Ignore linhas que não estão no catálogo, a menos que o dono peça para cadastrar.
+- Planilha de estoque: use atualizar_estoque. Quantidade 0, "esgotado", "vendido" ou "não" é vendido true. Quantidade maior que 0 ou "sim" é vendido false. Inclua só as unidades que aparecem na planilha.
+- Modelo novo ("adiciona o 17e", "põe o 17 nos seminovos"): use cadastrar_modelo com o nome oficial da Apple, armazenamentos e cores oficiais daquele aparelho. Se o dono não disse preço, estime pelo catálogo (seminovo costuma ficar entre 20% e 35% abaixo do lacrado da mesma linha) e ele vai conferir antes de confirmar. Em copiar_de use o mesmo aparelho em outra condição, se existir no catálogo, ou o de desenho mais parecido. Seminovo: uma cor por unidade, com bateria se ele falou (sem dizer, use 100).
+- Nunca cadastre um modelo que já existe com a mesma condição; nesse caso responda que ele já está no catálogo.
 
 Catálogo:
 ${modelos}
@@ -207,6 +292,91 @@ export function validarComando(chamada, catalogo, promocoes, agora = Date.now())
         dados: { promocao_id: pr.id },
         resumo: `Encerrar a promoção do ${alvo}`,
         fala: `Encerrar a promoção do ${alvo}. Confirma?`,
+        grande: false,
+      };
+    }
+
+    case 'atualizar_precos': {
+      const itens = Array.isArray(a.itens) ? a.itens.slice(0, MAXIMO_DE_ITENS) : [];
+      const mudancas = [];
+      const vistos = new Set();
+      let grande = false;
+      for (const it of itens) {
+        const p = catalogo.find((x) => x.id === it?.produto_id);
+        const gb = Number(it?.armazenamento_gb);
+        const pix = Math.round(Number(it?.pix));
+        if (!p || !GBS.includes(gb) || !(pix > 0) || pix > 100000 || vistos.has(`${p.id}:${gb}`)) continue;
+        vistos.add(`${p.id}:${gb}`);
+        const atual = p.precos.find((x) => x.armazenamento_gb === gb);
+        const cartao = it.cartao > 0 && it.cartao >= pix ? Math.round(Number(it.cartao)) : atual ? Math.round((Number(atual.cartao) * pix) / Number(atual.pix)) : cartaoPadrao(pix);
+        if (atual && pix === Number(atual.pix) && cartao === Number(atual.cartao)) continue;
+        if (atual && Math.abs(pix - Number(atual.pix)) / Number(atual.pix) > LIMITE_DE_MUDANCA) grande = true;
+        mudancas.push({ item: { produto_id: p.id, armazenamento_gb: gb, pix, cartao }, linha: atual ? `${nome(p, gb)}: ${reais(atual.pix)} → ${reais(pix)}` : `${nome(p, gb)}: novo, ${reais(pix)}` });
+      }
+      if (!mudancas.length) return recusa(itens.length ? 'Os preços que reconheci já estão iguais no site.' : 'Não achei preços do catálogo nesse pedido.', ouvido);
+      return {
+        tipo: 'proposta', ouvi: ouvido, acao: 'precos_lote',
+        dados: { itens: mudancas.map((m) => m.item) },
+        resumo: `${mudancas.length} ${mudancas.length > 1 ? 'preços' : 'preço'} no Pix`,
+        linhas: mudancas.map((m) => m.linha),
+        fala: `Achei ${mudancas.length} ${mudancas.length > 1 ? 'preços para mudar' : 'preço para mudar'}. Confere e confirma?`,
+        grande,
+      };
+    }
+
+    case 'atualizar_estoque': {
+      const itens = Array.isArray(a.itens) ? a.itens.slice(0, MAXIMO_DE_ITENS) : [];
+      const mudancas = [];
+      for (const it of itens) {
+        const p = catalogo.find((x) => x.cores.some((c) => c.id === Number(it?.unidade_id)));
+        const c = p?.cores.find((x) => x.id === Number(it?.unidade_id));
+        const vendido = it?.vendido !== false;
+        if (!c || c.vendido === vendido || mudancas.some((m) => m.item.cor_id === c.id)) continue;
+        mudancas.push({ item: { cor_id: c.id, vendido }, linha: `${p.nome} ${c.nome}${c.bateria ? ` (${c.bateria}%)` : ''}: ${vendido ? 'esgotado' : 'em estoque'}` });
+      }
+      if (!mudancas.length) return recusa(itens.length ? 'O estoque já está igual ao que você mandou.' : 'Não achei unidades do catálogo nesse pedido.', ouvido);
+      return {
+        tipo: 'proposta', ouvi: ouvido, acao: 'estoque_lote',
+        dados: { itens: mudancas.map((m) => m.item) },
+        resumo: `${mudancas.length} ${mudancas.length > 1 ? 'mudanças' : 'mudança'} no estoque`,
+        linhas: mudancas.map((m) => m.linha),
+        fala: `Achei ${mudancas.length} ${mudancas.length > 1 ? 'mudanças' : 'mudança'} no estoque. Confere e confirma?`,
+        grande: false,
+      };
+    }
+
+    case 'cadastrar_modelo': {
+      const nomeNovo = limpar(a.nome, 60);
+      const condicao = a.condicao === 'seminovo' ? 'seminovo' : 'lacrado';
+      if (!/^iphone\s/i.test(nomeNovo)) return recusa('Qual o nome do modelo? Por exemplo, iPhone 17e.', ouvido);
+      if (catalogo.some((p) => p.nome.toLowerCase() === nomeNovo.toLowerCase() && p.condicao === condicao)) return recusa(`O ${nomeNovo} ${condicao} já está no catálogo.`, ouvido);
+      const precos = [];
+      for (const x of Array.isArray(a.precos) ? a.precos.slice(0, 6) : []) {
+        const gb = Number(x?.armazenamento_gb); const pix = Math.round(Number(x?.pix));
+        if (!GBS.includes(gb) || !(pix > 0) || pix > 100000 || precos.some((y) => y.armazenamento_gb === gb)) continue;
+        precos.push({ armazenamento_gb: gb, pix, cartao: x.cartao >= pix ? Math.round(Number(x.cartao)) : cartaoPadrao(pix) });
+      }
+      precos.sort((x, y) => x.armazenamento_gb - y.armazenamento_gb);
+      const cores = (Array.isArray(a.cores) ? a.cores.slice(0, 12) : []).map((c) => ({
+        nome: limpar(c?.nome, 40),
+        hex: /^#[0-9a-f]{6}$/i.test(c?.hex ?? '') ? c.hex : '#888888',
+        bateria: condicao === 'seminovo' ? Math.min(100, Math.max(1, Math.round(Number(c?.bateria) || 100))) : null,
+      })).filter((c) => c.nome);
+      if (!precos.length || !cores.length) return recusa('Faltou preço ou cor para cadastrar. Pode falar?', ouvido);
+      const copiar = catalogo.find((p) => p.id === a.copiar_de)?.id ?? null;
+      const ficha = (Array.isArray(a.ficha) ? a.ficha.slice(0, 10) : []).map((f) => [limpar(f?.item, 40), limpar(f?.valor, 160)]).filter(([i, v]) => i && v);
+      const id = idNovo(nomeNovo, condicao, catalogo.map((p) => p.id));
+      const linhas = [
+        ...precos.map((x) => `${nomeGb(x.armazenamento_gb)}: ${reais(x.pix)} no Pix, ${reais(x.cartao)} no cartão`),
+        `Cores: ${cores.map((c) => (c.bateria ? `${c.nome} (${c.bateria}%)` : c.nome)).join(', ')}`,
+        copiar ? `Ficha e fotos copiadas do ${catalogo.find((p) => p.id === copiar).nome}` : 'Sem fotos ainda: envie pelo painel',
+      ];
+      return {
+        tipo: 'proposta', ouvi: ouvido, acao: 'cadastrar_modelo',
+        dados: { id, nome: nomeNovo, condicao, linha: limpar(a.linha, 10) || (nomeNovo.match(/\d+/)?.[0] ?? ''), descricao: limpar(a.descricao, 120), copiar_de: copiar, ficha, precos, cores },
+        resumo: `Cadastrar ${nomeNovo} ${condicao}`,
+        linhas,
+        fala: `Cadastrar o ${nomeNovo} ${condicao}. Confere os preços e confirma?`,
         grande: false,
       };
     }
