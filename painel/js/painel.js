@@ -212,6 +212,7 @@ async function sair(motivo) {
 }
 
 let tokenDoCaptcha = null;
+let noDaEntrada = null;
 function mostrarEntrar(motivo = '') {
   $('telaEntrar').hidden = false;
   $('erroEntrar').textContent = motivo;
@@ -224,6 +225,7 @@ function mostrarEntrar(motivo = '') {
     document.head.append(el('script', { src: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=aoCarregarTurnstile', async: true }));
   }
   setTimeout(() => ($('email').value ? $('senha') : $('email')).focus(), 50);
+  if (!noDaEntrada) import('/vendor/orbe.js').then(({ montarOrbe }) => { if (!$('telaEntrar').hidden) noDaEntrada = montarOrbe($('entrarNo'), { grossura: 0.07 }); }).catch(() => {});
 }
 
 $('verSenha').addEventListener('click', () => {
@@ -268,6 +270,7 @@ async function abrirPainel() {
   const { data, error } = await banco.from('admins').select('usuario').maybeSingle();
   if (error || !data) { await sair('Esta conta não tem acesso ao painel.'); return; }
   $('telaEntrar').hidden = true;
+  noDaEntrada?.destruir(); noDaEntrada = null;
   $('telaPainel').hidden = false;
   if (!location.hash) history.replaceState(null, '', '#/inicio');
   desenhar();

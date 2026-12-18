@@ -52,30 +52,25 @@
 </svg>
 
 <main id="telaEntrar" class="entrar" hidden>
-  <section class="entrar-quadro" aria-hidden="true">
-    <svg class="marca-lca"><use href="#lca"/></svg>
-    <img class="entrar-foto" src="https://lca-store.vercel.app/img/a-17p-laranja.webp" alt="" decoding="async">
-    <div class="entrar-texto">
-      <h2>Painel da LCA Store</h2>
-      <p>O que você muda aqui aparece no site na hora.</p>
-    </div>
-  </section>
+  <div class="entrar-palco">
+    <canvas id="entrarNo" class="entrar-no" aria-hidden="true"></canvas>
+    <svg class="marca-lca" role="img" aria-label="LCA Store"><use href="#lca"/></svg>
+    <p class="entrar-titulo">Painel</p>
+  </div>
   <form id="formEntrar" class="entrar-form" novalidate>
-    <h1>Entrar</h1>
-    <p>Use o e-mail e a senha do dono da loja.</p>
-    <label class="campo"><span>E-mail</span><input id="email" type="email" autocomplete="username" inputmode="email" required></label>
-    <label class="campo">
-      <span>Senha</span>
-      <span class="senha">
-        <input id="senha" type="password" autocomplete="current-password" required>
-        <button type="button" id="verSenha" class="icone-btn" aria-label="Mostrar senha" aria-pressed="false"><svg class="ico"><use href="#i-olho"/></svg></button>
-      </span>
-      <small id="capsLock" hidden>Caps Lock ligado</small>
-    </label>
+    <h1 class="visualmente-oculto">Entrar no painel da LCA Store</h1>
+    <div class="grupo-ios">
+      <label class="linha-ios"><span>E-mail</span><input id="email" type="email" autocomplete="username" inputmode="email" placeholder="voce@loja.com" required></label>
+      <label class="linha-ios">
+        <span>Senha</span>
+        <input id="senha" type="password" autocomplete="current-password" placeholder="Obrigatória" required>
+        <button type="button" id="verSenha" class="ver-senha" aria-label="Mostrar senha" aria-pressed="false"><svg class="ico"><use href="#i-olho"/></svg></button>
+      </label>
+    </div>
+    <small id="capsLock" class="entrar-aviso" hidden>Caps Lock ligado</small>
     <div id="captcha"></div>
-    <p id="erroEntrar" class="erro" role="alert"></p>
-    <button id="botaoEntrar" class="btn tinta" type="submit">Entrar</button>
-    <p class="entrar-pe">Depois de 2 dias sem uso, o painel pede a senha de novo.</p>
+    <p id="erroEntrar" class="erro entrar-aviso" role="alert"></p>
+    <button id="botaoEntrar" class="entrar-botao" type="submit">Entrar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
 </main>
 
