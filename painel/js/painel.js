@@ -1361,3 +1361,22 @@ window.addEventListener('beforeunload', (e) => { if (estado.rascunhoPrecos.size 
   if (data.session) await abrirPainel();
   else mostrarEntrar();
 })();
+
+// Aplicativo (PWA): registra o service worker para instalar e abrir rápido.
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
+// Botão "Instalar como aplicativo": no Chrome/Edge abre o pedido de instalação;
+// no iPhone (Safari) explica o caminho, que a Apple não deixa automatizar.
+(function instalarComoApp() {
+  const botao = $('instalarApp');
+  const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  let pedido = null;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedido = e; botao.hidden = false; });
+  addEventListener('appinstalled', () => { botao.hidden = true; aviso('Painel instalado. Abra pelo ícone LCA.'); });
+  if (iphone && !instalado) botao.hidden = false;
+  botao.addEventListener('click', async () => {
+    if (pedido) { pedido.prompt(); await pedido.userChoice; pedido = null; botao.hidden = true; return; }
+    aviso('No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início".');
+  });
+})();

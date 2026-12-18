@@ -8,7 +8,14 @@
 <meta name="color-scheme" content="light">
 <title>Painel da LCA Store</title>
 <meta name="description" content="Painel da LCA Store para mudar preços, estoque e promoções do site.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b2230'/%3E%3Cg fill='%237aa7f0'%3E%3Crect x='16' y='26' width='4' height='12' rx='2'/%3E%3Crect x='24' y='20' width='4' height='24' rx='2'/%3E%3Crect x='32' y='14' width='4' height='36' rx='2'/%3E%3Crect x='40' y='22' width='4' height='20' rx='2'/%3E%3Crect x='48' y='28' width='4' height='8' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="/icones/icone.svg" type="image/svg+xml">
+<link rel="icon" href="/icones/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icones/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Painel LCA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="fontes/general-sans-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/painel.css">
 <script src="vendor/supabase-2.120.1.js" defer></script>
@@ -94,6 +101,7 @@
           <div class="menu-lista" id="menuLista" hidden>
             <button data-abrir-paleta><svg class="ico" aria-hidden="true"><use href="#i-busca"/></svg>Buscar</button>
             <a href="https://lca-store.vercel.app" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-loja"/></svg>Abrir o site</a>
+            <button id="instalarApp" hidden><svg class="ico" aria-hidden="true"><use href="#i-abrir"/></svg>Instalar como aplicativo</button>
             <button data-sair><svg class="ico" aria-hidden="true"><use href="#i-sair"/></svg>Sair</button>
           </div>
         </div>
