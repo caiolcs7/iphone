@@ -136,17 +136,15 @@ input[type="color"] { padding: 3px; height: 38px; cursor: pointer; }
 .menu-lista a:hover, .menu-lista button:hover { background: var(--color-paper-2); }
 
 /* botão do assistente: pílula clara, no estilo dos apps da Apple */
-.marca-assistente { width: 20px; height: 20px; flex: none; fill: none; stroke: url(#grad-assistente); stroke-width: 1.5; stroke-linejoin: round; }
+.marca-assistente { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
 .assistente-topo h2 { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); }
-.assistente-btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--space-xs); height: 34px; padding: 0 var(--space-xs) 0 var(--space-2xs); border: 0; border-radius: var(--radius-pill); color: var(--ap-fundo); font-size: var(--text-sm); font-weight: 600; letter-spacing: -0.01em;
-  background: linear-gradient(var(--ap-tinta), var(--ap-tinta)) padding-box, linear-gradient(120deg, var(--brilho-a), var(--brilho-b) 50%, var(--brilho-c)) border-box; border: 1px solid transparent;
-  box-shadow: 0 0 0 0 transparent, inset 0 1px 0 oklch(100% 0 0 / 0.08); transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
-.assistente-btn:hover { box-shadow: 0 0 18px -4px var(--brilho-b), inset 0 1px 0 oklch(100% 0 0 / 0.08); }
+.assistente-btn { display: inline-flex; align-items: center; gap: var(--space-xs); height: 34px; padding: 0 var(--space-xs) 0 var(--space-2xs); border: 1px solid oklch(100% 0 0 / 0.14); border-radius: var(--radius-pill); background: oklch(100% 0 0 / 0.06); color: var(--ap-fundo); font-size: var(--text-sm); font-weight: 600; letter-spacing: -0.01em; transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+.assistente-btn:hover { background: oklch(100% 0 0 / 0.11); border-color: oklch(100% 0 0 / 0.22); }
 .assistente-btn:active { transform: scale(.97); }
-.no-caixa { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, oklch(30% 0.02 270), oklch(12% 0.01 270)); }
-.no-icone { width: 22px; height: 22px; transition: transform 600ms cubic-bezier(.32, .72, 0, 1); }
-.assistente-btn:hover .no-icone { transform: rotate(90deg) scale(1.08); }
-.assistente-btn kbd { font-family: var(--font-outlier); font-size: 11px; line-height: 18px; padding: 0 var(--space-2xs); border-radius: 5px; color: oklch(100% 0 0 / 0.55); background: oklch(100% 0 0 / 0.08); }
+.no-caixa { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: oklch(0% 0 0 / 0.35); }
+.no-icone { width: 20px; height: 20px; transition: transform 500ms cubic-bezier(.32, .72, 0, 1); }
+.assistente-btn:hover .no-icone { transform: rotate(45deg); }
+.assistente-btn kbd { font-family: var(--font-outlier); font-size: 11px; line-height: 18px; padding: 0 var(--space-2xs); border-radius: 5px; color: oklch(100% 0 0 / 0.5); background: oklch(100% 0 0 / 0.08); }
 
 .abas-movel { display: none; }
 @media (max-width: 60rem) {
@@ -465,7 +463,7 @@ fieldset.secao legend { padding: 0; margin-bottom: var(--space-sm); font-size: v
 .ticket-linhas { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; display: grid; font-size: 14px; border-top: 1px solid var(--ap-borda); }
 .ticket-linhas li { padding: var(--space-xs) 0; border-bottom: 1px solid var(--ap-borda); font-variant-numeric: tabular-nums; }
 
-.orbe { display: block; width: 168px; height: 168px; margin: 0 auto var(--space-sm); }
+.orbe { display: block; width: 112px; height: 112px; margin: 0 auto var(--space-sm); }
 
 /* ---------- entrar: palco escuro com o nó cromado, campos agrupados como nos Ajustes do iPhone ---------- */
 .entrar { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: var(--space-xl); padding: var(--space-xl) var(--space-md) calc(var(--space-xl) + env(safe-area-inset-bottom)); background: radial-gradient(60% 45% at 50% 28%, oklch(24% 0.03 285), transparent 70%), var(--ios-preto); color: var(--ap-fundo); font-family: var(--font-ap); }
