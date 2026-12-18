@@ -34,6 +34,7 @@
   --sombra-btn: 0 1px 0 oklch(20% 0.02 255 / 0.05); --grade-console: oklch(100% 0 0 / 0.045); --scrim-console: oklch(15% 0.02 258 / 0.35); --mascara: oklch(0% 0 0);
   --ap-fundo: oklch(100% 0 0); --ap-tinta: oklch(14.5% 0 0); --ap-cinza: oklch(96% 0 0); --ap-borda: oklch(90% 0 0); --ap-apagado: oklch(55% 0 0); --ap-sombra: oklch(0% 0 0 / 0.18);
   --font-ap: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-body);
+  --brilho-a: #ff6a4d; --brilho-b: #6c5cff; --brilho-c: #2fd3c4;
   --color-white: oklch(100% 0 0);
   --scrim: oklch(20% 0.012 40 / 0.42);
   --shadow-float: 0 2px 6px oklch(20% 0.02 255 / 0.06), 0 20px 48px -20px oklch(20% 0.02 255 / 0.32);
