@@ -487,7 +487,7 @@ function telaProdutos() {
     el('div', { class: 'folha tabela-caixa' }, el('table', { class: 'tabela' },
       el('thead', {}, el('tr', {},
         el('th', { class: 'check' }, el('input', { type: 'checkbox', 'aria-label': 'Selecionar todos', checked: lista.length > 0 && lista.every((p) => estado.selecionados.has(p.id)), onchange: (e) => { lista.forEach((p) => (e.target.checked ? estado.selecionados.add(p.id) : estado.selecionados.delete(p.id))); desenhar({ manterRolagem: true }); } })),
-        el('th', {}, 'Produto'), el('th', {}, 'Cores em estoque'), el('th', { class: 'num' }, 'Pix a partir de'), el('th', {}, 'Situação'), el('th', {}, 'No site'), el('th', {}))),
+        el('th', {}, 'Produto'), el('th', {}, 'Cores em estoque'), el('th', { class: 'num' }, 'Pix a partir de'), el('th', {}, 'Situação'), el('th', {}, 'Site'), el('th', {}))),
       corpo)));
 }
 
@@ -502,7 +502,7 @@ function linhaProduto(p) {
     el('td', { 'data-rotulo': 'Cores em estoque' }, el('span', { class: 'item' }, el('span', { class: 'amostras' }, p.cores.slice(0, 6).map((c) => el('i', { class: `amostra${c.vendido ? ' fora' : ''}`, style: { '--c': c.hex }, title: `${c.nome}${c.vendido ? ', esgotada' : ''}` }))), el('span', { class: 'fig mudo' }, `${livres} de ${p.cores.length}`))),
     el('td', { class: 'num', 'data-rotulo': 'Pix a partir de' }, preco ? el('span', { class: `preco-celula${promo ? ' oferta' : ''}` }, promo && el('s', {}, R.brl(preco.pix)), el('b', {}, R.brl(promo ? promo.preco_pix : preco.pix))) : el('span', { class: 'mudo' }, 'sem preço')),
     el('td', { 'data-rotulo': 'Situação' }, promo ? situ(['oferta', 'Em oferta'], { style: { '--promo': promo.cor_destaque } }) : situ(situacaoDoProduto(p))),
-    el('td', { 'data-rotulo': 'No site' }, chave(null, null, p.visivel, (v) => comDesfazer(() => banco.from('produtos').update({ visivel: v }).eq('id', p.id), v ? `${p.nome} voltou para o site.` : `${p.nome} saiu do site.`))),
+    el('td', { 'data-rotulo': 'Site' }, el('button', { class: `btn mini${p.visivel ? ' leve' : ''}`, onclick: (e) => { e.currentTarget.disabled = true; comDesfazer(() => banco.from('produtos').update({ visivel: !p.visivel }).eq('id', p.id), p.visivel ? `${p.nome} saiu do site.` : `${p.nome} voltou para o site.`); } }, p.visivel ? 'Esconder do site' : 'Mostrar no site')),
     el('td', { class: 'acoes' }, el('button', { class: 'btn mini', onclick: () => abrirProduto(p.id) }, 'Editar')));
 }
 
@@ -516,9 +516,10 @@ function barraDeLote(tela) {
       estado.selecionados.clear();
       return r;
     }, visivel ? `${plural(ids.length, 'modelo voltou', 'modelos voltaram')} para o site.` : `${plural(ids.length, 'modelo saiu', 'modelos saíram')} do site.`);
+    const sel = estado.produtos.filter((p) => estado.selecionados.has(p.id));
     return mostrarBarra(el('span', {}, plural(n, 'modelo selecionado', 'modelos selecionados')),
-      el('button', { class: 'btn mini', onclick: () => mudar(true) }, 'Mostrar no site'),
-      el('button', { class: 'btn mini', onclick: () => mudar(false) }, 'Esconder do site'), limpar);
+      sel.some((p) => !p.visivel) && el('button', { class: 'btn mini', onclick: () => mudar(true) }, 'Mostrar no site'),
+      sel.some((p) => p.visivel) && el('button', { class: 'btn mini', onclick: () => mudar(false) }, 'Esconder do site'), limpar);
   }
   const ids = [...estado.selecionados].map(Number);
   const mudar = (vendido) => comDesfazer(async () => {
@@ -526,9 +527,10 @@ function barraDeLote(tela) {
     estado.selecionados.clear();
     return r;
   }, vendido ? `${plural(ids.length, 'cor marcada', 'cores marcadas')} como esgotada.` : `${plural(ids.length, 'cor voltou', 'cores voltaram')} ao estoque.`);
+  const cores = estado.produtos.flatMap((p) => p.cores).filter((c) => ids.includes(c.id));
   return mostrarBarra(el('span', {}, plural(n, 'cor selecionada', 'cores selecionadas')),
-    el('button', { class: 'btn mini', onclick: () => mudar(true) }, 'Marcar esgotado'),
-    el('button', { class: 'btn mini', onclick: () => mudar(false) }, 'Voltar ao estoque'), limpar);
+    cores.some((c) => !c.vendido) && el('button', { class: 'btn mini', onclick: () => mudar(true) }, 'Marcar esgotado'),
+    cores.some((c) => c.vendido) && el('button', { class: 'btn mini', onclick: () => mudar(false) }, 'Voltar ao estoque'), limpar);
 }
 
 /* ================= estoque (o livro) ================= */
@@ -541,8 +543,8 @@ function alternarEstoque(c, rotuloItem) {
     await comDesfazer(() => banco.from('cores').update({ vendido }).eq('id', c.id), vendido ? `${rotuloItem} marcado como esgotado. Saiu do site.` : `${rotuloItem} voltou ao estoque.`);
   };
   g.append(
-    el('button', { class: 'dentro', 'aria-pressed': String(!c.vendido), onclick: () => marcar(false) }, 'Em estoque'),
-    el('button', { class: 'fora', 'aria-pressed': String(c.vendido), onclick: () => marcar(true) }, 'Esgotado'));
+    situ(c.vendido ? ['erro', 'Esgotado'] : ['ok', 'Em estoque']),
+    el('button', { class: 'btn mini leve', onclick: () => marcar(!c.vendido) }, c.vendido ? 'Repor' : 'Esgotar'));
   return g;
 }
 
@@ -567,6 +569,7 @@ function telaEstoque() {
       el('td', { class: 'check' }, el('input', { type: 'checkbox', 'aria-label': `Selecionar cores do ${p.nome}`, checked: todosMarcados, onchange: (e) => { cores.forEach((x) => (e.target.checked ? estado.selecionados.add(String(x.id)) : estado.selecionados.delete(String(x.id)))); desenhar({ manterRolagem: true }); } })),
       el('td', { class: 'principal', colspan: 3 }, el('div', { class: 'item' }, fotoMini(capaDe(p)), el('button', { class: 'ligar', onclick: () => abrirProduto(p.id, 'estoque') }, el('b', {}, p.nome), el('small', {}, `${p.condicao === 'lacrado' ? 'Lacrado' : 'Seminovo'}, ${livres} de ${p.cores.length} disponíveis`)))),
       el('td', { class: 'acoes' },
+        livres && livres < p.cores.length && el('button', { class: 'btn mini leve', onclick: () => comDesfazer(() => banco.from('cores').update({ vendido: false }).eq('produto_id', p.id), `${p.nome} voltou ao estoque.`) }, 'Repor tudo'),
         livres ? el('button', { class: 'btn mini leve', onclick: async () => {
           if (!(await confirmar(`Esgotar o ${p.nome} inteiro?`, 'Todas as cores saem do site agora. Dá para desfazer em seguida.', 'Esgotar tudo', true))) return;
           comDesfazer(() => banco.from('cores').update({ vendido: true }).eq('produto_id', p.id), `${p.nome} esgotado. Saiu do site.`);

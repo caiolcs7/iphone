@@ -246,11 +246,7 @@ table.tabela { width: 100%; border-collapse: separate; border-spacing: 0; font-s
 .var.desce { color: var(--color-ok); background: var(--color-ok-bg); }
 .var.sobe { color: var(--color-warn); background: var(--color-warn-bg); }
 .var.grande { color: var(--color-oferta-type); background: var(--color-err); }
-.estoque-alternar { display: inline-flex; padding: var(--space-3xs); border-radius: 8px; background: var(--color-paper-2); box-shadow: var(--press-groove); }
-.estoque-alternar button { height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font-size: 12px; font-weight: 500; color: var(--color-muted); white-space: nowrap; transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
-.estoque-alternar button[aria-pressed="true"].dentro { background: var(--color-ok-bg); color: var(--color-ok); box-shadow: var(--edge-stock); }
-.estoque-alternar button[aria-pressed="true"].fora { background: var(--color-err-bg); color: var(--color-err); box-shadow: var(--edge-stock); }
-.estoque-alternar button:disabled { cursor: default; }
+.estoque-alternar { display: inline-flex; align-items: center; gap: var(--space-xs); }
 .bateria-celula { display: flex; align-items: center; gap: var(--space-xs); font-family: var(--font-outlier); font-size: 12px; }
 .bateria-celula i { display: block; width: 36px; height: 6px; border-radius: 3px; background: var(--color-paper-3); overflow: hidden; }
 .bateria-celula i::after { content: ""; display: block; height: 100%; width: var(--b); background: var(--cor-b, var(--color-ok)); }
