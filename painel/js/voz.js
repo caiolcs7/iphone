@@ -93,6 +93,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   });
 
   /* ---------- anexo: planilha, foto ou PDF ---------- */
+  const historico = []; // conversa recente, para a IA entender respostas às perguntas dela
   let anexo = null; // { nome, planilha } ou { nome, arquivo: { tipo, dados } }
   const caixaAnexo = $('vozAnexo');
   function mostrarAnexo() {
@@ -268,7 +269,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       const resposta = await fetch('/api/voz', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token ?? ''}` },
-        body: JSON.stringify(pedido),
+        body: JSON.stringify({ ...pedido, historico: historico.slice(-8) }),
       });
       if (!resposta.ok) throw Object.assign(new Error('http'), { status: resposta.status });
       r = await resposta.json();
@@ -283,6 +284,9 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
     ocupado = false;
     estado('');
     if (foiAudio && r.ouvi) balao('dono', r.ouvi);
+    historico.push({ papel: 'dono', texto: pedido.texto || r.ouvi || (pedido.planilha || pedido.arquivo ? 'Mandei um arquivo.' : '') },
+      { papel: 'assistente', texto: r.tipo === 'proposta' ? `Proposta: ${r.resumo}. ${(r.linhas ?? []).slice(0, 6).join('; ')}` : r.fala });
+    historico.splice(0, Math.max(0, historico.length - 12));
     falar(r.fala);
     if (r.tipo === 'proposta') ticket(r);
     else balao('ia', r.fala);

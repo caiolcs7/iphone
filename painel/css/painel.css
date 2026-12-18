@@ -161,7 +161,9 @@ input[type="color"] { padding: 3px; height: 38px; cursor: pointer; }
 .menu-lista a:hover, .menu-lista button:hover { background: var(--color-paper-2); }
 
 /* botão do assistente: pílula clara, no estilo dos apps da Apple */
-.marca-sinal { width: 22px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.marca-assistente { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.marca-assistente circle { fill: currentColor; stroke: none; }
+.assistente-topo h2 { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); }
 .assistente-btn { display: inline-flex; align-items: center; gap: var(--space-xs); height: 32px; padding: 0 var(--space-sm) 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--ap-fundo); color: var(--ap-tinta); font-size: var(--text-sm); font-weight: 600; transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
 .assistente-btn:hover { background: var(--ap-cinza); }
 .assistente-btn:active { transform: scale(.97); }

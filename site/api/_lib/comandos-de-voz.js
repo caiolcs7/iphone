@@ -5,6 +5,38 @@
 const reais = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 const nomeGb = (g) => (g >= 1024 ? `${g / 1024} TB` : `${g} GB`);
 const LIMITE_DE_MUDANCA = 0.3;
+
+// Números que o dono realmente disse ou mandou. Serve para barrar preço inventado pela IA.
+const UNIDADES = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, duzentos: 200, trezentos: 300, quatrocentos: 400, quinhentos: 500, seiscentos: 600, setecentos: 700, oitocentos: 800, novecentos: 900 };
+export function numerosDe(texto) {
+  const t = String(texto ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const achados = new Set();
+  for (const m of t.matchAll(/\d[\d.]*(?:,\d+)?(?:\s*mil)?/g)) {
+    let bruto = m[0];
+    const mil = /mil$/.test(bruto);
+    bruto = bruto.replace(/\s*mil$/, '');
+    let n = bruto.includes(',') ? Number(bruto.replace(/\./g, '').replace(',', '.')) : Number(bruto.replace(/\./g, ''));
+    if (mil) n *= 1000;
+    if (Number.isFinite(n)) achados.add(Math.round(n));
+  }
+  // por extenso: "cinco mil e duzentos", "5 mil e 200", "oito e novecentos" (= 8900)
+  const palavras = t.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  let total = 0, parcial = 0, viu = false;
+  const fechar = () => { if (viu) achados.add(total + parcial); total = 0; parcial = 0; viu = false; };
+  for (let i = 0; i < palavras.length; i++) {
+    const w = palavras[i];
+    const v = UNIDADES[w] ?? (/^\d+$/.test(w) ? Number(w) : null);
+    if (v !== null) { parcial += v; viu = true; }
+    else if (w === 'mil' && viu) { total += (parcial || 1) * 1000; parcial = 0; }
+    else if (w === 'e' && viu) {
+      const prox = UNIDADES[palavras[i + 1]] ?? (/^\d+$/.test(palavras[i + 1] ?? '') ? Number(palavras[i + 1]) : null);
+      if (prox !== null && !total && parcial < 100 && prox >= 100) { total = parcial * 1000; parcial = 0; } // "oito e novecentos"
+    } else fechar();
+  }
+  fechar();
+  return achados;
+}
+const foiDito = (valor, fonte) => !fonte || numerosDe(fonte).has(Math.round(Number(valor)));
 const MAXIMO_DE_ITENS = 200;
 const GBS = [64, 128, 256, 512, 1024, 2048];
 const cartaoPadrao = (pix) => Math.round((pix * 1.105) / 100) * 100 - 1;
@@ -188,7 +220,14 @@ Regras:
 - Em "ouvi", escreva o que ele falou, palavra por palavra. Se ele mandou um arquivo, resuma em poucas palavras o que veio.
 - Planilha ou lista de preços (texto, CSV ou foto): use atualizar_precos com todas as linhas que você reconhecer no catálogo. Ligue cada linha ao modelo e armazenamento certos; lacrado e seminovo são modelos diferentes (se a planilha não disser, é lacrado quando existir lacrado). Ignore linhas que não estão no catálogo, a menos que o dono peça para cadastrar.
 - Planilha de estoque: use atualizar_estoque. Quantidade 0, "esgotado", "vendido" ou "não" é vendido true. Quantidade maior que 0 ou "sim" é vendido false. Inclua só as unidades que aparecem na planilha.
-- Modelo novo ("adiciona o 17e", "põe o 17 nos seminovos"): use cadastrar_modelo com o nome oficial da Apple, armazenamentos e cores oficiais daquele aparelho. Se o dono não disse preço, estime pelo catálogo (seminovo costuma ficar entre 20% e 35% abaixo do lacrado da mesma linha) e ele vai conferir antes de confirmar. Em copiar_de use o mesmo aparelho em outra condição, se existir no catálogo, ou o de desenho mais parecido. Seminovo: uma cor por unidade, com bateria se ele falou (sem dizer, use 100).
+- Modelo novo ("adiciona o 17e", "põe o 17 nos seminovos"): use cadastrar_modelo. O servidor confere nome, armazenamentos, cores e ficha técnica na internet; você só precisa acertar o nome e o que o dono pediu. Em copiar_de use o mesmo aparelho em outra condição, se existir no catálogo, ou o de desenho mais parecido (só para as fotos provisórias).
+- Preço de modelo novo: só o que o dono falou. Nunca estime nem copie preço. Se ele não disse o preço de algum armazenamento, use responder e pergunte.
+- Seminovo: uma cor por unidade. Se ele não disse a cor ou a bateria de cada unidade, pergunte. Lacrado sem cores faladas: pergunte quais cores ele tem.
+
+Dúvida:
+- Você nunca decide sozinho quando há dúvida. Pergunte com responder, numa frase curta, dando as opções. Exemplos de dúvida: modelo ou armazenamento que pode ser mais de um, cor que não existe no catálogo, valor que não ficou claro, linha de planilha que bate com dois modelos, pedido que mudaria muita coisa de uma vez sem ele ter dito.
+- Use a conversa anterior para entender respostas curtas como "o de 256", "sim", "os dois" ou "5.200".
+- Não invente nada: preço, bateria, cor, quantidade e ids saem só do que o dono disse, da planilha ou do catálogo abaixo.
 - Nunca cadastre um modelo que já existe com a mesma condição; nesse caso responda que ele já está no catálogo.
 
 Catálogo:
@@ -207,7 +246,7 @@ function fimDoDiaEmBrasilia(agora) {
 const recusa = (texto, ouvido = '') => ({ tipo: 'resposta', ouvi: ouvido, fala: texto });
 
 // Transforma a chamada do Gemini numa proposta conferida. Qualquer coisa estranha vira uma resposta falada.
-export function validarComando(chamada, catalogo, promocoes, agora = Date.now()) {
+export function validarComando(chamada, catalogo, promocoes, agora = Date.now(), fontes = {}) {
   if (!chamada?.name) return recusa('Não consegui entender. Pode repetir?');
   const a = chamada.args ?? {};
   const ouvido = String(a.ouvi ?? '').slice(0, 300);
@@ -306,6 +345,7 @@ export function validarComando(chamada, catalogo, promocoes, agora = Date.now())
         const gb = Number(it?.armazenamento_gb);
         const pix = Math.round(Number(it?.pix));
         if (!p || !GBS.includes(gb) || !(pix > 0) || pix > 100000 || vistos.has(`${p.id}:${gb}`)) continue;
+        if (fontes.planilha && !foiDito(pix, fontes.planilha)) continue; // valor que não está na planilha não entra
         vistos.add(`${p.id}:${gb}`);
         const atual = p.precos.find((x) => x.armazenamento_gb === gb);
         const cartao = it.cartao > 0 && it.cartao >= pix ? Math.round(Number(it.cartao)) : atual ? Math.round((Number(atual.cartao) * pix) / Number(atual.pix)) : cartaoPadrao(pix);
@@ -362,7 +402,10 @@ export function validarComando(chamada, catalogo, promocoes, agora = Date.now())
         hex: /^#[0-9a-f]{6}$/i.test(c?.hex ?? '') ? c.hex : '#888888',
         bateria: condicao === 'seminovo' ? Math.min(100, Math.max(1, Math.round(Number(c?.bateria) || 100))) : null,
       })).filter((c) => c.nome);
-      if (!precos.length || !cores.length) return recusa('Faltou preço ou cor para cadastrar. Pode falar?', ouvido);
+      if (!precos.length || !cores.length) return recusa('Para cadastrar, preciso do preço no Pix de cada armazenamento e das cores. Quais são?', ouvido);
+      if (fontes.dono !== undefined && precos.some((x) => !foiDito(x.pix, fontes.dono))) {
+        return recusa(`Qual o preço no Pix do ${nomeNovo} ${condicao}${precos.length > 1 ? ` em cada armazenamento (${precos.map((x) => nomeGb(x.armazenamento_gb)).join(', ')})` : ''}? Não coloco preço que você não falou.`, ouvido);
+      }
       const copiar = catalogo.find((p) => p.id === a.copiar_de)?.id ?? null;
       const ficha = (Array.isArray(a.ficha) ? a.ficha.slice(0, 10) : []).map((f) => [limpar(f?.item, 40), limpar(f?.valor, 160)]).filter(([i, v]) => i && v);
       const id = idNovo(nomeNovo, condicao, catalogo.map((p) => p.id));

@@ -32,5 +32,10 @@
   ],
   "regions": [
     "gru1"
-  ]
+  ],
+  "functions": {
+    "api/voz.js": {
+      "maxDuration": 60
+    }
+  }
 }
