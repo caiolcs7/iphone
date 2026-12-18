@@ -125,22 +125,20 @@
 
 <dialog id="voz" class="assistente" aria-labelledby="vozTitulo">
   <header class="assistente-topo">
-    <svg class="marca-sinal" viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h5l2-6 3 12 3-9 2 5 2-2h9"/></svg>
-    <div><h2 id="vozTitulo">Assistente da loja</h2><small>Fale ou digite o que mudar no site</small></div>
-    <kbd class="tecla-esc">Esc</kbd>
-    <button class="icone-btn" id="vozFechar" aria-label="Fechar"><svg class="ico"><use href="#i-fechar"/></svg></button>
+    <span class="alca" aria-hidden="true"></span>
+    <h2 id="vozTitulo">Assistente</h2>
+    <button class="assistente-fechar" id="vozFechar" aria-label="Fechar"><svg class="ico"><use href="#i-fechar"/></svg></button>
   </header>
   <div id="conversa" class="conversa" aria-live="polite"></div>
   <footer class="assistente-pe">
-    <canvas id="vozOsc" class="osciloscopio" height="56" aria-hidden="true"></canvas>
-    <form id="vozDigitar" class="voz-digitar" hidden>
-      <input id="vozTexto" maxlength="300" placeholder="Ex.: baixa o 17 Pro de 256 pra 8.999" aria-label="Digite o pedido" autocomplete="off" enterkeyhint="send">
-      <button class="btn tinta">Enviar</button>
+    <form id="vozDigitar" class="compositor">
+      <input id="vozTexto" maxlength="300" placeholder="Peça uma mudança" aria-label="Digite o pedido" autocomplete="off" enterkeyhint="send">
+      <button type="button" id="vozMic" class="compositor-mic" aria-label="Falar"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span class="pontos" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <button class="compositor-enviar" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </form>
-    <div class="voz-controles">
-      <button class="icone-btn" id="vozTeclado" aria-label="Digitar em vez de falar" aria-pressed="false"><svg class="ico"><use href="#i-teclado"/></svg></button>
-      <button id="vozMic" class="mic-grande" aria-label="Falar"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span class="voz-estado" id="vozEstado">Toque para falar</span></button>
-    </div>
+    <p class="voz-estado" id="vozEstado"></p>
+    <button id="vozTeclado" hidden aria-pressed="true"></button>
+    <canvas id="vozOsc" hidden></canvas>
   </footer>
 </dialog>
 

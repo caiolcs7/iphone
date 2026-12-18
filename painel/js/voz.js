@@ -66,7 +66,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     }
     ctx.stroke();
-    if (dialogo.open && !parado) quadroOsc = requestAnimationFrame(desenharOsc);
+    if (dialogo.open && !parado && !osc.hidden) quadroOsc = requestAnimationFrame(desenharOsc);
   }
   new MutationObserver(() => { if (parado) desenharOsc(); }).observe(mic, { attributes: true, attributeFilter: ['class'] });
 
@@ -90,16 +90,15 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   });
 
   function abrir(comecarOuvindo) {
-    if (!dialogo.open) { dialogo.showModal(); cancelAnimationFrame(quadroOsc); requestAnimationFrame(desenharOsc); }
-    if (!conversa.children.length) {
-      balao('ia', 'Diga o que quer mudar. Pode ser um preço, uma cor que acabou ou uma promoção.');
-      conversa.append(el('div', { class: 'sugestoes' }, SUGESTOES.map((t) => el('button', { type: 'button', onclick: () => { if (ocupado) return; balao('dono', t); enviar({ texto: t }); } }, t))));
-    }
+    if (!dialogo.open) { dialogo.showModal(); cancelAnimationFrame(quadroOsc); }
+    if (!conversa.children.length) conversa.append(el('div', { class: 'vazio-assistente' }, el('h3', {}, 'O que vamos mudar?'), el('p', {}, 'Preço, estoque ou promoção. Fale ou escreva.')));
+    if (!comecarOuvindo || matchMedia('(hover: hover)').matches) setTimeout(() => $('vozTexto').focus(), 50);
     if (comecarOuvindo && !ouvindo && !ocupado && $('vozDigitar').hidden) ouvir();
   }
 
   function rolar() { requestAnimationFrame(() => { conversa.scrollTop = conversa.scrollHeight; }); }
   function balao(quem, texto, parcial = false) {
+    conversa.querySelector('.vazio-assistente')?.remove();
     const b = el('div', { class: `fala ${quem}${parcial ? ' parcial' : ''}` }, texto);
     conversa.append(b);
     rolar();
@@ -144,7 +143,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
     r.onerror = (e) => { falhou = e.error; };
     r.onend = () => {
       ouvindo = null;
-      estado('Toque para falar');
+      estado('');
       const texto = (final || parcial?.textContent || '').trim();
       if (cancelado) { parcial?.remove(); return; }
       if (texto) { parcial.classList.remove('parcial'); parcial.textContent = texto; enviar({ texto }); return; }
@@ -154,7 +153,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       balao('ia', 'Não ouvi nada. Toque de novo e fale perto do microfone.');
     };
     try { r.start(); } catch { ouvirGravando(); return; }
-    estado('Ouvindo… pode falar', 'ouvindo-sem-nivel');
+    estado('Ouvindo. Toque no microfone para enviar.', 'ouvindo-sem-nivel');
     if (navigator.vibrate) navigator.vibrate(12);
     ouvindo = { parar: () => r.stop(), cancelar: () => { cancelado = true; r.abort(); } };
   }
@@ -167,7 +166,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       balao('ia', erro.name === 'NotAllowedError' ? 'O microfone está bloqueado. Libere nas configurações do navegador ou toque no teclado para digitar.' : 'Não consegui usar o microfone. Toque no teclado para digitar.');
       return;
     }
-    estado('Ouvindo… pode falar', 'ouvindo');
+    estado('Ouvindo. Toque no microfone para enviar.', 'ouvindo');
     const inicio = Date.now();
     let falou = false;
     let silencioDesde = 0;
@@ -179,7 +178,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       cancelAnimationFrame(quadro);
       ouvindo = null;
       const blob = await g.parar();
-      estado('Toque para falar');
+      estado('');
       if (!enviarAudio) return;
       if (!falou || Date.now() - inicio < 700) { balao('ia', 'Não ouvi nada. Toque de novo e fale perto do microfone.'); return; }
       const aguarde = balao('dono', 'Áudio enviado', true);
@@ -208,7 +207,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
 
   async function enviar(pedido, foiAudio = false) {
     ocupado = true;
-    estado('Entendendo…', 'ocupado');
+    estado('', 'ocupado');
     const pensando = el('div', { class: 'pensando', 'aria-label': 'Entendendo' }, el('i'), el('i'), el('i'));
     conversa.append(pensando);
     rolar();
@@ -226,12 +225,12 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
       pensando.remove();
       balao('ia', ERROS[erro.status] ?? (erro.status ? 'A IA não respondeu agora. Tente de novo.' : 'Sem conexão. Confira a internet e tente de novo.'));
       ocupado = false;
-      estado('Toque para falar');
+      estado('');
       return;
     }
     pensando.remove();
     ocupado = false;
-    estado('Toque para falar');
+    estado('');
     if (foiAudio && r.ouvi) balao('dono', r.ouvi);
     falar(r.fala);
     if (r.tipo === 'proposta') ticket(r);
