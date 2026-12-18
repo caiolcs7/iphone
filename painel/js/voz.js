@@ -75,7 +75,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
 
   document.addEventListener('click', (e) => { if (e.target.closest('[data-abrir-voz]')) abrir(true); });
   $('vozFechar').addEventListener('click', () => dialogo.close());
-  dialogo.addEventListener('close', () => { ouvindo?.cancelar(); window.speechSynthesis?.cancel(); cancelAnimationFrame(quadroOsc); });
+  dialogo.addEventListener('close', () => { ouvindo?.cancelar(); window.speechSynthesis?.cancel(); cancelAnimationFrame(quadroOsc); desligarOrbe(); });
   mic.addEventListener('click', () => (ouvindo ? ouvindo.parar() : ouvir()));
   $('vozTeclado').addEventListener('click', () => {
     const mostrar = $('vozDigitar').hidden;
@@ -93,6 +93,17 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   });
 
   /* ---------- anexo: planilha, foto ou PDF ---------- */
+  // Nó 3D do assistente (Three.js, carregado só quando o assistente abre).
+  let orbe = null;
+  async function ligarOrbe(tela) {
+    try {
+      const { montarOrbe } = await import('/vendor/orbe.js');
+      if (!tela.isConnected) return;
+      orbe = montarOrbe(tela);
+      new MutationObserver(() => orbe?.definirEstado(mic.classList.contains('ocupado') ? 'pensando' : mic.classList.contains('ouvindo') ? 'ouvindo' : 'parado')).observe(mic, { attributes: true, attributeFilter: ['class'] });
+    } catch { tela.remove(); }
+  }
+  function desligarOrbe() { orbe?.destruir(); orbe = null; }
   const historico = []; // conversa recente, para a IA entender respostas às perguntas dela
   let anexo = null; // { nome, planilha } ou { nome, arquivo: { tipo, dados } }
   const caixaAnexo = $('vozAnexo');
@@ -137,14 +148,18 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
 
   function abrir(comecarOuvindo) {
     if (!dialogo.open) { dialogo.showModal(); cancelAnimationFrame(quadroOsc); }
-    if (!conversa.children.length) conversa.append(el('div', { class: 'vazio-assistente' }, el('h3', {}, 'O que vamos mudar?'), el('p', {}, 'Preço, estoque ou promoção. Fale ou escreva.')));
+    if (!conversa.children.length) {
+      const tela = el('canvas', { class: 'orbe', 'aria-hidden': 'true' });
+      conversa.append(el('div', { class: 'vazio-assistente' }, tela, el('h3', {}, 'O que vamos mudar?'), el('p', {}, 'Preço, estoque ou promoção. Fale, escreva ou mande uma planilha.')));
+      ligarOrbe(tela);
+    } else if (!orbe && conversa.querySelector('.orbe')) ligarOrbe(conversa.querySelector('.orbe'));
     if (!comecarOuvindo || matchMedia('(hover: hover)').matches) setTimeout(() => $('vozTexto').focus(), 50);
     if (comecarOuvindo && !ouvindo && !ocupado && $('vozDigitar').hidden) ouvir();
   }
 
   function rolar() { requestAnimationFrame(() => { conversa.scrollTop = conversa.scrollHeight; }); }
   function balao(quem, texto, parcial = false) {
-    conversa.querySelector('.vazio-assistente')?.remove();
+    if (conversa.querySelector('.vazio-assistente')) { desligarOrbe(); conversa.querySelector('.vazio-assistente').remove(); }
     const b = el('div', { class: `fala ${quem}${parcial ? ' parcial' : ''}` }, texto);
     conversa.append(b);
     rolar();
@@ -254,7 +269,7 @@ export function ligarVoz({ banco, el, icone, aviso, mensagemDeErro, desfazer, ao
   async function enviar(pedido, foiAudio = false) {
     if (anexo) {
       pedido = { ...pedido, ...(anexo.planilha ? { planilha: anexo.planilha } : { arquivo: anexo.arquivo }) };
-      conversa.querySelector('.vazio-assistente')?.remove();
+      if (conversa.querySelector('.vazio-assistente')) { desligarOrbe(); conversa.querySelector('.vazio-assistente').remove(); }
       conversa.append(el('div', { class: 'fala dono arquivo' }, icone('i-clipe'), anexo.nome));
       anexo = null; mostrarAnexo();
     }

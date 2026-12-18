@@ -161,8 +161,7 @@ input[type="color"] { padding: 3px; height: 38px; cursor: pointer; }
 .menu-lista a:hover, .menu-lista button:hover { background: var(--color-paper-2); }
 
 /* botão do assistente: pílula clara, no estilo dos apps da Apple */
-.marca-assistente { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
-.marca-assistente circle { fill: currentColor; stroke: none; }
+.marca-assistente { width: 20px; height: 20px; flex: none; fill: none; stroke: url(#grad-assistente); stroke-width: 1.5; stroke-linejoin: round; }
 .assistente-topo h2 { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs); }
 .assistente-btn { display: inline-flex; align-items: center; gap: var(--space-xs); height: 32px; padding: 0 var(--space-sm) 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--ap-fundo); color: var(--ap-tinta); font-size: var(--text-sm); font-weight: 600; transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
 .assistente-btn:hover { background: var(--ap-cinza); }
@@ -485,3 +484,5 @@ fieldset.secao legend { padding: 0; margin-bottom: var(--space-sm); font-size: v
 .fala.dono.arquivo .ico { width: 16px; height: 16px; }
 .ticket-linhas { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; display: grid; font-size: 14px; border-top: 1px solid var(--ap-borda); }
 .ticket-linhas li { padding: var(--space-xs) 0; border-bottom: 1px solid var(--ap-borda); font-variant-numeric: tabular-nums; }
+
+.orbe { display: block; width: 168px; height: 168px; margin: 0 auto var(--space-sm); }
